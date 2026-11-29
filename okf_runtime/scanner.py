@@ -35,7 +35,9 @@ def scan_markdown(root: str | Path) -> list[MarkdownFile]:
         if is_excluded(path, base):
             continue
         try:
-            path.resolve().relative_to(base.resolve())
+            # base is already fully resolved (normalize_root), so do not
+            # re-resolve the bundle root for every file.
+            path.resolve().relative_to(base)
         except ValueError:
             continue
         stat = path.stat()
