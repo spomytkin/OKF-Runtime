@@ -13,7 +13,7 @@ from .compose import compose_bundle
 from .graph import neighborhood
 from .links import lint_links as lint_link_index
 from .links import build_reverse_links
-from .paths import case_sensitive_is_file, resolve_path
+from .paths import CaseSensitivePathCache, case_sensitive_is_file, resolve_path
 from .spec import is_legacy
 
 
@@ -238,6 +238,9 @@ def conformance(root: str | Path = ".", cache_dir: str | Path | None = None) -> 
 
 def computations(root: str | Path = ".", cache_dir: str | Path | None = None) -> list[dict[str, Any]]:
     index = cache.load_or_rebuild(root, cache_dir)
+    # One path cache per run: the directory listings and per-path results
+    # are reused across all computations, never across runs.
+    path_cache = CaseSensitivePathCache(index.root)
     results: list[dict[str, Any]] = []
     for concept_id, document in sorted(index.documents.items()):
         if not document.is_concept or document.metadata.get("type") != "Attested Computation":
@@ -252,7 +255,7 @@ def computations(root: str | Path = ".", cache_dir: str | Path | None = None) ->
                 warnings.append("invalid parameter")
                 continue
             valid_params.append({**item, "required": bool(item.get("required", False))})
-        source = _computation_source(index, document)
+        source = _computation_source(index, document, cache=path_cache)
         has_runtime = bool(document.metadata.get("runtime"))
         has_attester = bool(document.metadata.get("attester"))
         attestable = has_runtime and source["kind"] != "missing"
@@ -264,10 +267,18 @@ def computations(root: str | Path = ".", cache_dir: str | Path | None = None) ->
         # the three are present in the bundle.
         if not attestable:
             display = "not attestable"
+            missing: list[str] = []
+            if not has_runtime:
+                missing.append("runtime is missing")
+            if source["kind"] == "missing":
+                missing.append("computation source is missing")
+            reason = "; ".join(missing)
         elif has_attester:
             display = "attested"
+            reason = "runtime, attester and computation source are all present"
         else:
             display = "not attested"
+            reason = "computation is attestable but has no attester"
         results.append({
             "id": concept_id,
             "runtime": document.metadata.get("runtime"),
@@ -275,22 +286,23 @@ def computations(root: str | Path = ".", cache_dir: str | Path | None = None) ->
             "computation_source": source,
             "attestable": attestable,
             "attestation_display": display,
+            "verdict": {"ok": display == "attested", "reason": reason},
             "warnings": warnings,
         })
     return results
 
 
-def _computation_source(index: Any, document: Any) -> dict[str, Any]:
+def _computation_source(index: Any, document: Any, cache: CaseSensitivePathCache | None = None) -> dict[str, Any]:
     computation = document.metadata.get("computation")
     if isinstance(computation, str):
         resolved, external = resolve_path(document.relative_path, computation)
         if not external and resolved:
-            if case_sensitive_is_file(index.root, resolved):
+            if case_sensitive_is_file(index.root, resolved, cache=cache):
                 return {"kind": "file", "path": resolved}
         if not external and document.legacy and not computation.startswith("/"):
             fallback, _ = resolve_path("index.md", computation)
             if fallback:
-                if case_sensitive_is_file(index.root, fallback):
+                if case_sensitive_is_file(index.root, fallback, cache=cache):
                     return {"kind": "file", "path": fallback}
         return {"kind": "missing"}
     heading = re.compile(r"^(#{1,6})\s+Computation\s*$", re.MULTILINE | re.IGNORECASE)
@@ -404,6 +416,11 @@ def _path_field_values(metadata: dict[str, Any]) -> list[tuple[Any, str]]:
 
 def verify_sources(root: str | Path = ".", cache_dir: str | Path | None = None) -> dict[str, Any]:
     index = cache.load_or_rebuild(root, cache_dir)
+    # One path cache per run: directory listings and per-path results are
+    # reused across all source checks, never across runs. Whether the bundle
+    # is legacy is also resolved once, not once per source entry.
+    path_cache = CaseSensitivePathCache(index.root)
+    legacy = is_legacy(index.okf_version)
     checked = missing = mismatched = 0
     problems: list[dict[str, str]] = []
     digests: dict[Path, str] = {}
@@ -426,17 +443,16 @@ def verify_sources(root: str | Path = ".", cache_dir: str | Path | None = None) 
                 problems.append({"id": source_id, "resource": resource, "type": "out_of_root"})
                 continue
             target = index.root.joinpath(*relative.split("/"))
-            exists = case_sensitive_is_file(index.root, relative)
-            version = is_legacy(index.okf_version)
-            if not exists and not resource.startswith("/") and version:
+            exists = case_sensitive_is_file(index.root, relative, cache=path_cache)
+            if not exists and not resource.startswith("/") and legacy:
                 root_relative, _ = resolve_path("index.md", resource)
                 if root_relative is not None:
                     root_target = index.root.joinpath(*root_relative.split("/"))
-                    if case_sensitive_is_file(index.root, root_relative):
+                    if case_sensitive_is_file(index.root, root_relative, cache=path_cache):
                         target = root_target
                         exists = True
             if not exists:
-                if not version and _is_scope_descriptor(resource):
+                if not legacy and _is_scope_descriptor(resource):
                     # v0.3: a sources[].resource that resolves to no file
                     # may be a scope descriptor (§5.1); only path-looking
                     # values are still reported missing.

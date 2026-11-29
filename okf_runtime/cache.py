@@ -17,7 +17,7 @@ MANIFEST_FILE = "manifest.json"
 METADATA_FILE = "metadata.json"
 LINKS_FILE = "links.json"
 REVERSE_LINKS_FILE = "reverse_links.json"
-CACHE_SCHEMA_VERSION = 3
+CACHE_SCHEMA_VERSION = 4
 
 
 def load_or_rebuild(root: str | Path, cache_dir: str | Path | None = None) -> RuntimeIndex:

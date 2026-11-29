@@ -14,15 +14,17 @@ from .spec import is_legacy
 from .timestamps import parse_instant
 
 FRONTMATTER_BOUNDARY = "---"
-LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
-REFERENCE_DEF_RE = re.compile(r"^\s*\[([^\]]+)\]:\s*(\S+).*$", re.MULTILINE)
+LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(((?:<[^>]*>|[^)])+)\)")
+REFERENCE_DEF_RE = re.compile(r"^\s*\[([^\]]+)\]:\s*(<[^>]*>|\S+).*$", re.MULTILINE)
 REFERENCE_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\](?:\[([^\]]*)\])?")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$", re.MULTILINE)
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
 def parse_document(file: MarkdownFile, root: str | Path, legacy: bool = True) -> Document:
-    root_path = Path(root).resolve()
+    # The caller (parse_documents) resolves the bundle root once; accept a
+    # pre-resolved absolute Path as-is instead of resolving per document.
+    root_path = root if isinstance(root, Path) and root.is_absolute() else Path(root).resolve()
     text = file.path.read_text(encoding="utf-8")
     metadata, body, errors = split_frontmatter(text, allow_missing=file.is_reserved)
     warnings = [error.removeprefix("warning: ") for error in errors if error.startswith("warning: ")]
@@ -65,7 +67,8 @@ def parse_documents(files: list[MarkdownFile], root: str | Path) -> dict[str, Do
         version, _, _ = split_frontmatter(root_index.path.read_text(encoding="utf-8"), allow_missing=True)
         version = version.get("okf_version") if isinstance(version, dict) else None
     legacy = is_legacy(str(version) if version is not None else None)
-    documents = {item.concept_id: parse_document(item, root, legacy) for item in files}
+    root_path = Path(root).resolve()
+    documents = {item.concept_id: parse_document(item, root_path, legacy) for item in files}
     for document in documents.values():
         document.trust = replace(document.trust, superseded_by_id=resolve_superseded_by_id(documents, document))
     return documents

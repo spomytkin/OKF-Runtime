@@ -357,6 +357,42 @@ class V03Tests(unittest.TestCase):
         self.assertFalse(case_sensitive_is_file(V03, "concepts/nope.md"))
         self.assertFalse(case_sensitive_is_file(V03, "CONCEPTS/target.md"))
 
+    def test_v03_paths_cache_reuses_listings_and_results(self) -> None:
+        """A per-run path cache re-reads each directory at most once (§6)."""
+        from okf_runtime.paths import CaseSensitivePathCache, case_sensitive_is_file
+
+        path_cache = CaseSensitivePathCache(V03)
+        calls = {"iterdir": 0}
+        real_iterdir = Path.iterdir
+
+        def counting_iterdir(self):
+            calls["iterdir"] += 1
+            yield from real_iterdir(self)
+
+        with patch.object(Path, "iterdir", counting_iterdir):
+            self.assertTrue(case_sensitive_is_file(V03, "concepts/target.md", cache=path_cache))
+            first_calls = calls["iterdir"]
+            self.assertGreater(first_calls, 0)
+            # Same path again: result cached, no new directory reads.
+            self.assertTrue(case_sensitive_is_file(V03, "concepts/target.md", cache=path_cache))
+            self.assertEqual(calls["iterdir"], first_calls)
+            # Another file in the same directory: listing cached, no new reads.
+            self.assertTrue(case_sensitive_is_file(V03, "concepts/links.md", cache=path_cache))
+            self.assertEqual(calls["iterdir"], first_calls)
+            # A miss in the same directory: also served from the cached listing.
+            self.assertFalse(case_sensitive_is_file(V03, "concepts/TARGET.md", cache=path_cache))
+            self.assertEqual(calls["iterdir"], first_calls)
+        # Per-run scope: a cache does not see files created after it was
+        # used, but a fresh cache does.
+        root = Path(self._tmp.name) / "cache-scope"
+        (root / "concepts").mkdir(parents=True)
+        (root / "concepts" / "a.md").write_text("x", encoding="utf-8")
+        scoped = CaseSensitivePathCache(root)
+        self.assertFalse(case_sensitive_is_file(root, "concepts/b.md", cache=scoped))
+        (root / "concepts" / "b.md").write_text("x", encoding="utf-8")
+        self.assertFalse(case_sensitive_is_file(root, "concepts/b.md", cache=scoped))
+        self.assertTrue(case_sensitive_is_file(root, "concepts/b.md", cache=CaseSensitivePathCache(root)))
+
     def test_v03_links(self) -> None:
         """Reference-style links; wikilinks ignored; asset links valid (§6.1)."""
         links = api.links(V03, "concepts/links", cache_dir=self.cache_dir)
@@ -395,6 +431,23 @@ class V03Tests(unittest.TestCase):
         self.assertEqual(len(reference), 1)
         self.assertEqual(reference[0].target, "https://a/b")
         self.assertTrue(reference[0].is_external)
+        # A closing paren inside the angle brackets must not end the
+        # destination early: the whole <...> is the target.
+        paren = parser.extract_links("[a](<https://example.com/a (b)>)", "concepts/links.md", V03)
+        self.assertEqual(len(paren), 1)
+        self.assertEqual(paren[0].target, "https://example.com/a (b)")
+        self.assertTrue(paren[0].is_external)
+        # An angle-bracketed destination with a title after it.
+        titled = parser.extract_links('[a](<my file.md> "title")', "concepts/links.md", V03)
+        self.assertEqual(len(titled), 1)
+        self.assertEqual(titled[0].target, "my file.md")
+        self.assertFalse(titled[0].is_external)
+        self.assertEqual(titled[0].resolved_path, "concepts/my file.md")
+        # A reference definition may also use angle brackets with spaces.
+        ref_spaced = parser.extract_links("[x]\n\n[x]: <my file.md>", "concepts/links.md", V03)
+        self.assertEqual(len(ref_spaced), 1)
+        self.assertEqual(ref_spaced[0].target, "my file.md")
+        self.assertEqual(ref_spaced[0].resolved_path, "concepts/my file.md")
 
     # -- item 5: discovery and files ---------------------------------
 
@@ -488,6 +541,10 @@ class V03Tests(unittest.TestCase):
         self.assertTrue(results["concepts/computations/comp-file"]["attestable"])
         self.assertEqual(results["concepts/computations/comp-file"]["attestation_display"], "attested")
         self.assertEqual(
+            results["concepts/computations/comp-file"]["verdict"],
+            {"ok": True, "reason": "runtime, attester and computation source are all present"},
+        )
+        self.assertEqual(
             results["concepts/computations/comp-file"]["parameters"],
             [{"name": "year", "type": "integer", "required": True}],
         )
@@ -503,12 +560,24 @@ class V03Tests(unittest.TestCase):
         self.assertEqual(indented["computation_source"], {"kind": "missing"})
         self.assertFalse(indented["attestable"])
         self.assertEqual(indented["attestation_display"], "not attestable")
+        self.assertEqual(
+            indented["verdict"],
+            {"ok": False, "reason": "computation source is missing"},
+        )
         no_attester = results["concepts/computations/comp-no-attester"]
         self.assertTrue(no_attester["attestable"])
         self.assertEqual(no_attester["attestation_display"], "not attested")
+        self.assertEqual(
+            no_attester["verdict"],
+            {"ok": False, "reason": "computation is attestable but has no attester"},
+        )
         no_runtime = results["concepts/computations/comp-no-runtime"]
         self.assertFalse(no_runtime["attestable"])
         self.assertEqual(no_runtime["attestation_display"], "not attestable")
+        self.assertEqual(
+            no_runtime["verdict"],
+            {"ok": False, "reason": "runtime is missing"},
+        )
         bad_params = results["concepts/computations/comp-bad-params"]
         self.assertEqual(bad_params["parameters"], [{"name": "ok", "type": "string", "required": False}])
         self.assertEqual(bad_params["warnings"].count("invalid parameter"), 2)
@@ -522,13 +591,13 @@ class V03Tests(unittest.TestCase):
     # -- item 7: cache -------------------------------------------------
 
     def test_v03_cache(self) -> None:
-        """Schema 3; is_concept/warnings cached; rebuild on version change."""
-        self.assertEqual(cache_module.CACHE_SCHEMA_VERSION, 3)
+        """Schema 4; is_concept/warnings cached; rebuild on version change."""
+        self.assertEqual(cache_module.CACHE_SCHEMA_VERSION, 4)
         first = self._catalog()
         second = api.catalog(V03, cache_dir=self.cache_dir)
         self.assertEqual(first, second)
         manifest = json.loads((self.cache_dir / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["schema_version"], 3)
+        self.assertEqual(manifest["schema_version"], 4)
         self.assertEqual(manifest["okf_version"], "0.3")
         payload = json.loads((self.cache_dir / "metadata.json").read_text(encoding="utf-8"))
         by_id = {item["concept_id"]: item for item in payload["documents"]}
