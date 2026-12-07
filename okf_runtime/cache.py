@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ MANIFEST_FILE = "manifest.json"
 METADATA_FILE = "metadata.json"
 LINKS_FILE = "links.json"
 REVERSE_LINKS_FILE = "reverse_links.json"
-CACHE_SCHEMA_VERSION = 2
+CACHE_SCHEMA_VERSION = 4
 
 
 def load_or_rebuild(root: str | Path, cache_dir: str | Path | None = None) -> RuntimeIndex:
@@ -37,10 +38,28 @@ def is_cache_fresh(root: Path, cache_dir: Path | None = None) -> bool:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return False
-    return (
-        manifest.get("schema_version") == CACHE_SCHEMA_VERSION
-        and float(manifest.get("source_mtime", -1)) >= scanner.max_markdown_mtime(root)
-    )
+    if manifest.get("schema_version") != CACHE_SCHEMA_VERSION:
+        return False
+    if "okf_version" in manifest:
+        # A version change in the root index.md invalidates the cache even
+        # when file mtimes are unchanged (e.g. a checkout that preserves
+        # mtimes), because derived data is version-dependent.
+        if manifest.get("okf_version") != _read_root_okf_version(root):
+            return False
+    return float(manifest.get("source_mtime", -1)) >= scanner.max_markdown_mtime(root)
+
+
+def _read_root_okf_version(root: Path) -> str | None:
+    """Read okf_version from the bundle-root index.md frontmatter only."""
+    index_path = root / "index.md"
+    if not index_path.is_file():
+        return None
+    try:
+        metadata, _, _ = parser.split_frontmatter(index_path.read_text(encoding="utf-8"), allow_missing=True)
+    except (OSError, UnicodeDecodeError):
+        return None
+    value = metadata.get("okf_version") if isinstance(metadata, dict) else None
+    return str(value) if value is not None else None
 
 
 def rebuild_cache(root: Path, cache_dir: Path | None = None) -> RuntimeIndex:
@@ -67,6 +86,7 @@ def rebuild_cache(root: Path, cache_dir: Path | None = None) -> RuntimeIndex:
                 "trust_index": trust_index,
                 "trust_tier_index": trust_tier_index,
                 "okf_version": detect_okf_version(documents),
+                "bundle_metadata": documents.get("index").metadata if documents.get("index") else {},
             },
             indent=2,
             sort_keys=True,
@@ -77,7 +97,12 @@ def rebuild_cache(root: Path, cache_dir: Path | None = None) -> RuntimeIndex:
     (target_cache_dir / REVERSE_LINKS_FILE).write_text(json.dumps(reverse, indent=2, sort_keys=True), encoding="utf-8")
     (target_cache_dir / MANIFEST_FILE).write_text(
         json.dumps(
-            {"schema_version": CACHE_SCHEMA_VERSION, "source_mtime": source_mtime, "document_count": len(documents)},
+            {
+                "schema_version": CACHE_SCHEMA_VERSION,
+                "source_mtime": source_mtime,
+                "document_count": len(documents),
+                "okf_version": detect_okf_version(documents),
+            },
             indent=2,
             sort_keys=True,
         ),
@@ -108,6 +133,12 @@ def load_cache(root: Path, stale_rebuilt: bool, cache_dir: Path | None = None) -
         item["concept_id"]: document_from_json(root, item)
         for item in metadata_payload.get("documents", [])
     }
+    # The cached trust payloads are recomputed from metadata on load, so
+    # re-apply the superseded_by resolution here (as parse_documents does)
+    # and rebuild the trust indexes from the documents: a cache load must
+    # agree with a fresh parse.
+    for document in documents.values():
+        document.trust = replace(document.trust, superseded_by_id=parser.resolve_superseded_by_id(documents, document))
     trust_index, trust_tier_index = metadata_module.build_trust_index(documents)
     return RuntimeIndex(
         root=root,
@@ -117,8 +148,8 @@ def load_cache(root: Path, stale_rebuilt: bool, cache_dir: Path | None = None) -
         metadata_index=metadata_payload.get("metadata_index", {}),
         tag_index=metadata_payload.get("tag_index", {}),
         type_index=metadata_payload.get("type_index", {}),
-        trust_index=metadata_payload.get("trust_index", trust_index),
-        trust_tier_index=metadata_payload.get("trust_tier_index", trust_tier_index),
+        trust_index=trust_index,
+        trust_tier_index=trust_tier_index,
         okf_version=metadata_payload.get("okf_version", detect_okf_version(documents)),
         stale_rebuilt=stale_rebuilt,
     )
@@ -129,6 +160,8 @@ def document_to_json(document: Document) -> dict[str, Any]:
         "relative_path": document.relative_path,
         "concept_id": document.concept_id,
         "reserved": document.is_reserved,
+        "is_concept": document.is_concept,
+        "legacy": document.legacy,
         "metadata": document.metadata,
         "body": document.body,
         "trust": document.trust.to_dict(),
@@ -145,6 +178,7 @@ def document_to_json(document: Document) -> dict[str, Any]:
         ],
         "anchors": document.anchors,
         "errors": document.errors,
+        "warnings": document.warnings,
     }
 
 
@@ -161,6 +195,12 @@ def document_from_json(root: Path, payload: dict[str, Any]) -> Document:
         for item in payload.get("links", [])
     ]
     relative_path = payload["relative_path"]
+    # Recompute trust from metadata, but do not reuse the cached warnings
+    # list as the sink: extract_trust_signals appends to it, which would
+    # duplicate every cached warning on each load. The cached warnings are
+    # already the parse-time result, so they are restored as-is below.
+    # Pass the cached legacy flag so the v0.1 timestamp fallback is not
+    # re-applied to v0.3 bundles loaded from cache.
     return Document(
         path=root / relative_path,
         relative_path=relative_path,
@@ -168,10 +208,15 @@ def document_from_json(root: Path, payload: dict[str, Any]) -> Document:
         is_reserved=bool(payload.get("reserved")),
         metadata=payload.get("metadata", {}),
         body=payload.get("body", ""),
-        trust=parser.extract_trust_signals(payload.get("metadata", {})),
+        trust=parser.extract_trust_signals(
+            payload.get("metadata", {}), legacy=bool(payload.get("legacy", True)), warnings=[]
+        ),
         links=links,
         anchors=payload.get("anchors", []),
         errors=payload.get("errors", []),
+        warnings=payload.get("warnings", []),
+        is_concept=bool(payload.get("is_concept", not bool(payload.get("reserved")))),
+        legacy=bool(payload.get("legacy", True)),
     )
 
 
