@@ -38,6 +38,13 @@ one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questio
 ```
 See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `show`, `links`, `backlinks`, `graph`, `compose`, `trust`, `lint-links`, `verify-sources`, and the v0.3 additions `bundle-info`, `conformance`, `computations`) and the full Python API.
 
+The Node implementation also ships a read-only MCP server
+(`okf-runtime mcp --root <bundle>`, stdio, zero dependencies): the
+13 read commands as `okf_`-prefixed tools and every concept as an
+`okf://concept/<id>` resource, with trust tiers surfaced. See
+[docs/MCP.md](docs/MCP.md) for host configuration (Claude Code,
+Codex, generic) and the protocol-era behavior.
+
 OKF v0.3 is supported; v0.2 and unversioned bundles keep working through the §12.1 fallbacks (bare path fields retry from the bundle root, the v0.1 `timestamp` → `generated` fallback, and the v0.2 "type required" error).
 
 ## Install the skill

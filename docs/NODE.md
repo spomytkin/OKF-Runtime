@@ -61,13 +61,27 @@ case-sensitive title lookup, outside-root links reported with
 `external=false`, and compose cache behavior. Fixes for those
 belong in both implementations together, not in Node alone.
 
-Parity was verified with a 120-case harness running both CLIs
-against the repo fixtures (all 14 commands, JSON and YAML formats,
-compose output trees, exit codes, stderr): **120/120 identical**.
+Parity is verified with a 121-case harness running both CLIs
+against the repo fixtures (all 14 shared commands, JSON and YAML
+formats, compose output trees, exit codes, stderr, plus a
+narrow-terminal wrapping case): **121/121 identical**, with three
+main-usage cases compared by exit code only because the Node-only
+`mcp` command appears in Node's usage/help command list (see
+`node/test/parity/README.md`).
 Beyond the harness, output was byte-identical on the full FIBO OKF
 bundles (3,037-class tiered and 4,245-concept complete variants)
 across the read commands, and the zero-dependency YAML frontmatter
 parser matched the Python parser on 8,657 real bundle files.
+
+## MCP server (Node-only)
+
+`okf-runtime mcp --root <bundle>` (or `--root <bundle> mcp`) runs a
+read-only MCP server over stdio: 13 `okf_`-prefixed tools mapping
+the read commands (`compose` excluded to keep the read-only
+guarantee), concepts as `okf://concept/<id>` resources, dual-era
+protocol support (legacy `initialize` and modern 2026-07-28
+stateless). Hand-rolled JSON-RPC, zero dependencies, Node ≥ 18.
+See [MCP.md](MCP.md).
 
 ## Known limitations
 
@@ -89,7 +103,7 @@ parser matched the Python parser on 8,657 real bundle files.
 ## Tests
 
 ```sh
-cd node && npm test   # node --test, 24 tests
+cd node && npm test   # node --test, 35 tests
 ```
 
 ## Open questions

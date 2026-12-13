@@ -27,9 +27,12 @@
     "markdown",
     "agent-skills",
     "ai-agents",
-    "cli"
+    "cli",
+    "mcp",
+    "model-context-protocol"
   ],
   "license": "MIT",
+  "mcpName": "io.github.spomytkin/okf-runtime",
   "name": "okf-runtime",
   "publishConfig": {
     "access": "public",

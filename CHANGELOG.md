@@ -2,7 +2,20 @@
 
 ## Unreleased
 
-Nothing yet. Current release: 0.3.0 (below).
+Current release: 0.3.0 (below).
+
+### Added
+
+- Node.js implementation (`node/`, zero dependencies, Node ≥ 18)
+  behaviorally matching the Python CLI, with a Python-vs-Node parity
+  harness in CI; agent's-choice runtime guidance in `SKILL.md`
+  (Python 3.10+ or Node 18+, whichever the environment has).
+- Read-only MCP server in the Node implementation
+  (`okf-runtime mcp --root <bundle>`, stdio): 13 `okf_`-prefixed
+  tools mapping the read commands (`compose` excluded), concepts as
+  `okf://concept/<id>` resources, dual-era protocol support (legacy
+  `initialize` and modern 2026-07-28 stateless). See `docs/MCP.md`.
+  `server.json` is prepared for the MCP Registry but not submitted.
 
 ## 0.3.0 — 2026-12-13
 

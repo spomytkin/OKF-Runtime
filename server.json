@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.spomytkin/okf-runtime",
+  "title": "OKF Runtime",
+  "description": "Read-only MCP server for Open Knowledge Format (OKF) bundles: discover, catalog, query, graph, trust-check and read concepts, with provenance tiers surfaced.",
+  "version": "0.3.0",
+  "repository": {
+    "url": "https://github.com/spomytkin/OKF-Runtime",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "okf-runtime",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the MCP server (stdio)."
+        },
+        {
+          "type": "named",
+          "name": "--root",
+          "valueHint": "<bundle>",
+          "isRequired": true,
+          "description": "Path to the OKF bundle root to serve (read-only)."
+        }
+      ]
+    }
+  ]
+}
