@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/spomytkin/OKF-Runtime/issues"
   },
-  "description": "Lightweight, filesystem-first runtime for Open Knowledge Format (OKF) bundles \u2014 discover, catalog, query, graph, trust and compose knowledge, with no database or daemon.",
+  "description": "Lightweight, filesystem-first runtime for Open Knowledge Format (OKF) bundles — discover, catalog, query, graph, trust and compose knowledge, with no database or daemon.",
   "engines": {
     "node": ">=18"
   },
@@ -31,6 +31,10 @@
   ],
   "license": "MIT",
   "name": "okf-runtime",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/spomytkin/OKF-Runtime.git"

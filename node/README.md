@@ -1,12 +1,32 @@
 # OKF Runtime (Node.js)
 
 Zero-dependency Node.js (≥ 18) implementation of the OKF Runtime,
-behaviorally matching the Python implementation in `../okf_runtime`:
+behaviorally matching the Python implementation in
+[spomytkin/OKF-Runtime](https://github.com/spomytkin/OKF-Runtime):
 same 14 commands, flags, JSON/YAML output shapes, exit codes, stderr
 messages, and on-disk cache schema (a cache written by either
-implementation can be read by the other).
+implementation can be read by the other). The Python implementation
+is canonical; this is a parity port for environments where Node.js is
+already present. See
+[docs/NODE.md](https://github.com/spomytkin/OKF-Runtime/blob/main/docs/NODE.md)
+for status and limitations.
+
+## Quickstart
+
+No install needed:
+
+```sh
+npx okf-runtime --root <bundle-or-scan-root> catalog
+npx okf-runtime --root <bundle> query type=Metric
+npx okf-runtime --help
+```
+
+Or install globally: `npm install -g okf-runtime`, then run
+`okf-runtime ...`.
 
 ## CLI
+
+From a clone of the repository:
 
 ```sh
 node bin/okf-runtime.mjs --root <bundle-or-scan-root> <command>
@@ -19,7 +39,7 @@ Global options come before the command: `--root`, `--cache-dir`,
 `show`, `links`, `backlinks`, `graph`, `compose`, `trust`,
 `lint-links`, `verify-sources`, `bundle-info`, `conformance`,
 `computations`. Run with `--help` (or `<command> --help`) for details;
-see `../references/USAGE.md` for the full guide.
+see [references/USAGE.md](https://github.com/spomytkin/OKF-Runtime/blob/main/references/USAGE.md) for the full guide.
 
 Exit codes: `0` on success (an empty query result `[]` is success);
 `2` for handled errors (unknown concept, invalid filter, missing
