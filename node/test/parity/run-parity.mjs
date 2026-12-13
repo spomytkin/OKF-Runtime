@@ -25,6 +25,11 @@
 //       <REPO>/tests/fixtures/...). Identical for both implementations in a
 //       run; normalized so goldens are portable across machines/checkouts.
 //   N3. Compose default-output uuid: okf-compose-<32 hex> -> okf-compose-<UUID>.
+//   N4. argparse invalid-choice quoting: (choose from 'a', 'b') ->
+//       (choose from a, b). CPython changed choices from repr() to
+//       str() in gh-86357 (backported to 3.12), so the Python side's
+//       quoting depends on the patch version (3.12.3 quoted, CI's
+//       3.12.16 unquoted); the Node CLI matches current CPython.
 //       Only relevant if a future case omits --output-dir (current cases all
 //       pass it, partly because the default writes under <root>/.cache).
 // NOT normalized: key order is irrelevant only because JSON is parsed before
@@ -125,7 +130,10 @@ function normalizeString(text, ctx) {
   ].sort((a, b) => b[0].length - a[0].length);
   let result = text;
   for (const [from, to] of pairs) result = result.split(from).join(to);
-  return result.replace(/okf-compose-[0-9a-f]{32}/g, "okf-compose-<UUID>");
+  return result
+    .replace(/okf-compose-[0-9a-f]{32}/g, "okf-compose-<UUID>")
+    .replace(/\(choose from ((?:'[^']*'(?:, )?)+)\)/g,
+      (match, choices) => `(choose from ${choices.replaceAll("'", "")})`);
 }
 
 function normalizeValue(value, ctx) {
@@ -185,7 +193,10 @@ function runOne(kind, testCase, opts, tmpBase) {
     : [opts.nodeCli, ...argv];
   const proc = spawnSync(cmd, cmdArgs, {
     cwd: ctx.work, timeout: opts.timeout, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, TZ: "UTC", PYTHONDONTWRITEBYTECODE: "1", PYTHONPATH: opts.repo },
+    // Per-case env (e.g. COLUMNS for narrow-width wrapping) applies to
+    // both implementations identically, after the inherited env.
+    env: { ...process.env, TZ: "UTC", PYTHONDONTWRITEBYTECODE: "1",
+           PYTHONPATH: opts.repo, ...(testCase.env || {}) },
   });
   const stdout = proc.stdout ?? "";
   const stderr = proc.stderr ?? "";
@@ -267,6 +278,7 @@ function writeGolden(testCase, py, opts) {
     args: testCase.args || null,
     rawArgs: testCase.rawArgs || null,
     expectExit: testCase.expectExit ?? 0,
+    ...(testCase.env ? { env: testCase.env } : {}),
     exitCode: py.exitCode,
     stdout: py.parseOk ? py.parsedNorm : py.stdoutNorm,
     stdoutIsJson: py.parseOk,

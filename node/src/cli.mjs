@@ -370,11 +370,15 @@ function optionDisplayName(option) {
 
 function parseOptionValue(option, value, usage, prog) {
   if (option.choices && !option.choices.includes(value)) {
+    // Choices are printed unquoted (str(), not repr()), matching
+    // current CPython argparse (gh-86357, backported to 3.12; CI's
+    // 3.12.16 is unquoted where older 3.12.3 was quoted). The parity
+    // harness normalizes this quoting difference (N4).
     argparseError(
       usage,
       prog,
       `argument ${option.long}: invalid choice: ${pyRepr(value)} ` +
-        `(choose from ${option.choices.map(pyRepr).join(", ")})`,
+        `(choose from ${option.choices.join(", ")})`,
     );
   }
   if (option.type === "int") {
@@ -497,7 +501,7 @@ export function parseArgs(argv) {
         mainUsage(),
         "okf",
         `argument command: invalid choice: ${pyRepr(arg)} ` +
-          `(choose from ${COMMANDS.map(pyRepr).join(", ")})`,
+          `(choose from ${COMMANDS.join(", ")})`,
       );
     }
     args.command = arg;

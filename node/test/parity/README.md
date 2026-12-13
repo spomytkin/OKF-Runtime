@@ -1,7 +1,7 @@
 # OKF Runtime Python-vs-Node parity harness
 
 Zero-dependency Node script (`run-parity.mjs`, Node ≥ 18) + case list
-(`cases.json`, 120 cases) comparing the Python CLI
+(`cases.json`, 121 cases) comparing the Python CLI
 (`python3 -B -m okf_runtime.cli`) against the Node port
 (`node node/bin/okf-runtime.mjs`) on the repo's own fixtures
 (`tests/fixtures/`). Nothing here edits the checkout; both CLIs run from
@@ -70,8 +70,10 @@ must match byte-for-byte (text) or value-for-value (JSON).
 | N1 | Per-implementation temp paths → `<CACHE>`, `<OUT>`, `<WORK>`, `<MISSING>`, `<TMP>` | Different by construction: each implementation gets its own temp cache/compose/cwd dirs (compose `output_dir`, missing-root error messages embed them). |
 | N2 | Absolute repo checkout path → `<REPO>` | Same for both sides in a run, but `discover`/`compose` embed absolute roots; normalizing makes goldens portable across machines/checkouts. Bundle-relative paths are untouched. |
 | N3 | `okf-compose-<32 hex>` → `okf-compose-<UUID>` | Default compose output dir is a uuid4. No current case uses it (all pass `--output-dir`, also because the default writes under `<root>/.cache/`); kept for future cases. |
+| N4 | `(choose from 'a', 'b')` → `(choose from a, b)` | CPython argparse changed invalid-choice lists from `repr()` to `str()` (gh-86357, backported to 3.12): Python 3.12.3 prints quoted choices, CI's 3.12.16 unquoted. The Node CLI matches current CPython (unquoted); this normalization keeps the harness green against older Pythons. Genuinely environment-dependent — the Python patch version decides. |
 
-Explicitly **not** normalized: stderr wording and quoting, YAML formatting,
+Explicitly **not** normalized: stderr wording and quoting (except N4
+above), YAML formatting,
 array order, derived fields (`trust_tier`, `is_stale`, …). Note `is_stale`
 depends on the current date — sound within a parity run, but goldens can
 legitimately change when a fixture crosses its `stale_after` date; that is
@@ -79,12 +81,15 @@ a signal to re-capture, not a Node bug. No timestamps are stripped: if an
 implementation starts emitting run-time timestamps, the harness will (and
 should) flag it.
 
-## Case coverage (120 cases)
+## Case coverage (121 cases)
 
 By command: discover 4, catalog 16, query 19, show 11, links 5,
-backlinks 4, graph 15, compose 10, trust 10, lint-links 3,
+backlinks 4, graph 15, compose 11, trust 10, lint-links 3,
 verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
-(`--help`, invalid `--format`) 2. All 14 commands covered.
+(`--help`, invalid `--format`) 2, plus one narrow-terminal case
+(`cli-help-compose-narrow`, per-case `env: COLUMNS=60` applied to
+both CLIs) pinning usage/help wrapping at narrow widths. All 14
+commands covered.
 
 By root: `samples` 50, `feature-bundle` 17, `v03-bundle` 22,
 `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
@@ -136,9 +141,12 @@ These are pinned by cases above; several are easy to "fix" accidentally:
 6. **argparse surface**: prog name is hardcoded `okf`; invalid
    command/`--format`/`--min-trust` print argparse usage to stderr, exit 2;
    `--help` exit 0. Byte-matching argparse text in Node is the hardest
-   part of stderr parity — if usage text ever stops needing to match,
-   drop `error-unknown-command`, `error-invalid-format`,
-   `error-compose-min-trust-invalid`, `cli-help` to exit-code-only checks.
+   part of stderr parity. Usage/help wrapping matches argparse at
+   narrow widths too (pinned by `cli-help-compose-narrow` at
+   COLUMNS=60; verified identical at 40/50/60/70/80). The one
+   argparse text that varies is invalid-choice quoting across
+   CPython patch versions — see normalization N4; the Node CLI
+   prints choices unquoted, like current CPython.
 7. **Compose topic resolution** is substring/title/tag matching with an
    exact-suffix tiebreak (`revenue` → `metrics/revenue`), ambiguity is an
    error listing sorted matches; deprecated concepts pull their
