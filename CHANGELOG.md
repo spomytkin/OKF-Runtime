@@ -8,6 +8,16 @@ PyPI package has been published yet — install from git.
 
 ### Added
 
+- Repository hygiene: Claude Code plugin manifests
+  (`.claude-plugin/plugin.json` + `marketplace.json`, so the repo can be
+  added as a plugin marketplace), `CODE_OF_CONDUCT.md`, `SECURITY.md`,
+  issue forms and a PR template, completed `.gitignore`, full
+  `pyproject.toml` metadata (classifiers, keywords, project URLs, SPDX
+  license expression; empty `eval` extra removed), README badges, and a
+  version-consistency CI gate (`scripts/check_versions.py`) requiring
+  `pyproject.toml`, `SKILL.md`, the plugin manifests, `CHANGELOG.md`, and
+  any release tag to agree on the version.
+
 - Install scripts for the Agent Skill: `install.sh` (macOS/Linux,
   tested end-to-end) and `install.ps1` (Windows PowerShell; not yet
   verified on a real Windows machine), plus `INSTALL.md`. They check

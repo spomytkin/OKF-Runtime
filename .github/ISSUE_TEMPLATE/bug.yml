@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in the runtime, CLI, or skill guidance behaves incorrectly
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command or API call
+      description: The exact `okf ...` command (or Python API call) that shows the problem.
+      placeholder: "okf query ./my-bundle tags=example"
+    validations:
+      required: true
+  - type: textarea
+    id: bundle-sample
+    attributes:
+      label: Bundle sample
+      description: >-
+        A minimal bundle (or the relevant concept files / frontmatter) that
+        reproduces the issue. Please remove anything private. If the bundle
+        is public, a link is fine.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What actually happened? Paste the full output or error, including the exit code if you have it.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OKF Runtime version
+      description: Version from `pyproject.toml` / `SKILL.md`, or the git commit if you installed from git.
+      placeholder: "0.3.0 / commit abc1234"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and Python version.
+      placeholder: "Ubuntu 24.04, Python 3.12"

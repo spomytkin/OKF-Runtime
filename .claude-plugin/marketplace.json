@@ -1,0 +1,34 @@
+{
+  "name": "okf-runtime",
+  "owner": {
+    "name": "Sergey Pomytkin"
+  },
+  "metadata": {
+    "description": "OKF Runtime: a lightweight, filesystem-first runtime and Agent Skill for Open Knowledge Format (OKF) bundles."
+  },
+  "plugins": [
+    {
+      "name": "okf-runtime",
+      "source": "./",
+      "description": "Discover, catalog, query, traverse, lint, and compose Open Knowledge Format (OKF) markdown bundles with a deterministic, filesystem-first runtime — no database or daemon.",
+      "version": "0.3.0",
+      "author": {
+        "name": "Sergey Pomytkin"
+      },
+      "homepage": "https://github.com/spomytkin/OKF-Runtime",
+      "repository": "https://github.com/spomytkin/OKF-Runtime",
+      "license": "MIT",
+      "keywords": [
+        "okf",
+        "open-knowledge-format",
+        "knowledge-graph",
+        "markdown",
+        "agent-skills",
+        "python",
+        "cli"
+      ],
+      "category": "knowledge",
+      "tags": ["okf", "knowledge-graph", "markdown", "agent-skills"]
+    }
+  ]
+}

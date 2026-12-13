@@ -3,9 +3,25 @@ name: evals
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 jobs:
+  version-consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Versions agree (pyproject, SKILL.md, plugin manifests, CHANGELOG, tag)
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            python scripts/check_versions.py --tag "${{ github.ref_name }}"
+          else
+            python scripts/check_versions.py
+          fi
+
   offline-evals:
     strategy:
       fail-fast: false
