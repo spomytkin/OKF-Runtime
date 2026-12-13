@@ -73,10 +73,19 @@ def _matches(record: dict[str, Any], key: str, expected: str) -> bool:
         return bool(record.get("is_stale")) == (expected.lower() == "true")
     metadata = record["metadata"]
     values = _path_values(metadata, key)
+    if key == "title":
+        # Titles are compared without case: agents type the camel-case form
+        # of a label which the bundle stores in lowercase.
+        return any(_scalar_or_list_matches(value, expected, ignore_case=True) for value in values)
     return any(_scalar_or_list_matches(value, expected) for value in values)
 
 
-def _scalar_or_list_matches(value: Any, expected: str) -> bool:
+def _scalar_or_list_matches(value: Any, expected: str, ignore_case: bool = False) -> bool:
+    if ignore_case:
+        folded = expected.casefold()
+        if isinstance(value, list):
+            return folded in {str(item).casefold() for item in value}
+        return str(value).casefold() == folded
     if isinstance(value, list):
         return expected in {str(item) for item in value}
     return str(value) == expected
