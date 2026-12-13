@@ -118,14 +118,14 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples lint-links
 
 Internal paths are normalized lexically and compared case-sensitively, without checking the filesystem during resolution. On v0.3 bundles, lint also warns on `.md` files without frontmatter/`type` (`non_concept`), on subdirectory `index.md` / `log.md` files carrying frontmatter (`reserved_frontmatter`), and on document warnings such as malformed timestamps (`parse_warning`). Links to assets, directories, or non-concepts are valid and not broken; reference-style links (`[text][label]`, collapsed and shortcut forms) are links, `[[wikilinks]]` are not.
 
-Run `lint-links` against the **full bundle root, never a slice** of it. On a slice the counts are meaningless: bundle-root-absolute links (`/concepts/...`) fail because the slice is not the root they were written against, and targets in other domains are reported broken only because they are not in the slice. Triage every `broken_link` by target prefix before reporting it:
+Run `lint-links` against the **full bundle root, never a slice** of it. On a slice the counts are meaningless: bundle-root-absolute links (targets starting with `/`, resolved from the bundle root) fail because the slice is not the root they were written against, and targets in parts of the knowledge base outside the slice are reported broken only because they are not in it. Triage every `broken_link` by target before reporting it:
 
-- Target starts with `/concepts/...` (or the bundle's root prefix) and the file exists under the slice → re-root artifact, not broken.
-- Target is in another domain (e.g. `FBC/...`, `FND/...`) → coverage, not breakage: the target lives outside this bundle.
+- Target is bundle-root-absolute and the file exists under the full root → re-root artifact, not broken.
+- Target points into an area this bundle does not include → coverage, not breakage: the target lives outside this bundle.
 - Target is an external `http(s)` URL → on v0.2 bundles the linter misclassifies external URLs as broken internal links; verify by hand. (Fixed on v0.3.) Only a target that is relative, in-scope, and missing is a genuine dangling link.
 - Read `level` before alarming anyone: `info`/`orphan` means "no concept links to this file", not "broken".
 
-On v0.2 bundles with bundle-root-absolute links, `graph` can also yield duplicate node ids (`concepts/fibo/LOAN/...` alongside the real `LoansSpecific/...` ids) — deduplicate by stripping the bundle-root prefix.
+On v0.2 bundles with bundle-root-absolute links, `graph` can also yield duplicate node ids (the root-prefixed path alongside the real concept id) — deduplicate by stripping the bundle-root prefix.
 
 ### 10. `verify-sources`
 Check each in-bundle `sources[].resource` path and compare `x-sha256` when present. Output includes checked, missing, and mismatched counts plus problem details.
@@ -148,7 +148,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples conformance
 ```
 
 ### 13. `computations`
-List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here).
+List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object (`{ok, reason}`): `ok` is true only for `attested`, and `reason` states why — read it before reporting a computation's attestation status.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
 ```
@@ -181,31 +181,31 @@ Before completing work on OKF markdown files:
 3. Re-run `lint-links` to ensure errors are cleared.
 
 ### Workflow C: Answering a question from a bundle
-When a user asks a factual question answerable from a bundle (e.g., "what is the superclass chain of X?", "how many classes are in domain Y?"):
+When a user asks a factual question answerable from a bundle (e.g., "what does X depend on, transitively?", "how many tables are in dataset Y?"):
 
-0. **Scope and coverage first.** Before answering anything, establish what the bundle covers — a bundle is a subset, and its counts are counts *of the bundle*, not of the domain. Run `bundle-info` and read the root `index.md` title and description: they state the coverage (e.g. "9 of 15 ontologies; 6 excluded by the OWL consistency gate"). Note the concept count from `trust` (`concept_count`) and the excluded parts from `index.md` / `provenance.json`.
-   - Report every count with its scope: "30 classes in the CardAccounts ontology in this bundle" / "78 classes in this bundle, which covers 9 of 15 LOAN ontologies". Never report a bundle count as a domain count.
-   - When the question's scope exceeds the bundle (e.g. "across the whole LOAN domain" for a 9-of-15 bundle), say so plainly, name the missing parts from `index.md`, and mark the question unanswerable from this bundle — unless you have a wider source at hand, in which case answer from it and say which source you used.
-   - Counts from a wider source deduplicate by IRI: the same class can be declared in two files (LOAN: 184 per-file declarations, 180 unique classes). Count unique IRIs, not files.
+0. **Scope and coverage first.** Before answering anything, establish what the bundle covers — a bundle is a subset, and its counts are counts *of the bundle*, not of the subject area. Run `bundle-info` and read the root `index.md` title and description: they state the coverage (e.g. "covers 9 of 15 source systems; the rest are excluded"). Note the concept count from `trust` (`concept_count`) and any excluded parts named in `index.md` or a provenance file, when present.
+   - Report every count with its scope: "30 tables tagged `billing` in this bundle" / "78 concepts in this bundle, which covers 9 of 15 source systems". Never report a bundle count as a total for the subject area.
+   - When the question's scope exceeds the bundle (e.g. "across all source systems" for a 9-of-15 bundle), say so plainly, name the missing parts, and mark the question unanswerable from this bundle — unless you have a wider source at hand, in which case answer from it and say which source you used.
+   - When counting distinct things rather than concept files, deduplicate by `resource`: the same entity can be described in more than one file. Count unique `resource` values, not files.
 1. `discover` to confirm the bundle root, then prefer `query` over `catalog` (full) for any lookup or count, and `catalog --short` only to enumerate concept IDs. Never read bodies to count.
 2. `show <id>` for the concept's metadata and trust tier; add `--body` only for the one or two files you actually need.
 3. `graph <id> --depth N` to see what it links to, with N at least the expected chain length; `trust <id>` to report its tier, status, and freshness.
 4. Report per concept: trust tier, status, freshness (`is_stale` / `stale_after`), and attestation display when it is an Attested Computation. Cite the concept ID and the bundle version.
 
 Named recipes for lookups (prefer these over dumping `catalog` and filtering client-side):
-- **Reverse-subclass lookup** (which classes subclass X): `query 'x-fibo-subclass-of=<parent IRI>'` — returns the subclasses present in this bundle. Cross-check the result against the bundle's excluded list in `index.md`: subclasses defined in excluded ontologies will not appear.
-- **Count by ontology**: `query tags=<ontology-tag>` (e.g. `tags=cardaccounts` → 30 records), not a body grep.
-- **IRI to concept**: `query resource=<IRI>` — exactly one record when the concept is in the bundle, `[]` when it is not.
-- **Imports of an ontology**: read the typed `x-fibo-imports` field (`show <id> --body`) rather than filtering the raw `owl.related_to` dump, which mixes imports with annotations and version links.
+- **Reverse lookup** (which concepts point at X): bundles often carry typed relation fields in frontmatter (extension fields, commonly `x-` prefixed). Learn the field names from a concept's frontmatter (`show <id> --body`), then `query '<relation-field>=<target>'` returns the concepts that reference the target. Cross-check against the bundle's excluded coverage: references from excluded parts will not appear.
+- **Count by group**: `query tags=<group-tag>`, not a body grep.
+- **Resource to concept**: `query resource=<value>` — exactly one record when the concept is in the bundle, `[]` when it is not.
+- **Typed fields over raw dumps**: read typed relation/extension fields from frontmatter (`show <id> --body`) rather than filtering raw link lists, which mix relation kinds together.
 
 #### When the answer leaves the bundle
-Chains, subclasses, and imports routinely point outside the bundle (a superclass in another domain, an ontology the gate excluded). `graph` cannot walk past a missing concept: `x-fibo-subclass-of` IRIs are not graph edges, and a parent with no concept record is a dead end for traversal. Do this instead:
-1. Confirm the hop is really outside: `query resource=<IRI>` — an empty result (`[]`) means the concept is not in this bundle. (An empty result is a valid result, not an error.)
-2. Report what the bundle *does* answer — the in-bundle prefix of the chain, the subclasses present, the imports listed — then list the external IRIs by name and where they live, read from the IRI path (e.g. `.../FBC/...`, `.../FND/...`, `omg.org/spec/Commons/...`).
-3. Look for where the missing piece lives: `bundle-info` (the `x-fibo-release-commit` and description), `provenance.json` (source repo URL + commit), and the concept's `sources[].resource`. If you have that source — a wider bundle (e.g. the full-FIBO bundle) or the source repository checkout — continue the walk there and say which source you used.
-4. Otherwise stop and state the boundary: "the chain ends at <IRI>, which is outside this bundle". Never invent ancestors, subclasses, or imports beyond the boundary.
+References routinely point outside the bundle (a parent concept in another bundle, an area the bundle excludes). `graph` cannot walk past a missing concept: frontmatter relation values are not graph edges unless resolved (`--resolve-resources`), and a target with no concept record is a dead end for traversal. Do this instead:
+1. Confirm the hop is really outside: `query resource=<value>` — an empty result (`[]`) means the concept is not in this bundle. (An empty result is a valid result, not an error.)
+2. Report what the bundle *does* answer — the in-bundle prefix of the chain, the referencing concepts present, the relations listed — then list the external references by name.
+3. Look for where the missing piece lives: `bundle-info` (title and description), a provenance file when present (source location + revision), and the concept's `sources[].resource`. If you have that source — a wider bundle or the source repository checkout — continue the walk there and say which source you used.
+4. Otherwise stop and state the boundary: "the chain ends at <reference>, which is outside this bundle". Never invent ancestors, dependents, or relations beyond the boundary.
 
-Chain-walking is `show <id> --body` (the `x-fibo-subclass-of` field and the "Subclass of" body section) followed by `query resource=<parent IRI>`, repeated hop by hop. Use `graph --depth N` only to corroborate the in-bundle edges, with N at least the expected chain length.
+Chain-walking is `show <id> --body` (the typed relation field and the corresponding body section) followed by `query resource=<parent value>`, repeated hop by hop. Use `graph --depth N` only to corroborate the in-bundle edges, with N at least the expected chain length.
 
 ---
 
