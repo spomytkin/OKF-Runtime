@@ -1,0 +1,97 @@
+# OKF Runtime on Node.js
+
+Status: **experimental parity port**. The Python implementation
+(`okf_runtime/`) remains canonical. The Node implementation in
+[`node/`](../node/) exists because Node is present in many agent
+environments where Python may not be, or where installing Python
+packages is friction: a zero-dependency Node package lets those
+agents consume OKF bundles with no additional installs.
+
+It is not published to npm yet. Run it from a clone (below).
+
+## Requirements
+
+- Node.js ≥ 18
+- No npm dependencies — nothing to install
+
+## Running from a clone
+
+```sh
+git clone https://github.com/spomytkin/OKF-Runtime.git
+cd OKF-Runtime/node
+
+# CLI (global options come before the command)
+node bin/okf-runtime.mjs --root <bundle-or-scan-root> catalog
+node bin/okf-runtime.mjs --root <bundle> query type=Metric
+node bin/okf-runtime.mjs --help
+```
+
+Or link the `okf-runtime` bin into your PATH:
+
+```sh
+cd OKF-Runtime/node && npm link
+okf-runtime --root <bundle> catalog
+```
+
+As a library:
+
+```js
+import { catalog, query, graph } from "okf-runtime";
+
+const records = catalog("path/to/bundle");
+const metrics = query("path/to/bundle", { type: "Metric" });
+```
+
+See [`node/README.md`](../node/README.md) for the library API and
+[`references/USAGE.md`](../references/USAGE.md) for the full command
+guide — it applies unchanged, because the surface is identical.
+
+## Parity with the Python implementation
+
+The port aims for behavioral parity, not improvement: same 14
+commands (`discover`, `bundle-info`, `catalog`, `query`, `show`,
+`links`, `backlinks`, `graph`, `compose`, `lint-links`, `trust`,
+`conformance`, `verify-sources`, `computations`), same flags, same
+JSON/YAML output shapes, same exit codes and stderr messages, and
+the same on-disk cache schema (schema_version 4) — a cache written
+by either implementation can be read by the other.
+
+Known Python quirks are matched deliberately, including
+case-sensitive title lookup, outside-root links reported with
+`external=false`, and compose cache behavior. Fixes for those
+belong in both implementations together, not in Node alone.
+
+Parity was verified with a 120-case harness running both CLIs
+against the repo fixtures (all 14 commands, JSON and YAML formats,
+compose output trees, exit codes, stderr): **120/120 identical**.
+Beyond the harness, output was byte-identical on the full FIBO OKF
+bundles (3,037-class tiered and 4,245-concept complete variants)
+across the read commands, and the zero-dependency YAML frontmatter
+parser matched the Python parser on 8,657 real bundle files.
+
+## Known limitations
+
+- Integer-like metadata/concept keys can reorder vs Python dict
+  order (visible in YAML-dump key order only; JSON output is
+  key-sorted in both).
+- Unicode-digit numeric scalars are treated as strings; Unicode
+  casefold/slugify/whitespace handling is approximated.
+- Unhandled-error traceback text differs (exit code 1 in both).
+- `~user` expansion works only for the current user.
+- Windows paths are untested.
+
+## Tests
+
+```sh
+cd node && npm test   # node --test, 20 tests
+```
+
+## Open questions
+
+- npm publication and package name (`okf-runtime` is used in
+  `node/package.json`; availability/scope not yet decided).
+- Whether `SKILL.md` should offer the Node invocation alongside
+  Python, and how an agent should choose.
+- Versioning: lockstep with the Python package (currently both
+  0.3.0), and whether `scripts/check_versions.py` should also gate
+  `node/package.json`.
