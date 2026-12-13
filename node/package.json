@@ -1,1 +1,43 @@
-{"author":"Sergey Pomytkin","bin":{"okf-runtime":"bin/okf-runtime.mjs"},"bugs":{"url":"https://github.com/spomytkin/OKF-Runtime/issues"},"description":"Lightweight, filesystem-first runtime for Open Knowledge Format (OKF) bundles — discover, catalog, query, graph, trust and compose knowledge, with no database or daemon.","engines":{"node":">=18"},"exports":{".":"./src/index.mjs","./cli":"./src/cli.mjs","./package.json":"./package.json"},"files":["bin","src"],"homepage":"https://github.com/spomytkin/OKF-Runtime","keywords":["okf","open-knowledge-format","knowledge-graph","markdown","agent-skills","ai-agents","cli"],"license":"MIT","name":"okf-runtime","repository":{"type":"git","url":"git+https://github.com/spomytkin/OKF-Runtime.git"},"scripts":{"test":"node --test"},"type":"module","version":"0.3.0"}
+{
+  "author": "Sergey Pomytkin",
+  "bin": {
+    "okf-runtime": "bin/okf-runtime.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/spomytkin/OKF-Runtime/issues"
+  },
+  "description": "Lightweight, filesystem-first runtime for Open Knowledge Format (OKF) bundles \u2014 discover, catalog, query, graph, trust and compose knowledge, with no database or daemon.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./cli": "./src/cli.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "homepage": "https://github.com/spomytkin/OKF-Runtime",
+  "keywords": [
+    "okf",
+    "open-knowledge-format",
+    "knowledge-graph",
+    "markdown",
+    "agent-skills",
+    "ai-agents",
+    "cli"
+  ],
+  "license": "MIT",
+  "name": "okf-runtime",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spomytkin/OKF-Runtime.git"
+  },
+  "scripts": {
+    "test": "node --test test/yaml.test.mjs test/cli.test.mjs"
+  },
+  "type": "module",
+  "version": "0.3.0"
+}
