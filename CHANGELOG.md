@@ -2,9 +2,19 @@
 
 ## Unreleased
 
-Follow-ups to the 0.3.0 consumer support (PR #8, merged 2026-11-29).
-The version in the tree is still 0.3.0; no git tag, GitHub release, or
-PyPI package has been published yet — install from git.
+Nothing yet. Current release: 0.3.0 (below).
+
+## 0.3.0 — 2026-12-13
+
+First tagged release. OKF v0.3 consumer support per
+`references/OKF-Version-0.3-min.md`; acceptance criteria are the migration
+checklist in `references/OKF-DELTA-0.2-to-0.3.md` (minus the Generator
+item). Fourteen CLI commands (`discover`, `bundle-info`, `catalog`,
+`query`, `show`, `links`, `backlinks`, `graph`, `compose`, `lint-links`,
+`trust`, `conformance`, `verify-sources`, `computations`), an Agent Skill
+(`SKILL.md`) that drives them, and install scripts for the skill.
+Python-only, stdlib-only, Python 3.10+; no PyPI package yet — install
+from git (see `INSTALL.md`).
 
 ### Added
 
@@ -45,22 +55,11 @@ PyPI package has been published yet — install from git.
   (`[x](<my file (1).md>)`, `[x](<https://a/b>)`); the same applies to
   reference-style link definitions.
 
-### Changed
-
-- Cache schema version 4 (was 3 in 0.3.0); older caches rebuild
-  automatically.
-- Path resolution caches directory listings and per-path results within a
-  single `verify-sources` / `computations` run, so repeated case-sensitive
-  lookups do not re-list directories.
-
-## 0.3.0 — 2026-11-27
-
-OKF v0.3 consumer support per `references/OKF-Version-0.3-min.md`; acceptance
-criteria are the migration checklist in `references/OKF-DELTA-0.2-to-0.3.md`
-(minus the Generator item). Stdlib-only, no new dependencies.
-
-### Added
-
+- Documentation: v0.3 support documented across `README.md`,
+  `references/USAGE.md`, and `docs/` (PR #11); a "Tested on the FIBO
+  bundle" README section and `docs/TESTING-ON-FIBO.md`, the evaluation
+  article behind the skill guidance (PR #14); root `CONTRIBUTING.md`
+  listing contribution areas and roadmap items (PR #15).
 - `okf bundle-info` / `api.bundle_info()`: root `index.md` metadata
   (`okf_version`, `title`, `description`, `license`, other root keys);
   `license_path` when the license value is a path.
@@ -98,12 +97,18 @@ criteria are the migration checklist in `references/OKF-DELTA-0.2-to-0.3.md`
   `okf_runtime/paths.py::resolve_path` — one resolver for links and path
   fields (URI scheme → bundle root → containing file's directory,
   percent-decoded, case-sensitive, `#fragment` stripped).
-- Cache schema version 3: caches `is_concept`/`warnings`, bundle metadata,
+- Cache schema version 4: caches `is_concept`/`warnings`, bundle metadata,
   and version-dependent derived data; rebuilds when the root `index.md`
-  `okf_version` changes.
+  `okf_version` changes, and older caches rebuild automatically.
 - `tests/fixtures/v03-bundle/` (one minimal case per checklist item),
   legacy twins `v03-legacy-bundle` / `v03-unversioned-bundle`, and
   `tests/test_v03.py` (23 named `test_v03_<item>` tests).
+
+### Changed
+
+- Path resolution caches directory listings and per-path results within a
+  single `verify-sources` / `computations` run, so repeated case-sensitive
+  lookups do not re-list directories.
 
 ### Changed (gated — legacy bundles keep v0.2 behaviour)
 
