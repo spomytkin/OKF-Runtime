@@ -1,6 +1,6 @@
 name: parity
 
-# Python-vs-Node parity: runs both CLIs over the 120 cases in
+# Python-vs-Node parity: runs both CLIs over the 121 cases in
 # node/test/parity/cases.json against tests/fixtures and fails on any
 # divergence (exit code, stderr, stdout, compose tree). Path-filtered to
 # changes that can affect either implementation's output.
@@ -31,5 +31,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Python-vs-Node parity (120 cases, zero dependencies)
+      - name: Python-vs-Node parity (121 cases, zero dependencies)
         run: node node/test/parity/run-parity.mjs

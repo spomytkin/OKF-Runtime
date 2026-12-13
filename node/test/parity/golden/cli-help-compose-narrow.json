@@ -1,0 +1,18 @@
+{
+  "id": "cli-help-compose-narrow",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "compose",
+    "--help"
+  ],
+  "expectExit": 0,
+  "env": {
+    "COLUMNS": "60"
+  },
+  "exitCode": 0,
+  "stdout": "usage: okf compose [-h] [--output-dir OUTPUT_DIR]\n                   [--depth DEPTH]\n                   [--min-trust {unverified,machine-confirmed,human-reviewed}]\n                   [--resolve-resources]\n                   [--path-edges | --no-path-edges]\n                   topic\n\npositional arguments:\n  topic\n\noptions:\n  -h, --help            show this help message and exit\n  --output-dir OUTPUT_DIR\n  --depth DEPTH\n  --min-trust {unverified,machine-confirmed,human-reviewed}\n  --resolve-resources\n  --path-edges, --no-path-edges\n",
+  "stdoutIsJson": false,
+  "stderr": ""
+}
