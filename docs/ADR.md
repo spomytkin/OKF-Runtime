@@ -35,6 +35,7 @@ Unless superseded by a later ADR, these decisions represent the project's archit
 | 0008 | SKILL.md Compatibility | Accepted |
 | 0009 | MCP Is Optional | Accepted |
 | 0010 | Progressive Enhancement | Accepted |
+| 0011 | OKF v0.3 Support With Gated Legacy Fallbacks | Accepted |
 
 ---
 
@@ -301,6 +302,48 @@ Each layer depends only on the layers below.
 Users should only pay the complexity cost for the features they actually use.
 
 This also makes long-term maintenance significantly easier.
+
+---
+
+# ADR-0011 OKF v0.3 Support With Gated Legacy Fallbacks
+
+## Status
+
+Accepted
+
+## Decision
+
+The runtime consumes OKF v0.3 bundles with the v0.3 semantics — trust
+tiers computed only from current verification events, freshness from
+`stale_after`, the `draft` / `stable` / `deprecated` lifecycle with
+`superseded_by`, bundle self-description, §11.1 conformance checks, and
+Attested Computation discovery (attested / not attested / not
+attestable, with a `{ok, reason}` verdict; computations are discovered,
+never run).
+
+Version-dependent behaviour is gated on the bundle-root `okf_version`.
+v0.2 and unversioned bundles keep their v0.2 behaviour through the
+§12.1 fallbacks: bare path fields retry from the bundle root, the v0.1
+`timestamp` → `generated` fallback applies, and a `.md` file without a
+non-empty `type` keeps the v0.2 error and stays a concept (on v0.3 it
+is a non-concept instead).
+
+Spec clarifications and consumer MUSTs are not gated: they apply to
+every bundle. The current-event trust rule is the worked example —
+legacy bundles' trust tiers changed under it, and that change is
+recorded in the changelog rather than hidden behind a gate.
+
+The cache is version-aware (schema version 4), so derived data from one
+spec version never feeds a run against another.
+
+## Rationale
+
+One runtime should consume every bundle an agent is handed, old or new,
+without silently changing what an old bundle means. Gating keeps legacy
+results stable and reviewable, while ungated clarifications keep the
+runtime honest against the current spec. Discovering computations
+without running them keeps the runtime deterministic and side-effect
+free (ADR-0007).
 
 ---
 

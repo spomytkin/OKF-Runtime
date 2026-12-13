@@ -199,7 +199,7 @@ With an explicit output directory:
 python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questions --output-dir .cache\demo-compose
 ```
 
-Compose copies selected source markdown files unchanged and writes `boundary.json` describing selected files and links that point outside the composed set.
+Compose copies selected source markdown files unchanged and writes `boundary.json` describing selected files and links that point outside the composed set. Without `--output-dir`, the composed bundle is written to a new `okf-compose-<id>` directory under `<root>/.cache/compositions/`; `--cache-dir` selects the index cache only and does not move compose output.
 
 Require a minimum derived trust tier when composing:
 
@@ -244,7 +244,7 @@ Report parser issues, broken internal links, broken anchors, and orphan document
 python -B -m okf_runtime.cli --root tests/fixtures/samples lint-links
 ```
 
-This command uses the same cached parsed documents and link indexes as the retrieval commands. On v0.3 bundles it also warns on `.md` files without frontmatter/`type` (`non_concept`), on subdirectory `index.md` / `log.md` files carrying frontmatter (`reserved_frontmatter`), and on document warnings such as malformed timestamps (`parse_warning`). Links to assets, directories, or non-concepts are valid and not broken; reference-style links (`[text][label]`, collapsed and shortcut forms) are links, `[[wikilinks]]` are not.
+This command uses the same cached parsed documents and link indexes as the retrieval commands. On v0.3 bundles it also warns on `.md` files without frontmatter/`type` (`non_concept`), on subdirectory `index.md` / `log.md` files carrying frontmatter (`reserved_frontmatter`), and on document warnings such as malformed timestamps (`parse_warning`). Links to assets, directories, or non-concepts are valid and not broken; reference-style links (`[text][label]`, collapsed and shortcut forms) are links, `[[wikilinks]]` are not. Angle-bracket destinations are matched as one unit, so targets with spaces and a `)` inside `<...>` parse correctly, and `[x](<https://a/b>)` is external.
 
 ### `bundle-info`
 
@@ -264,7 +264,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples conformance
 
 ### `computations`
 
-List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here).
+List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object, `{ok, reason}`: `ok` is true only when the computation is attested, and `reason` names the missing piece otherwise.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
@@ -280,6 +280,7 @@ from okf_runtime import (
     catalog,
     computations,
     conformance,
+    discover,
     query,
     show,
     links,
@@ -289,6 +290,8 @@ from okf_runtime import (
     trust,
     lint_links,
 )
+# verify_sources is not re-exported at the package root:
+from okf_runtime.api import verify_sources
 
 records = query("tests/fixtures/samples", type="BigQuery Table", tags="posts")
 one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questions")
@@ -323,11 +326,11 @@ The runtime writes derived files under `.cache/` inside the root, or under the d
 
 The cache is disposable. Deleting `.cache/` does not delete source knowledge. The next retrieval command rebuilds it automatically.
 
-Cache schema version 3 stores document `is_concept`/`warnings`, the bundle metadata, and version-dependent derived data, so a v0.2 cache never feeds a v0.3 run and vice versa. The cache also rebuilds when the root `index.md` `okf_version` changes, even if file modification times are unchanged.
+Cache schema version 4 stores document `is_concept`/`warnings`, the bundle metadata (including the root `okf_version`), and version-dependent derived data, so a v0.2 cache never feeds a v0.3 run and vice versa. The cache also rebuilds when the root `index.md` `okf_version` changes, even if file modification times are unchanged.
 
-Phase 1 freshness uses markdown modification times. Content hashing and incremental rebuilds are future Phase 2 improvements.
+Cache freshness uses markdown modification times (plus the root `okf_version` check above). Content hashing and incremental rebuilds are future Phase 2 improvements.
 
-## Phase 1 Boundaries
+## Current Boundaries
 
 Implemented:
 
@@ -343,7 +346,7 @@ Implemented:
 - v0.3 provenance, trust tier, lifecycle, and `okf_version` support (v0.2/unversioned bundles via fallbacks)
 - Trust-aware query filters and composition
 
-Not implemented in Phase 1:
+Not implemented yet:
 
 - Full YAML 1.2 parsing
 - Content-hash cache invalidation

@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+Follow-ups to the 0.3.0 consumer support (PR #8, merged 2026-11-29).
+
+### Added
+
+- `computations` records now carry a `verdict` object, `{ok, reason}`:
+  `ok` is true only when the computation is attested, and `reason` names
+  the missing piece otherwise (no runtime, no attester, or a missing
+  computation source).
+- Angle-bracket link destinations are matched as one unit, so targets
+  with spaces and a `)` inside `<...>` parse correctly
+  (`[x](<my file (1).md>)`, `[x](<https://a/b>)`); the same applies to
+  reference-style link definitions.
+
+### Changed
+
+- Cache schema version 4 (was 3 in 0.3.0); older caches rebuild
+  automatically.
+- Path resolution caches directory listings and per-path results within a
+  single `verify-sources` / `computations` run, so repeated case-sensitive
+  lookups do not re-list directories.
+
 ## 0.3.0 — 2026-11-27
 
 OKF v0.3 consumer support per `references/OKF-Version-0.3-min.md`; acceptance
