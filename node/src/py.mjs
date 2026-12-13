@@ -522,6 +522,73 @@ export function pyJsonLoads(text) {
   return value;
 }
 
+/** Fast json.loads equivalent for cache files, with pyJsonLoads
+ * semantics preserved exactly:
+ *
+ * - Plain JSON.parse does the work (the hand-written parser above
+ *   cost ~4 s and ~0.5 GB extra RSS on a 47 MB cache metadata.json;
+ *   JSON.parse + the walk below is ~0.2 s).
+ * - Objects are converted in place to null-prototype dicts, so
+ *   "__proto__"/"constructor" keys stay ordinary data.
+ * - JSON.parse alone cannot distinguish the int 1 from the float
+ *   1.0, nor keep big-int precision. Cache numbers only occur in
+ *   frontmatter metadata and are usually absent entirely, so when
+ *   the walk finds any number the text is re-parsed with a reviver
+ *   that reads each number's source literal (ints -> BigInt,
+ *   floats -> PyFloat). On Node versions without reviver source
+ *   access, that case falls back to pyJsonLoads.
+ * - NaN/Infinity literals (which Python's json emits and accepts)
+ *   and malformed input make JSON.parse throw; those fall back to
+ *   pyJsonLoads, preserving values and Python-style error messages.
+ */
+let reviverSourceSupported = null;
+
+export function pyJsonLoadsFast(text) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return pyJsonLoads(text);
+  }
+  if (!convertDicts(value)) return value;
+  // Numbers present: int/float distinction and big-int precision
+  // need the source literals.
+  if (reviverSourceSupported === null) {
+    reviverSourceSupported = false;
+    JSON.parse('{"a":1.0}', (key, v, context) => {
+      if (key === "a") reviverSourceSupported = context?.source === "1.0";
+      return v;
+    });
+  }
+  if (!reviverSourceSupported) return pyJsonLoads(text);
+  const reparsed = JSON.parse(text, (key, v, context) => {
+    if (typeof v !== "number") return v;
+    const source = context.source;
+    return /[.eE]/.test(source) ? new PyFloat(v) : BigInt(source);
+  });
+  convertDicts(reparsed);
+  return reparsed;
+}
+
+/** Convert plain objects to null-prototype dicts in place.
+ * Returns true when any number value was seen. */
+function convertDicts(root) {
+  let sawNumber = false;
+  const stack = [root];
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (typeof value === "number") {
+      sawNumber = true;
+    } else if (Array.isArray(value)) {
+      for (const item of value) stack.push(item);
+    } else if (isDict(value)) {
+      Object.setPrototypeOf(value, null);
+      for (const key of Object.keys(value)) stack.push(value[key]);
+    }
+  }
+  return sawNumber;
+}
+
 /** Convert internal values (BigInt/PyFloat/null-proto dicts) into plain
  * JSON-friendly JavaScript values for library consumers. */
 export function toPlain(value) {

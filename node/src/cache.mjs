@@ -17,6 +17,7 @@ import {
   parsePyInt,
   pyJsonDumps,
   pyJsonLoads,
+  pyJsonLoadsFast,
   pyStr,
   pyTruthy,
 } from "./py.mjs";
@@ -175,11 +176,11 @@ export function rebuildCache(root, cacheDir = null) {
 
 export function loadCache(root, staleRebuilt, cacheDir = null) {
   const selected = cacheDir ?? path.join(root, CACHE_DIR_NAME);
-  const metadataPayload = pyJsonLoads(
+  const metadataPayload = pyJsonLoadsFast(
     readTextUtf8(path.join(selected, METADATA_FILE)),
   );
-  const forward = pyJsonLoads(readTextUtf8(path.join(selected, LINKS_FILE)));
-  const reverse = pyJsonLoads(
+  const forward = pyJsonLoadsFast(readTextUtf8(path.join(selected, LINKS_FILE)));
+  const reverse = pyJsonLoadsFast(
     readTextUtf8(path.join(selected, REVERSE_LINKS_FILE)),
   );
   const payload = isDict(metadataPayload) ? metadataPayload : dict();

@@ -79,11 +79,17 @@ parser matched the Python parser on 8,657 real bundle files.
 - Unhandled-error traceback text differs (exit code 1 in both).
 - `~user` expansion works only for the current user.
 - Windows paths are untested.
+- Cache loading uses native `JSON.parse` with exact Python
+  int/float/big-int semantics preserved (numbers are re-parsed from
+  their source literals when present). On Node versions without
+  `JSON.parse` reviver source access, a cache containing numeric
+  frontmatter values falls back to the slower Python-semantics
+  parser; results are identical either way.
 
 ## Tests
 
 ```sh
-cd node && npm test   # node --test, 20 tests
+cd node && npm test   # node --test, 24 tests
 ```
 
 ## Open questions
