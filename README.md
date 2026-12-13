@@ -131,7 +131,8 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 - `INSTALL.md` – installing the okf-runtime skill (install scripts, manual install, uninstall)
 - `docs/ARCHITECTURE.md` – runtime architecture and goals
 - `docs/ADR.md` – architecture decision records
-- `docs/CONTRIBUTING_GUIDE.md` – contribution principles
+- `CONTRIBUTING.md` – where help is most useful: contribution areas and roadmap
+- `docs/CONTRIBUTING_GUIDE.md` – contribution principles and evaluation rules
 - `docs/IMPLEMENTATION_PLAN.md` - phased roadmap and acceptance criteria
 - `docs/EVALS.md` - cross-framework evaluation harness and Langfuse integration
 - `docs/TESTING-ON-FIBO.md` - how the runtime was evaluated, fixed, and re-tested on FIBO bundles
@@ -155,7 +156,10 @@ Contributions should include:
 - performance considerations
 - rationale for changes
 
-See `docs/CONTRIBUTING_GUIDE.md` for more details.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for where help is most useful —
+good first contributions, known runtime fixes, features, and roadmap items —
+and `docs/CONTRIBUTING_GUIDE.md` for contribution principles and
+evaluation-specific rules.
 
 ## License
 
