@@ -1,0 +1,30 @@
+{
+  "id": "verify-feature",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "verify-sources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "checked": 5,
+    "mismatched": 0,
+    "missing": 1,
+    "problems": [
+      {
+        "id": "reports/citations",
+        "resource": "../../outside.txt",
+        "type": "out_of_root"
+      },
+      {
+        "id": "source",
+        "resource": "missing.txt",
+        "type": "missing"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

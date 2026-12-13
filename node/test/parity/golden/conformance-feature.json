@@ -1,0 +1,18 @@
+{
+  "id": "conformance-feature",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "conformance"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "conformant": true,
+    "errors": [],
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

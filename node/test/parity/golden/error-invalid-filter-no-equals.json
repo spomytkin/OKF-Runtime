@@ -1,0 +1,15 @@
+{
+  "id": "error-invalid-filter-no-equals",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "query",
+    "type"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Invalid filter 'type'; expected key=value\n"
+}

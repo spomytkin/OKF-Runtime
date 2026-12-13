@@ -1,0 +1,18 @@
+{
+  "id": "error-unknown-command",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "--root",
+    "{ROOT}",
+    "--cache-dir",
+    "{CACHE}",
+    "frobnicate"
+  ],
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "usage: okf [-h] [--root ROOT] [--cache-dir CACHE_DIR] [--format {json,yaml}]\n           {discover,catalog,query,show,links,backlinks,graph,compose,trust,lint-links,verify-sources,bundle-info,conformance,computations}\n           ...\nokf: error: argument command: invalid choice: 'frobnicate' (choose from 'discover', 'catalog', 'query', 'show', 'links', 'backlinks', 'graph', 'compose', 'trust', 'lint-links', 'verify-sources', 'bundle-info', 'conformance', 'computations')\n"
+}

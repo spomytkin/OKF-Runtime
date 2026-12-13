@@ -1,0 +1,64 @@
+{
+  "id": "show-income-body",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "show",
+    "income-statement",
+    "--body"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "body": "\n# Definition\n\nSee [Machine metric](machine.md) and [Draft metric](draft.md).",
+    "errors": [],
+    "id": "income-statement",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "attester": {
+        "resource": "attesters/check.py"
+      },
+      "executor": {
+        "receipt": [
+          "job_id"
+        ],
+        "resource": "skills/run.md"
+      },
+      "generated": {
+        "at": "2026-06-30T14:00:00Z",
+        "by": "reference_agent/gemini-2.5-pro"
+      },
+      "sources": [
+        {
+          "author": "human:analyst",
+          "id": "income-policy",
+          "last_modified": "2026-06-15",
+          "resource": "policies/income.md",
+          "title": "Income policy",
+          "usage_count": 12
+        }
+      ],
+      "stale_after": "2999-12-31",
+      "status": "stable",
+      "title": "Income Statement",
+      "type": "Metric",
+      "usage_window": {
+        "from": "2026-01-01",
+        "to": "2026-06-30"
+      },
+      "verified": {
+        "at": "2026-07-01T09:00:00Z",
+        "by": "human:analyst"
+      }
+    },
+    "path": "income-statement.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "human-reviewed",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

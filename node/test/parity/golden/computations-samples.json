@@ -1,0 +1,36 @@
+{
+  "id": "computations-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "computations"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "attestable": false,
+      "attestation_display": "not attestable",
+      "computation_source": {
+        "kind": "missing"
+      },
+      "id": "computations/validate_bundle",
+      "parameters": [
+        {
+          "name": "bundle_path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "runtime": "python",
+      "verdict": {
+        "ok": false,
+        "reason": "computation source is missing"
+      },
+      "warnings": []
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

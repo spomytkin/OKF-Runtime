@@ -1,0 +1,15 @@
+{
+  "id": "links-samples-posts-questions",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "links",
+    "bundles/stackoverflow/tables/posts_questions"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

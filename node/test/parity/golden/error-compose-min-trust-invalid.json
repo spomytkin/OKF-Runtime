@@ -1,0 +1,20 @@
+{
+  "id": "error-compose-min-trust-invalid",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "posts_questions",
+    "--min-trust",
+    "bogus",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "usage: okf compose [-h] [--output-dir OUTPUT_DIR] [--depth DEPTH]\n                   [--min-trust {unverified,machine-confirmed,human-reviewed}]\n                   [--resolve-resources] [--path-edges | --no-path-edges]\n                   topic\nokf compose: error: argument --min-trust: invalid choice: 'bogus' (choose from 'unverified', 'machine-confirmed', 'human-reviewed')\n",
+  "composeTree": null
+}

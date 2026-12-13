@@ -1,0 +1,39 @@
+{
+  "id": "discover-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "discover"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "markdown_files": 28,
+      "root": "<REPO>/tests/fixtures/samples"
+    },
+    {
+      "markdown_files": 15,
+      "root": "<REPO>/tests/fixtures/samples/bundles"
+    },
+    {
+      "markdown_files": 1,
+      "root": "<REPO>/tests/fixtures/samples/computations"
+    },
+    {
+      "markdown_files": 6,
+      "root": "<REPO>/tests/fixtures/samples/concepts"
+    },
+    {
+      "markdown_files": 3,
+      "root": "<REPO>/tests/fixtures/samples/edge-cases"
+    },
+    {
+      "markdown_files": 1,
+      "root": "<REPO>/tests/fixtures/samples/okf_runtime_samples"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

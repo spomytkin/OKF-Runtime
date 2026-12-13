@@ -1,0 +1,56 @@
+{
+  "id": "conformance-v03",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "conformance"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "conformant": false,
+    "errors": [
+      {
+        "id": "log",
+        "message": "reserved file must not have frontmatter"
+      },
+      {
+        "id": "sub/index",
+        "message": "reserved file must not have frontmatter"
+      }
+    ],
+    "warnings": [
+      {
+        "id": "concepts/frontmatter-edges",
+        "message": "custom YAML tag preserved as raw text"
+      },
+      {
+        "id": "concepts/missing-keys",
+        "message": "generated entry missing by"
+      },
+      {
+        "id": "concepts/missing-keys",
+        "message": "verified entry missing by"
+      },
+      {
+        "id": "concepts/missing-keys",
+        "message": "verified entry missing at"
+      },
+      {
+        "id": "concepts/missing-keys",
+        "message": "sources entry missing resource"
+      },
+      {
+        "id": "concepts/stale-malformed",
+        "message": "malformed stale_after"
+      },
+      {
+        "id": "concepts/ts-offset-less",
+        "message": "malformed generated.at"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

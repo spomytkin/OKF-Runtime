@@ -1,0 +1,37 @@
+{
+  "id": "catalog-income-short",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--short"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "draft",
+      "okf_version": "0.2",
+      "path": "draft.md",
+      "title": "Draft metric",
+      "type": "Metric"
+    },
+    {
+      "id": "income-statement",
+      "okf_version": "0.2",
+      "path": "income-statement.md",
+      "title": "Income Statement",
+      "type": "Metric"
+    },
+    {
+      "id": "machine",
+      "okf_version": "0.2",
+      "path": "machine.md",
+      "title": "Machine metric",
+      "type": "Metric"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

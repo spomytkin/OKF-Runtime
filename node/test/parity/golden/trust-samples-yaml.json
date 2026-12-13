@@ -1,0 +1,14 @@
+{
+  "id": "trust-samples-yaml",
+  "root": "samples",
+  "format": "yaml",
+  "args": [
+    "trust"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": "okf_version: 0.2\nconcept_count: 25\ntrust_tiers:\n  human-reviewed: 16\n  unverified: 9\nstatus:\n  deprecated: 1\n  draft: 1\n  stable: 23\nstale_count: 1\n",
+  "stdoutIsJson": false,
+  "stderr": ""
+}

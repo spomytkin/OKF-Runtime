@@ -1,0 +1,22 @@
+{
+  "id": "graph-legacy-paths",
+  "root": "v03-legacy-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/paths"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [],
+    "nodes": [
+      "concepts/paths"
+    ],
+    "start": "concepts/paths"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

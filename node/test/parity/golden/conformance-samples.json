@@ -1,0 +1,27 @@
+{
+  "id": "conformance-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "conformance"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "conformant": false,
+    "errors": [
+      {
+        "id": "README",
+        "message": "Missing required non-empty frontmatter field: type"
+      },
+      {
+        "id": "okf_runtime_samples/README",
+        "message": "Missing required non-empty frontmatter field: type"
+      }
+    ],
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

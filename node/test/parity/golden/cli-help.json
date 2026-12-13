@@ -1,0 +1,14 @@
+{
+  "id": "cli-help",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "--help"
+  ],
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": "usage: okf [-h] [--root ROOT] [--cache-dir CACHE_DIR] [--format {json,yaml}]\n           {discover,catalog,query,show,links,backlinks,graph,compose,trust,lint-links,verify-sources,bundle-info,conformance,computations}\n           ...\n\nDeterministic runtime for OKF bundles.\n\npositional arguments:\n  {discover,catalog,query,show,links,backlinks,graph,compose,trust,lint-links,verify-sources,bundle-info,conformance,computations}\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT           Bundle root or scan root.\n  --cache-dir CACHE_DIR\n                        Cache directory (defaults to <root>/.cache).\n  --format {json,yaml}  Output format.\n",
+  "stdoutIsJson": false,
+  "stderr": ""
+}

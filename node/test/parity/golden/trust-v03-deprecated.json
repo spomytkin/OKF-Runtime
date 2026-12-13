@@ -1,0 +1,29 @@
+{
+  "id": "trust-v03-deprecated",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "trust",
+    "concepts/deprecated"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "generated": null,
+    "id": "concepts/deprecated",
+    "is_stale": false,
+    "sources": [],
+    "stale_after": null,
+    "stale_after_malformed": false,
+    "status": "deprecated",
+    "superseded_by_id": "concepts/replacement",
+    "trust_tier": "unverified",
+    "usage_window": null,
+    "verified": [],
+    "verified_current": [],
+    "verified_history": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

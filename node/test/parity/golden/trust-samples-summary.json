@@ -1,0 +1,27 @@
+{
+  "id": "trust-samples-summary",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "trust"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "concept_count": 25,
+    "okf_version": "0.2",
+    "stale_count": 1,
+    "status": {
+      "deprecated": 1,
+      "draft": 1,
+      "stable": 23
+    },
+    "trust_tiers": {
+      "human-reviewed": 16,
+      "unverified": 9
+    }
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

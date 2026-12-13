@@ -1,0 +1,28 @@
+{
+  "id": "trust-v03-summary",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "trust"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "concept_count": 38,
+    "okf_version": "0.3",
+    "stale_count": 2,
+    "status": {
+      "archived": 1,
+      "deprecated": 1,
+      "stable": 36
+    },
+    "trust_tiers": {
+      "human-reviewed": 10,
+      "machine-confirmed": 4,
+      "unverified": 24
+    }
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,49 @@
+{
+  "id": "catalog-unversioned",
+  "root": "v03-unversioned-bundle",
+  "format": "json",
+  "args": [
+    "catalog"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "concepts/paths",
+      "is_stale": false,
+      "metadata": {
+        "sources": [
+          {
+            "id": "bare-root-only",
+            "resource": "shared.md"
+          }
+        ],
+        "status": "stable",
+        "title": "Bare path case",
+        "type": "Concept"
+      },
+      "path": "concepts/paths.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "shared",
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "title": "Shared root concept",
+        "type": "Concept"
+      },
+      "path": "shared.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

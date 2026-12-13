@@ -1,0 +1,15 @@
+{
+  "id": "query-samples-stale-invalid",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "query",
+    "stale=banana"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,257 @@
+{
+  "id": "lint-v03",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "lint-links"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "concepts/actor-process",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/actor-producer",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/actor-team",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/actor-unknown",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-bad-params",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-file",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-indented",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-inline",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-no-attester",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/computations/comp-no-runtime",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/deprecated",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/frontmatter-edges",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/my file",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/paths",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/replacement",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/scope",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/single-mapping",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/stale-empty",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/stale-expired",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/stale-fresh",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/stale-malformed",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/status-unknown",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/tags-scalar",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/trust-after",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/trust-before",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/trust-generated-no-at",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/trust-no-generated",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-date",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-offset",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-offset-less",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-timestamp",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-unquoted",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/ts-z",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/xkeys",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "shared",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "LICENSE",
+      "level": "warning",
+      "type": "non_concept"
+    },
+    {
+      "id": "README",
+      "level": "warning",
+      "type": "non_concept"
+    },
+    {
+      "id": "concepts/frontmatter-edges",
+      "level": "warning",
+      "message": "custom YAML tag preserved as raw text",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "level": "warning",
+      "message": "generated entry missing by",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "level": "warning",
+      "message": "verified entry missing by",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "level": "warning",
+      "message": "verified entry missing at",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "level": "warning",
+      "message": "sources entry missing resource",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/stale-malformed",
+      "level": "warning",
+      "message": "malformed stale_after",
+      "type": "parse_warning"
+    },
+    {
+      "id": "concepts/ts-offset-less",
+      "level": "warning",
+      "message": "malformed generated.at",
+      "type": "parse_warning"
+    },
+    {
+      "id": "log",
+      "level": "warning",
+      "type": "reserved_frontmatter"
+    },
+    {
+      "id": "sub/index",
+      "level": "warning",
+      "type": "reserved_frontmatter"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

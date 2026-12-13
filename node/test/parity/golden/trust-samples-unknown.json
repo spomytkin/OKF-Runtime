@@ -1,0 +1,15 @@
+{
+  "id": "trust-samples-unknown",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "trust",
+    "concepts/no-such-concept"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "'Unknown concept: concepts/no-such-concept'\n"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "show-legacy-paths",
+  "root": "v03-legacy-bundle",
+  "format": "json",
+  "args": [
+    "show",
+    "concepts/paths"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "errors": [],
+    "id": "concepts/paths",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "sources": [
+        {
+          "id": "bare-root-only",
+          "resource": "shared.md"
+        }
+      ],
+      "status": "stable",
+      "title": "Bare path case",
+      "type": "Concept"
+    },
+    "path": "concepts/paths.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "unverified",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

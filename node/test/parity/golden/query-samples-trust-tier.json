@@ -1,0 +1,643 @@
+{
+  "id": "query-samples-trust-tier",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "query",
+    "trust_tier=human-reviewed"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/metrics/gross-margin-period",
+      "is_stale": false,
+      "metadata": {
+        "description": "Period gross-margin metric derived from revenue and the margin standard.",
+        "generated": {
+          "at": "2026-06-30T15:00:00Z",
+          "by": "reference_agent/gemini-2.5-pro"
+        },
+        "sources": [
+          {
+            "id": "revenue",
+            "resource": "revenue.md",
+            "title": "Revenue metric"
+          },
+          {
+            "id": "margin-standard",
+            "resource": "../policies/margin-standard.md",
+            "title": "Gross margin standard"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "margin",
+          "metric",
+          "revenue"
+        ],
+        "title": "Gross Margin by Period",
+        "type": "Metric",
+        "verified": {
+          "at": "2026-07-01T09:30:00Z",
+          "by": "human:analyst"
+        }
+      },
+      "path": "bundles/acme_retail/metrics/gross-margin-period.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/metrics/revenue",
+      "is_stale": false,
+      "metadata": {
+        "attester": {
+          "resource": "../../../tests/test_trust.py"
+        },
+        "description": "Acme Retail recognized revenue metric.",
+        "executor": {
+          "receipt": [
+            "job_id"
+          ],
+          "resource": "skills/run.md"
+        },
+        "generated": {
+          "at": "2026-06-30T14:00:00Z",
+          "by": "reference_agent/gemini-2.5-pro"
+        },
+        "sources": [
+          {
+            "author": "human:controller",
+            "id": "revenue-policy",
+            "last_modified": "2026-06-15",
+            "resource": "../policies/revenue-recognition.md",
+            "title": "Revenue recognition policy",
+            "usage_count": 12
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "revenue",
+          "metric"
+        ],
+        "title": "Revenue",
+        "type": "Metric",
+        "usage_window": {
+          "from": "2026-01-01",
+          "to": "2026-06-30"
+        },
+        "verified": {
+          "at": "2026-07-01T09:00:00Z",
+          "by": "human:analyst"
+        }
+      },
+      "path": "bundles/acme_retail/metrics/revenue.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/payments/authentication",
+      "is_stale": false,
+      "metadata": {
+        "description": "Authentication step in the Acme Retail payment flow.",
+        "generated": {
+          "at": "2026-05-18T10:00:00Z",
+          "by": "human:payments"
+        },
+        "sources": [
+          {
+            "id": "payment-processing",
+            "resource": "payment-processing.md",
+            "title": "Payment processing"
+          },
+          {
+            "id": "risk",
+            "resource": "payment-risk.md",
+            "title": "Payment risk"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "authentication",
+          "security"
+        ],
+        "title": "Payment Authentication",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-19T10:00:00Z",
+          "by": "human:security"
+        }
+      },
+      "path": "bundles/acme_retail/payments/authentication.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/payments/payment-processing",
+      "is_stale": false,
+      "metadata": {
+        "description": "Acme Retail payment-processing flow from authentication through risk checks and settlement.",
+        "generated": {
+          "at": "2026-05-20T10:00:00Z",
+          "by": "human:payments"
+        },
+        "sources": [
+          {
+            "id": "authentication",
+            "resource": "authentication.md",
+            "title": "Payment authentication"
+          },
+          {
+            "id": "risk",
+            "resource": "payment-risk.md",
+            "title": "Payment risk"
+          },
+          {
+            "id": "stackoverflow-example",
+            "resource": "../../stackoverflow/tables/posts_questions.md",
+            "title": "Related data example"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "processing"
+        ],
+        "title": "Payment Processing",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-21T10:00:00Z",
+          "by": "human:payments-lead"
+        }
+      },
+      "path": "bundles/acme_retail/payments/payment-processing.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/payments/payment-risk",
+      "is_stale": false,
+      "metadata": {
+        "description": "Risk evaluation performed during Acme Retail payment processing.",
+        "generated": {
+          "at": "2026-05-19T10:00:00Z",
+          "by": "human:risk"
+        },
+        "sources": [
+          {
+            "id": "authentication",
+            "resource": "authentication.md",
+            "title": "Payment authentication"
+          },
+          {
+            "id": "processing",
+            "resource": "payment-processing.md",
+            "title": "Payment processing"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "risk",
+          "security"
+        ],
+        "title": "Payment Risk",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-20T10:00:00Z",
+          "by": "human:risk-lead"
+        }
+      },
+      "path": "bundles/acme_retail/payments/payment-risk.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/policies/margin-standard",
+      "is_stale": false,
+      "metadata": {
+        "description": "Acme Retail standard for gross-margin calculations.",
+        "generated": {
+          "at": "2026-04-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "id": "margin-source",
+            "resource": "policies/margin-source.md",
+            "title": "Margin policy source"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "margin",
+          "accounting",
+          "policy"
+        ],
+        "title": "Gross Margin Standard",
+        "type": "Policy",
+        "verified": {
+          "at": "2026-04-05T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "path": "bundles/acme_retail/policies/margin-standard.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/policies/revenue-recognition",
+      "is_stale": false,
+      "metadata": {
+        "description": "Current Acme Retail policy for recognizing product revenue.",
+        "generated": {
+          "at": "2026-05-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "author": "human:controller",
+            "id": "revenue-policy-source",
+            "resource": "policies/revenue-source.md",
+            "title": "Revenue policy source"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "revenue",
+          "accounting",
+          "policy"
+        ],
+        "title": "Revenue Recognition Policy",
+        "type": "Policy",
+        "verified": {
+          "at": "2026-05-10T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "path": "bundles/acme_retail/policies/revenue-recognition.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/acme_retail/policies/revenue-recognition-legacy",
+      "is_stale": true,
+      "metadata": {
+        "description": "Historical Acme Retail revenue recognition policy retained for audit context.",
+        "generated": {
+          "at": "2024-01-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "id": "legacy-source",
+            "resource": "policies/revenue-source.md",
+            "title": "Historical revenue policy source"
+          }
+        ],
+        "stale_after": "2025-12-31",
+        "status": "deprecated",
+        "tags": [
+          "revenue",
+          "accounting",
+          "policy",
+          "legacy"
+        ],
+        "title": "Revenue Recognition Policy",
+        "type": "Policy",
+        "verified": {
+          "at": "2024-01-15T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "path": "bundles/acme_retail/policies/revenue-recognition-legacy.md",
+      "reserved": false,
+      "status": "deprecated",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/post_links",
+      "is_stale": false,
+      "metadata": {
+        "description": "Stack Overflow links between related posts.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          },
+          {
+            "id": "answers",
+            "resource": "posts_answers.md",
+            "title": "Answers"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "links",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Post Links",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "path": "bundles/stackoverflow/tables/post_links.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/posts_answers",
+      "is_stale": false,
+      "metadata": {
+        "description": "Stack Overflow answers table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "answers",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Posts Answers",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "path": "bundles/stackoverflow/tables/posts_answers.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/posts_questions",
+      "is_stale": false,
+      "metadata": {
+        "description": "Stack Overflow questions table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "votes",
+            "resource": "votes.md",
+            "title": "Votes"
+          },
+          {
+            "id": "answers",
+            "resource": "posts_answers.md",
+            "title": "Answers"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "questions",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Posts Questions",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "path": "bundles/stackoverflow/tables/posts_questions.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/votes",
+      "is_stale": false,
+      "metadata": {
+        "description": "Stack Overflow votes table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "votes",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Votes",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "path": "bundles/stackoverflow/tables/votes.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "concepts/agent_skills",
+      "is_stale": false,
+      "metadata": {
+        "description": "Standardized directory layout and format for providing AI agents with reusable capabilities.",
+        "generated": {
+          "at": "2026-02-15T08:30:00Z",
+          "by": "process:skills-generator"
+        },
+        "sources": [
+          {
+            "id": "skills-io",
+            "resource": "https://agentskills.io/specification",
+            "title": "Agent Skills Open Specification"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "agent",
+          "skills",
+          "standard"
+        ],
+        "title": "Agent Skills Specification",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-02-20T14:00:00Z",
+          "by": "human:spomytkin"
+        }
+      },
+      "path": "concepts/agent_skills.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "concepts/okf_runtime",
+      "is_stale": false,
+      "metadata": {
+        "description": "A lightweight Python engine for deterministic discovery, graph traversal, trust evaluation, and composition of OKF repositories.",
+        "generated": {
+          "at": "2026-03-01T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "okf-runtime-repo",
+            "resource": "https://github.com/spomytkin/OKF-Runtime",
+            "title": "OKF-Runtime Source Repository"
+          }
+        ],
+        "stale_after": "2027-01-01",
+        "status": "stable",
+        "tags": [
+          "runtime",
+          "deterministic",
+          "python"
+        ],
+        "title": "OKF Runtime Engine",
+        "type": "Architecture",
+        "verified": [
+          {
+            "at": "2026-03-02T10:00:00Z",
+            "by": "human:spomytkin"
+          }
+        ]
+      },
+      "path": "concepts/okf_runtime.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "concepts/okf_spec",
+      "is_stale": false,
+      "metadata": {
+        "description": "A lightweight, human- and agent-friendly specification for organizing structured knowledge using Markdown and YAML frontmatter.",
+        "generated": {
+          "at": "2026-01-10T10:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "author": "GoogleCloudPlatform",
+            "id": "okf-spec-v02",
+            "last_modified": "2026-01-01",
+            "resource": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+            "title": "OKF v0.2 Authoritative Specification"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "okf",
+          "specification",
+          "metadata"
+        ],
+        "title": "Open Knowledge Format (OKF)",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-02-01T12:00:00Z",
+            "by": "human:ahormati"
+          }
+        ]
+      },
+      "path": "concepts/okf_spec.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "errors": [],
+      "id": "concepts/progressive_loading",
+      "is_stale": false,
+      "metadata": {
+        "description": "Loading only the information required for the current agent task instead of reading an entire knowledge repository.",
+        "generated": {
+          "at": "2026-03-10T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "okf-runtime",
+            "resource": "../concepts/okf_runtime.md",
+            "title": "OKF Runtime Engine"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "agents",
+          "context",
+          "retrieval"
+        ],
+        "title": "Progressive Loading",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-03-11T00:00:00Z",
+          "by": "human:spomytkin"
+        }
+      },
+      "path": "concepts/progressive_loading.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

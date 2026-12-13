@@ -1,0 +1,243 @@
+{
+  "id": "links-samples-all",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "links"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "README": [],
+    "bundles/acme_retail/metrics/gross-margin-period": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "revenue.md",
+        "resolved_id": "bundles/acme_retail/metrics/revenue",
+        "resolved_path": "bundles/acme_retail/metrics/revenue.md",
+        "target": "revenue.md",
+        "text": "Revenue",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "../policies/margin-standard.md",
+        "resolved_id": "bundles/acme_retail/policies/margin-standard",
+        "resolved_path": "bundles/acme_retail/policies/margin-standard.md",
+        "target": "../policies/margin-standard.md",
+        "text": "Gross Margin Standard",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/metrics/revenue": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "../policies/revenue-recognition.md",
+        "resolved_id": "bundles/acme_retail/policies/revenue-recognition",
+        "resolved_path": "bundles/acme_retail/policies/revenue-recognition.md",
+        "target": "../policies/revenue-recognition.md",
+        "text": "Revenue Recognition Policy",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/authentication": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "payment-processing.md",
+        "resolved_id": "bundles/acme_retail/payments/payment-processing",
+        "resolved_path": "bundles/acme_retail/payments/payment-processing.md",
+        "target": "payment-processing.md",
+        "text": "Payment Processing",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "payment-risk.md",
+        "resolved_id": "bundles/acme_retail/payments/payment-risk",
+        "resolved_path": "bundles/acme_retail/payments/payment-risk.md",
+        "target": "payment-risk.md",
+        "text": "Payment Risk",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/payment-processing": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "authentication.md",
+        "resolved_id": "bundles/acme_retail/payments/authentication",
+        "resolved_path": "bundles/acme_retail/payments/authentication.md",
+        "target": "authentication.md",
+        "text": "Payment Authentication",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "payment-risk.md",
+        "resolved_id": "bundles/acme_retail/payments/payment-risk",
+        "resolved_path": "bundles/acme_retail/payments/payment-risk.md",
+        "target": "payment-risk.md",
+        "text": "Payment Risk",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "../../stackoverflow/tables/posts_questions.md",
+        "resolved_id": "bundles/stackoverflow/tables/posts_questions",
+        "resolved_path": "bundles/stackoverflow/tables/posts_questions.md",
+        "target": "../../stackoverflow/tables/posts_questions.md",
+        "text": "Stack Overflow data example",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/payment-risk": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "payment-processing.md",
+        "resolved_id": "bundles/acme_retail/payments/payment-processing",
+        "resolved_path": "bundles/acme_retail/payments/payment-processing.md",
+        "target": "payment-processing.md",
+        "text": "Payment Processing",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/policies/margin-standard": [],
+    "bundles/acme_retail/policies/revenue-recognition": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "../metrics/revenue.md",
+        "resolved_id": "bundles/acme_retail/metrics/revenue",
+        "resolved_path": "bundles/acme_retail/metrics/revenue.md",
+        "target": "../metrics/revenue.md",
+        "text": "Revenue metric",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "../metrics/gross-margin-period.md",
+        "resolved_id": "bundles/acme_retail/metrics/gross-margin-period",
+        "resolved_path": "bundles/acme_retail/metrics/gross-margin-period.md",
+        "target": "../metrics/gross-margin-period.md",
+        "text": "Gross margin",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/policies/revenue-recognition-draft": [],
+    "bundles/acme_retail/policies/revenue-recognition-legacy": [],
+    "bundles/stackoverflow/tables/post_links": [],
+    "bundles/stackoverflow/tables/posts_answers": [],
+    "bundles/stackoverflow/tables/posts_questions": [],
+    "bundles/stackoverflow/tables/votes": [],
+    "computations/validate_bundle": [],
+    "concepts/agent_skills": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "okf_runtime.md",
+        "resolved_id": "concepts/okf_runtime",
+        "resolved_path": "concepts/okf_runtime.md",
+        "target": "okf_runtime.md",
+        "text": "OKF Runtime",
+        "via": "body"
+      }
+    ],
+    "concepts/deterministic_retrieval": [],
+    "concepts/okf_runtime": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "okf_spec.md",
+        "resolved_id": "concepts/okf_spec",
+        "resolved_path": "concepts/okf_spec.md",
+        "target": "okf_spec.md",
+        "text": "Open Knowledge Format",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "agent_skills.md",
+        "resolved_id": "concepts/agent_skills",
+        "resolved_path": "concepts/agent_skills.md",
+        "target": "agent_skills.md",
+        "text": "Agent Skills",
+        "via": "body"
+      }
+    ],
+    "concepts/okf_spec": [
+      {
+        "anchor": null,
+        "external": true,
+        "raw_target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+        "resolved_id": null,
+        "resolved_path": null,
+        "target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+        "text": "OKF v0.2 Authoritative Specification",
+        "via": "body"
+      }
+    ],
+    "concepts/progressive_loading": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "okf_runtime.md",
+        "resolved_id": "concepts/okf_runtime",
+        "resolved_path": "concepts/okf_runtime.md",
+        "target": "okf_runtime.md",
+        "text": "OKF Runtime Engine",
+        "via": "body"
+      }
+    ],
+    "concepts/trust_and_provenance": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "okf_spec.md",
+        "resolved_id": "concepts/okf_spec",
+        "resolved_path": "concepts/okf_spec.md",
+        "target": "okf_spec.md",
+        "text": "Open Knowledge Format",
+        "via": "body"
+      }
+    ],
+    "edge-cases/broken-link": [
+      {
+        "anchor": null,
+        "external": false,
+        "raw_target": "missing.md",
+        "resolved_id": "edge-cases/missing",
+        "resolved_path": "edge-cases/missing.md",
+        "target": "missing.md",
+        "text": "a missing document",
+        "via": "body"
+      }
+    ],
+    "edge-cases/external-link": [
+      {
+        "anchor": null,
+        "external": true,
+        "raw_target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+        "resolved_id": null,
+        "resolved_path": null,
+        "target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+        "text": "authoritative OKF specification",
+        "via": "body"
+      }
+    ],
+    "edge-cases/orphan": [],
+    "okf_runtime_samples/README": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

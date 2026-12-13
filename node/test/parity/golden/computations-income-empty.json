@@ -1,0 +1,14 @@
+{
+  "id": "computations-income-empty",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "computations"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

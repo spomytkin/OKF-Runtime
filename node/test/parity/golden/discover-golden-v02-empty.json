@@ -1,0 +1,14 @@
+{
+  "id": "discover-golden-v02-empty",
+  "root": "golden-v02",
+  "format": "json",
+  "args": [
+    "discover"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

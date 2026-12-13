@@ -1,0 +1,23 @@
+{
+  "id": "bundle-info-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "bundle-info"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "description": "Small semantically dense corpus for deterministic OKF Runtime retrieval, graph, trust, validation, and composition tests.",
+    "generated": {
+      "at": "2026-09-13T00:00:00Z",
+      "by": "human:spomytkin"
+    },
+    "okf_version": "0.2",
+    "status": "stable",
+    "title": "OKF Runtime Canonical Sample Corpus"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

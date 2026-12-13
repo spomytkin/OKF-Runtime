@@ -1,0 +1,192 @@
+{
+  "id": "catalog-samples-short-verbose",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--short",
+    "--verbose"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "README",
+      "okf_version": "0.2",
+      "path": "README.md",
+      "title": null,
+      "type": null
+    },
+    {
+      "id": "bundles/acme_retail/metrics/gross-margin-period",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/metrics/gross-margin-period.md",
+      "title": "Gross Margin by Period",
+      "type": "Metric"
+    },
+    {
+      "id": "bundles/acme_retail/metrics/revenue",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/metrics/revenue.md",
+      "title": "Revenue",
+      "type": "Metric"
+    },
+    {
+      "id": "bundles/acme_retail/payments/authentication",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/authentication.md",
+      "title": "Payment Authentication",
+      "type": "Concept"
+    },
+    {
+      "id": "bundles/acme_retail/payments/payment-processing",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/payment-processing.md",
+      "title": "Payment Processing",
+      "type": "Concept"
+    },
+    {
+      "id": "bundles/acme_retail/payments/payment-risk",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/payment-risk.md",
+      "title": "Payment Risk",
+      "type": "Concept"
+    },
+    {
+      "id": "bundles/acme_retail/policies/margin-standard",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/margin-standard.md",
+      "title": "Gross Margin Standard",
+      "type": "Policy"
+    },
+    {
+      "id": "bundles/acme_retail/policies/revenue-recognition",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition.md",
+      "title": "Revenue Recognition Policy",
+      "type": "Policy"
+    },
+    {
+      "id": "bundles/acme_retail/policies/revenue-recognition-draft",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition-draft.md",
+      "title": "Revenue Recognition Policy",
+      "type": "Policy"
+    },
+    {
+      "id": "bundles/acme_retail/policies/revenue-recognition-legacy",
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition-legacy.md",
+      "title": "Revenue Recognition Policy",
+      "type": "Policy"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/post_links",
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/post_links.md",
+      "title": "StackOverflow Post Links",
+      "type": "BigQuery Table"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/posts_answers",
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/posts_answers.md",
+      "title": "StackOverflow Posts Answers",
+      "type": "BigQuery Table"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/posts_questions",
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/posts_questions.md",
+      "title": "StackOverflow Posts Questions",
+      "type": "BigQuery Table"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/votes",
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/votes.md",
+      "title": "StackOverflow Votes",
+      "type": "BigQuery Table"
+    },
+    {
+      "id": "computations/validate_bundle",
+      "okf_version": "0.2",
+      "path": "computations/validate_bundle.md",
+      "title": "Validate OKF Bundle Conformance",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/agent_skills",
+      "okf_version": "0.2",
+      "path": "concepts/agent_skills.md",
+      "title": "Agent Skills Specification",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/deterministic_retrieval",
+      "okf_version": "0.2",
+      "path": "concepts/deterministic_retrieval.md",
+      "title": "Deterministic Retrieval",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/okf_runtime",
+      "okf_version": "0.2",
+      "path": "concepts/okf_runtime.md",
+      "title": "OKF Runtime Engine",
+      "type": "Architecture"
+    },
+    {
+      "id": "concepts/okf_spec",
+      "okf_version": "0.2",
+      "path": "concepts/okf_spec.md",
+      "title": "Open Knowledge Format (OKF)",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/progressive_loading",
+      "okf_version": "0.2",
+      "path": "concepts/progressive_loading.md",
+      "title": "Progressive Loading",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/trust_and_provenance",
+      "okf_version": "0.2",
+      "path": "concepts/trust_and_provenance.md",
+      "title": "Trust and Provenance",
+      "type": "Concept"
+    },
+    {
+      "id": "edge-cases/broken-link",
+      "okf_version": "0.2",
+      "path": "edge-cases/broken-link.md",
+      "title": "Broken Link Example",
+      "type": "Concept"
+    },
+    {
+      "id": "edge-cases/external-link",
+      "okf_version": "0.2",
+      "path": "edge-cases/external-link.md",
+      "title": "External Link Example",
+      "type": "Concept"
+    },
+    {
+      "id": "edge-cases/orphan",
+      "okf_version": "0.2",
+      "path": "edge-cases/orphan.md",
+      "title": "Orphan Example",
+      "type": "Concept"
+    },
+    {
+      "id": "okf_runtime_samples/README",
+      "okf_version": "0.2",
+      "path": "okf_runtime_samples/README.md",
+      "title": null,
+      "type": null
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

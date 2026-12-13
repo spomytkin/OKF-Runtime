@@ -1,0 +1,48 @@
+{
+  "id": "compose-feature-source",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "compose",
+    "source",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [],
+    "composed_topic": "source",
+    "depth": 1,
+    "files": [
+      "source.md"
+    ],
+    "min_trust": null,
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/feature-bundle",
+    "start_id": "source"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "source.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [],
+        "composed_topic": "source",
+        "depth": 1,
+        "files": [
+          "source.md"
+        ],
+        "min_trust": null,
+        "source_bundle_root": "<REPO>/tests/fixtures/feature-bundle",
+        "start_id": "source"
+      },
+      "source.md": "---\ntype: Concept\ntitle: Source\nresource: source.md\nliteral.key: exact\nrelations:\n  - kind: depends_on\n    target: target.md\nsources:\n  - resource: payload.txt\n    x-sha256: 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\n  - resource: missing.txt\n---\nLink [wrong case](Target.md).\n"
+    }
+  }
+}

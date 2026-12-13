@@ -1,0 +1,25 @@
+{
+  "id": "verify-income",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "verify-sources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "checked": 1,
+    "mismatched": 0,
+    "missing": 1,
+    "problems": [
+      {
+        "id": "income-statement",
+        "resource": "policies/income.md",
+        "type": "missing"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

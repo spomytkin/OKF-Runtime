@@ -1,0 +1,15 @@
+{
+  "id": "query-samples-yaml",
+  "root": "samples",
+  "format": "yaml",
+  "args": [
+    "query",
+    "type=Metric"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": "- id: bundles/acme_retail/metrics/gross-margin-period\n    path: bundles/acme_retail/metrics/gross-margin-period.md\n    reserved: false\n    metadata:\n      type: Metric\n      title: Gross Margin by Period\n      description: Period gross-margin metric derived from revenue and the margin standard.\n      tags:\n        - margin\n        - metric\n        - revenue\n      status: stable\n      stale_after: 2027-12-31\n      generated:\n        by: reference_agent/gemini-2.5-pro\n        at: \"2026-06-30T15:00:00Z\"\n      verified:\n        by: \"human:analyst\"\n        at: \"2026-07-01T09:30:00Z\"\n      sources:\n        - id: revenue\n                  resource: revenue.md\n                  title: Revenue metric\n        - id: margin-standard\n                  resource: ../policies/margin-standard.md\n                  title: Gross margin standard\n    trust_tier: human-reviewed\n    status: stable\n    is_stale: false\n    errors:\n- id: bundles/acme_retail/metrics/revenue\n    path: bundles/acme_retail/metrics/revenue.md\n    reserved: false\n    metadata:\n      type: Metric\n      title: Revenue\n      description: Acme Retail recognized revenue metric.\n      tags:\n        - revenue\n        - metric\n      status: stable\n      stale_after: 2027-12-31\n      generated:\n        by: reference_agent/gemini-2.5-pro\n        at: \"2026-06-30T14:00:00Z\"\n      verified:\n        by: \"human:analyst\"\n        at: \"2026-07-01T09:00:00Z\"\n      sources:\n        - id: revenue-policy\n                  resource: ../policies/revenue-recognition.md\n                  title: Revenue recognition policy\n                  author: \"human:controller\"\n                  usage_count: 12\n                  last_modified: 2026-06-15\n      usage_window:\n        from: 2026-01-01\n        to: 2026-06-30\n      executor:\n        resource: skills/run.md\n        receipt:\n          - job_id\n      attester:\n        resource: ../../../tests/test_trust.py\n    trust_tier: human-reviewed\n    status: stable\n    is_stale: false\n    errors:\n",
+  "stdoutIsJson": false,
+  "stderr": ""
+}

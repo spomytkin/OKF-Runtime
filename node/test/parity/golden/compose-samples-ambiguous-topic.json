@@ -1,0 +1,18 @@
+{
+  "id": "compose-samples-ambiguous-topic",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "policies",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Topic is ambiguous: policies. Matches: bundles/acme_retail/policies/margin-standard, bundles/acme_retail/policies/revenue-recognition, bundles/acme_retail/policies/revenue-recognition-draft, bundles/acme_retail/policies/revenue-recognition-legacy\n",
+  "composeTree": null
+}

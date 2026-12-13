@@ -1,0 +1,48 @@
+{
+  "id": "graph-feature-resolve-resources",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "source",
+    "--resolve-resources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "source",
+        "target": "Target",
+        "via": "body"
+      },
+      {
+        "direction": "forward",
+        "source": "source",
+        "target": "target",
+        "via": "relations[kind=depends_on].target"
+      }
+    ],
+    "nodes": [
+      "Target",
+      "source",
+      "target"
+    ],
+    "start": "source",
+    "warnings": [
+      {
+        "concepts": [
+          "duplicate-one",
+          "duplicate-two"
+        ],
+        "resource": "shared.md",
+        "type": "duplicate_resource"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

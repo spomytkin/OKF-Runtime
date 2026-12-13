@@ -1,0 +1,23 @@
+{
+  "id": "backlinks-samples-revenue-policy",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "backlinks",
+    "bundles/acme_retail/policies/revenue-recognition"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "anchor": null,
+      "raw_target": "../policies/revenue-recognition.md",
+      "source_id": "bundles/acme_retail/metrics/revenue",
+      "source_text": "Revenue Recognition Policy",
+      "via": "body"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

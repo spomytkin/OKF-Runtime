@@ -1,0 +1,66 @@
+{
+  "id": "links-v03-links",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "links",
+    "concepts/links"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "anchor": null,
+      "external": false,
+      "raw_target": "../asset.png",
+      "resolved_id": null,
+      "resolved_path": "asset.png",
+      "target": "../asset.png",
+      "text": "logo",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "external": true,
+      "raw_target": "<https://a/b>",
+      "resolved_id": null,
+      "resolved_path": null,
+      "target": "https://a/b",
+      "text": "x",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "external": false,
+      "raw_target": "target.md",
+      "resolved_id": "concepts/target",
+      "resolved_path": "concepts/target.md",
+      "target": "target.md",
+      "text": "Target",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "external": false,
+      "raw_target": "target.md",
+      "resolved_id": "concepts/target",
+      "resolved_path": "concepts/target.md",
+      "target": "target.md",
+      "text": "Target",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "external": false,
+      "raw_target": "target.md",
+      "resolved_id": "concepts/target",
+      "resolved_path": "concepts/target.md",
+      "target": "target.md",
+      "text": "Target",
+      "via": "body"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,83 @@
+{
+  "id": "graph-samples-depth2",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/okf_runtime",
+    "--depth",
+    "2"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 2,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "concepts/okf_runtime",
+        "target": "concepts/okf_spec",
+        "via": "body"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/okf_runtime",
+        "target": "concepts/agent_skills",
+        "via": "body"
+      },
+      {
+        "direction": "reverse",
+        "source": "concepts/agent_skills",
+        "target": "concepts/okf_runtime",
+        "via": "body"
+      },
+      {
+        "direction": "reverse",
+        "source": "concepts/progressive_loading",
+        "target": "concepts/okf_runtime",
+        "via": "body"
+      },
+      {
+        "direction": "reverse",
+        "source": "concepts/okf_runtime",
+        "target": "concepts/okf_spec",
+        "via": "body"
+      },
+      {
+        "direction": "reverse",
+        "source": "concepts/trust_and_provenance",
+        "target": "concepts/okf_spec",
+        "via": "body"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/agent_skills",
+        "target": "concepts/okf_runtime",
+        "via": "body"
+      },
+      {
+        "direction": "reverse",
+        "source": "concepts/okf_runtime",
+        "target": "concepts/agent_skills",
+        "via": "body"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/progressive_loading",
+        "target": "concepts/okf_runtime",
+        "via": "body"
+      }
+    ],
+    "nodes": [
+      "concepts/agent_skills",
+      "concepts/okf_runtime",
+      "concepts/okf_spec",
+      "concepts/progressive_loading",
+      "concepts/trust_and_provenance"
+    ],
+    "start": "concepts/okf_runtime"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

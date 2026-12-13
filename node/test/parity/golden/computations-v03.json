@@ -1,0 +1,132 @@
+{
+  "id": "computations-v03",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "computations"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "attestable": true,
+      "attestation_display": "attested",
+      "computation_source": {
+        "kind": "file",
+        "path": "concepts/computations/calc.py"
+      },
+      "id": "concepts/computations/comp-bad-params",
+      "parameters": [
+        {
+          "name": "ok",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "runtime": "python",
+      "verdict": {
+        "ok": true,
+        "reason": "runtime, attester and computation source are all present"
+      },
+      "warnings": [
+        "invalid parameter",
+        "invalid parameter"
+      ]
+    },
+    {
+      "attestable": true,
+      "attestation_display": "attested",
+      "computation_source": {
+        "kind": "file",
+        "path": "concepts/computations/calc.py"
+      },
+      "id": "concepts/computations/comp-file",
+      "parameters": [
+        {
+          "name": "year",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "runtime": "python",
+      "verdict": {
+        "ok": true,
+        "reason": "runtime, attester and computation source are all present"
+      },
+      "warnings": []
+    },
+    {
+      "attestable": false,
+      "attestation_display": "not attestable",
+      "computation_source": {
+        "kind": "missing"
+      },
+      "id": "concepts/computations/comp-indented",
+      "parameters": [],
+      "runtime": "python",
+      "verdict": {
+        "ok": false,
+        "reason": "computation source is missing"
+      },
+      "warnings": []
+    },
+    {
+      "attestable": true,
+      "attestation_display": "attested",
+      "computation_source": {
+        "code": "print(\"inline value\")\n",
+        "kind": "inline",
+        "language": "python"
+      },
+      "id": "concepts/computations/comp-inline",
+      "parameters": [
+        {
+          "name": "year",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "runtime": "python",
+      "verdict": {
+        "ok": true,
+        "reason": "runtime, attester and computation source are all present"
+      },
+      "warnings": []
+    },
+    {
+      "attestable": true,
+      "attestation_display": "not attested",
+      "computation_source": {
+        "kind": "file",
+        "path": "concepts/computations/calc.py"
+      },
+      "id": "concepts/computations/comp-no-attester",
+      "parameters": [],
+      "runtime": "python",
+      "verdict": {
+        "ok": false,
+        "reason": "computation is attestable but has no attester"
+      },
+      "warnings": []
+    },
+    {
+      "attestable": false,
+      "attestation_display": "not attestable",
+      "computation_source": {
+        "kind": "file",
+        "path": "concepts/computations/calc.py"
+      },
+      "id": "concepts/computations/comp-no-runtime",
+      "parameters": [],
+      "runtime": null,
+      "verdict": {
+        "ok": false,
+        "reason": "runtime is missing"
+      },
+      "warnings": []
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

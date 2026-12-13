@@ -1,0 +1,33 @@
+{
+  "id": "show-v03-links-body",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "show",
+    "concepts/links",
+    "--body"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "body": "\n# Link styles\n\nFull reference: [Target][tgt].\n\nCollapsed reference: [Target][].\n\nShortcut reference: [Target].\n\nWikilinks are not links: [[target.md]] and [[Target]].\n\nAsset link: [logo](../asset.png).\n\nAngle-bracket external link: [x](<https://a/b>).\n\n[tgt]: target.md\n[Target]: target.md",
+    "errors": [],
+    "id": "concepts/links",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "description": "Reference-style links, wikilinks and an asset link.",
+      "status": "stable",
+      "title": "Link styles",
+      "type": "Concept"
+    },
+    "path": "concepts/links.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "unverified",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

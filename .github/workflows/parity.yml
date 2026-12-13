@@ -1,0 +1,35 @@
+name: parity
+
+# Python-vs-Node parity: runs both CLIs over the 120 cases in
+# node/test/parity/cases.json against tests/fixtures and fails on any
+# divergence (exit code, stderr, stdout, compose tree). Path-filtered to
+# changes that can affect either implementation's output.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "okf_runtime/**"
+      - "node/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/parity.yml"
+  pull_request:
+    paths:
+      - "okf_runtime/**"
+      - "node/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/parity.yml"
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Python-vs-Node parity (120 cases, zero dependencies)
+        run: node node/test/parity/run-parity.mjs

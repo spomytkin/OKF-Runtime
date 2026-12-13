@@ -1,0 +1,42 @@
+{
+  "id": "trust-v03-trust-after",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "trust",
+    "concepts/trust-after"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "generated": {
+      "at": "2026-06-01T00:00:00Z",
+      "by": "human:alice"
+    },
+    "id": "concepts/trust-after",
+    "is_stale": false,
+    "sources": [],
+    "stale_after": null,
+    "stale_after_malformed": false,
+    "status": "stable",
+    "superseded_by_id": null,
+    "trust_tier": "human-reviewed",
+    "usage_window": null,
+    "verified": [
+      {
+        "at": "2026-07-01T00:00:00Z",
+        "by": "human:alice"
+      }
+    ],
+    "verified_current": [
+      {
+        "at": "2026-07-01T00:00:00Z",
+        "by": "human:alice"
+      }
+    ],
+    "verified_history": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

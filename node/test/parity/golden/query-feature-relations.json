@@ -1,0 +1,15 @@
+{
+  "id": "query-feature-relations",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "relations[kind=depends_on].target=target.md"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Invalid metadata path: relations[kind\n"
+}

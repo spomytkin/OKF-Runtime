@@ -1,0 +1,40 @@
+{
+  "id": "verify-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "verify-sources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "checked": 24,
+    "mismatched": 0,
+    "missing": 4,
+    "problems": [
+      {
+        "id": "bundles/acme_retail/policies/margin-standard",
+        "resource": "policies/margin-source.md",
+        "type": "missing"
+      },
+      {
+        "id": "bundles/acme_retail/policies/revenue-recognition",
+        "resource": "policies/revenue-source.md",
+        "type": "missing"
+      },
+      {
+        "id": "bundles/acme_retail/policies/revenue-recognition-draft",
+        "resource": "policies/revenue-source.md",
+        "type": "missing"
+      },
+      {
+        "id": "bundles/acme_retail/policies/revenue-recognition-legacy",
+        "resource": "policies/revenue-source.md",
+        "type": "missing"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

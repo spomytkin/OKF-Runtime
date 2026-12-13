@@ -1,0 +1,35 @@
+{
+  "id": "verify-digest-cache",
+  "root": "source-digest-cache",
+  "format": "json",
+  "args": [
+    "verify-sources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "checked": 3,
+    "mismatched": 0,
+    "missing": 3,
+    "problems": [
+      {
+        "id": "concepts/a",
+        "resource": "../references/shared.txt",
+        "type": "missing"
+      },
+      {
+        "id": "concepts/b",
+        "resource": "../references/shared.txt",
+        "type": "missing"
+      },
+      {
+        "id": "concepts/b",
+        "resource": "../references/shared.txt",
+        "type": "missing"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

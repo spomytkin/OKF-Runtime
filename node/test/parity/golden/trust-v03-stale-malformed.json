@@ -1,0 +1,29 @@
+{
+  "id": "trust-v03-stale-malformed",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "trust",
+    "concepts/stale-malformed"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "generated": null,
+    "id": "concepts/stale-malformed",
+    "is_stale": true,
+    "sources": [],
+    "stale_after": "not-a-date",
+    "stale_after_malformed": true,
+    "status": "stable",
+    "superseded_by_id": null,
+    "trust_tier": "unverified",
+    "usage_window": null,
+    "verified": [],
+    "verified_current": [],
+    "verified_history": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

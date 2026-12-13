@@ -1,0 +1,47 @@
+{
+  "id": "discover-fixtures-parent",
+  "root": "@tests/fixtures",
+  "format": "json",
+  "args": [
+    "discover"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "markdown_files": 93,
+      "root": "<REPO>/tests/fixtures"
+    },
+    {
+      "markdown_files": 7,
+      "root": "<REPO>/tests/fixtures/feature-bundle"
+    },
+    {
+      "markdown_files": 28,
+      "root": "<REPO>/tests/fixtures/samples"
+    },
+    {
+      "markdown_files": 3,
+      "root": "<REPO>/tests/fixtures/source-digest-cache"
+    },
+    {
+      "markdown_files": 4,
+      "root": "<REPO>/tests/fixtures/v02-income-statement"
+    },
+    {
+      "markdown_files": 43,
+      "root": "<REPO>/tests/fixtures/v03-bundle"
+    },
+    {
+      "markdown_files": 5,
+      "root": "<REPO>/tests/fixtures/v03-legacy-bundle"
+    },
+    {
+      "markdown_files": 3,
+      "root": "<REPO>/tests/fixtures/v03-unversioned-bundle"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

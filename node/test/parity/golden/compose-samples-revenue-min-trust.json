@@ -1,0 +1,70 @@
+{
+  "id": "compose-samples-revenue-min-trust",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "revenue",
+    "--min-trust",
+    "human-reviewed",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [
+      {
+        "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/policies/margin-standard.md",
+        "from": "bundles/acme_retail/metrics/gross-margin-period.md",
+        "missing_target": "../policies/margin-standard.md"
+      }
+    ],
+    "composed_topic": "revenue",
+    "depth": 1,
+    "files": [
+      "bundles/acme_retail/metrics/gross-margin-period.md",
+      "bundles/acme_retail/metrics/revenue.md",
+      "bundles/acme_retail/policies/revenue-recognition.md"
+    ],
+    "min_trust": "human-reviewed",
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/samples",
+    "start_id": "bundles/acme_retail/metrics/revenue"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "bundles/acme_retail/metrics/gross-margin-period.md",
+      "bundles/acme_retail/metrics/revenue.md",
+      "bundles/acme_retail/policies/revenue-recognition.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [
+          {
+            "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/policies/margin-standard.md",
+            "from": "bundles/acme_retail/metrics/gross-margin-period.md",
+            "missing_target": "../policies/margin-standard.md"
+          }
+        ],
+        "composed_topic": "revenue",
+        "depth": 1,
+        "files": [
+          "bundles/acme_retail/metrics/gross-margin-period.md",
+          "bundles/acme_retail/metrics/revenue.md",
+          "bundles/acme_retail/policies/revenue-recognition.md"
+        ],
+        "min_trust": "human-reviewed",
+        "source_bundle_root": "<REPO>/tests/fixtures/samples",
+        "start_id": "bundles/acme_retail/metrics/revenue"
+      },
+      "bundles/acme_retail/metrics/gross-margin-period.md": "---\ntype: Metric\ntitle: Gross Margin by Period\ndescription: Period gross-margin metric derived from revenue and the margin standard.\ntags: [margin, metric, revenue]\nstatus: stable\nstale_after: 2027-12-31\ngenerated:\n  by: reference_agent/gemini-2.5-pro\n  at: 2026-06-30T15:00:00Z\nverified:\n  by: human:analyst\n  at: 2026-07-01T09:30:00Z\nsources:\n  - id: revenue\n    resource: revenue.md\n    title: Revenue metric\n  - id: margin-standard\n    resource: ../policies/margin-standard.md\n    title: Gross margin standard\n---\n\n# Gross Margin by Period\n\nSee [Revenue](revenue.md) and the [Gross Margin Standard](../policies/margin-standard.md).\n",
+      "bundles/acme_retail/metrics/revenue.md": "---\ntype: Metric\ntitle: Revenue\ndescription: Acme Retail recognized revenue metric.\ntags: [revenue, metric]\nstatus: stable\nstale_after: 2027-12-31\ngenerated:\n  by: reference_agent/gemini-2.5-pro\n  at: 2026-06-30T14:00:00Z\nverified:\n  by: human:analyst\n  at: 2026-07-01T09:00:00Z\nsources:\n  - id: revenue-policy\n    resource: ../policies/revenue-recognition.md\n    title: Revenue recognition policy\n    author: human:controller\n    usage_count: 12\n    last_modified: 2026-06-15\nusage_window:\n  from: 2026-01-01\n  to: 2026-06-30\nexecutor:\n  resource: skills/run.md\n  receipt: [job_id]\nattester:\n  resource: ../../../tests/test_trust.py\n---\n\n# Revenue\n\nThe metric is based on the current [Revenue Recognition Policy](../policies/revenue-recognition.md).\n",
+      "bundles/acme_retail/policies/revenue-recognition.md": "---\ntype: Policy\ntitle: Revenue Recognition Policy\ndescription: Current Acme Retail policy for recognizing product revenue.\ntags: [revenue, accounting, policy]\nstatus: stable\nstale_after: 2027-12-31\ngenerated:\n  by: human:finance\n  at: 2026-05-01T09:00:00Z\nverified:\n  by: human:controller\n  at: 2026-05-10T11:00:00Z\nsources:\n  - id: revenue-policy-source\n    resource: policies/revenue-source.md\n    title: Revenue policy source\n    author: human:controller\n---\n\n# Revenue Recognition\n\nRevenue is recognized when the product control criteria defined by the current finance policy are satisfied.\n\nSee [Revenue metric](../metrics/revenue.md) and [Gross margin](../metrics/gross-margin-period.md).\n"
+    }
+  }
+}

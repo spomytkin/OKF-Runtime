@@ -1,0 +1,95 @@
+{
+  "id": "lint-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "lint-links"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "README",
+      "level": "error",
+      "message": "Missing YAML frontmatter block",
+      "type": "parse"
+    },
+    {
+      "id": "README",
+      "level": "error",
+      "message": "Missing required non-empty frontmatter field: type",
+      "type": "parse"
+    },
+    {
+      "id": "okf_runtime_samples/README",
+      "level": "error",
+      "message": "Missing YAML frontmatter block",
+      "type": "parse"
+    },
+    {
+      "id": "okf_runtime_samples/README",
+      "level": "error",
+      "message": "Missing required non-empty frontmatter field: type",
+      "type": "parse"
+    },
+    {
+      "id": "README",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "bundles/acme_retail/policies/revenue-recognition-draft",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "bundles/acme_retail/policies/revenue-recognition-legacy",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/post_links",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/posts_answers",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "bundles/stackoverflow/tables/votes",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "computations/validate_bundle",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "concepts/deterministic_retrieval",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "edge-cases/orphan",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "okf_runtime_samples/README",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "edge-cases/broken-link",
+      "level": "warning",
+      "target": "missing.md",
+      "type": "broken_link"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}
