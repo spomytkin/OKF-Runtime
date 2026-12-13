@@ -11,7 +11,11 @@
 // (override with --repo for another checkout).
 //
 // Comparison: exit code (vs the case's expectExit and vs each other), stderr
-// text, and stdout -- parsed + deep-diffed when both sides emit JSON,
+// text, and stdout -- parsed + deep-diffed when both sides emit JSON.
+// Cases marked "compare": "exit-code-only" (cli-help,
+// error-unknown-command, error-invalid-format) compare exit codes only:
+// the Node CLI adds an `mcp` command the Python CLI does not have, so
+// main usage/help text intentionally diverges. See README.md.
 // exact text otherwise (YAML output and error cases). For compose cases the
 // output tree is also compared: relative file list, .md contents verbatim,
 // boundary.json parsed + deep-diffed.
@@ -319,7 +323,11 @@ function main() {
       const node = runOne("node", testCase, opts, tmpBase);
       const diffs = node.spawnError
         ? [`node spawn error: ${node.spawnError}`]
-        : compareRuns(py, node);
+        : testCase.compare === "exit-code-only"
+          ? (py.exitCode !== node.exitCode
+              ? [`exit code: python=${py.exitCode} node=${node.exitCode}`]
+              : [])
+          : compareRuns(py, node);
       if (node.exitCode !== expectExit && !diffs.some((d) => d.startsWith("exit code"))) {
         diffs.push(`node exit=${node.exitCode} expected=${expectExit}`);
       }

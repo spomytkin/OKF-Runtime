@@ -43,6 +43,20 @@ failure means the case itself is wrong or Python behavior changed — it is
 reported separately from Node parity failures so a bad case never silently
 passes as "both errored".
 
+## The Node-only `mcp` command (3 exit-code-only cases)
+
+The Node CLI has one command Python does not: `mcp`, a read-only MCP
+server over stdio (see `docs/MCP.md`). It appears in the Node main
+usage/help command list, so the three cases that print main usage or
+help text — `cli-help`, `error-unknown-command`, and
+`error-invalid-format` — intentionally diverge from Python in
+stdout/stderr text. Those three cases carry
+`"compare": "exit-code-only"` in `cases.json`: the harness still runs
+both CLIs and compares exit codes (and each side against
+`expectExit`), but not output text. The other 117 cases are compared
+in full, unchanged. The Python goldens for the three cases are kept
+as the record of Python's text.
+
 ## What is compared
 
 For each case, identical argv (global `--root/--cache-dir/[--format]`
@@ -84,7 +98,9 @@ should) flag it.
 By command: discover 4, catalog 16, query 19, show 11, links 5,
 backlinks 4, graph 15, compose 10, trust 10, lint-links 3,
 verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
-(`--help`, invalid `--format`) 2. All 14 commands covered.
+(`--help`, invalid `--format`) 2. All 14 shared commands covered
+(the Node-only `mcp` command has no Python counterpart to compare
+against; it is covered by `node/test/mcp.test.mjs`).
 
 By root: `samples` 50, `feature-bundle` 17, `v03-bundle` 22,
 `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
@@ -136,9 +152,12 @@ These are pinned by cases above; several are easy to "fix" accidentally:
 6. **argparse surface**: prog name is hardcoded `okf`; invalid
    command/`--format`/`--min-trust` print argparse usage to stderr, exit 2;
    `--help` exit 0. Byte-matching argparse text in Node is the hardest
-   part of stderr parity — if usage text ever stops needing to match,
-   drop `error-unknown-command`, `error-invalid-format`,
-   `error-compose-min-trust-invalid`, `cli-help` to exit-code-only checks.
+   part of stderr parity. Since the Node-only `mcp` command landed,
+   `cli-help`, `error-unknown-command`, and `error-invalid-format`
+   (the cases printing main usage/help, whose command list now
+   includes `mcp` on the Node side) are exit-code-only; subcommand
+   usage text (`error-compose-min-trust-invalid`) still matches in
+   full.
 7. **Compose topic resolution** is substring/title/tag matching with an
    exact-suffix tiebreak (`revenue` → `metrics/revenue`), ambiguity is an
    error listing sorted matches; deprecated concepts pull their
