@@ -31,7 +31,7 @@ from okf_runtime import query, show
 records = query("tests/fixtures/samples", type="BigQuery Table", tags="posts")
 one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questions")
 ```
-See `references/USAGE.md` for every command (`catalog`, `links`, `backlinks`, `graph`, `compose`, `lint-links`, `bundle-info`, `conformance`, `computations`) and the full Python API.
+See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `show`, `links`, `backlinks`, `graph`, `compose`, `trust`, `lint-links`, `verify-sources`, and the v0.3 additions `bundle-info`, `conformance`, `computations`) and the full Python API.
 
 OKF v0.3 is supported; v0.2 and unversioned bundles keep working through the §12.1 fallbacks (bare path fields retry from the bundle root, the v0.1 `timestamp` → `generated` fallback, and the v0.2 "type required" error).
 
@@ -41,7 +41,7 @@ OKF v0.3 is supported; v0.2 and unversioned bundles keep working through the §1
 - A deterministic metadata and link graph builder
 - A cache-friendly engine for bundle discovery, link analysis, and composition
 - A thin, JSON-friendly runtime API for downstream tools and agent integrations
-- Provenance, lifecycle, and derived trust signals for OKF v0.3 bundles (v0.2 and unversioned bundles via fallbacks)
+- Provenance, lifecycle, and derived trust signals for OKF v0.3 bundles (v0.2 and unversioned bundles via fallbacks), plus attested-computation discovery and conformance checks
 
 ## Why this exists
 
@@ -54,6 +54,8 @@ Most existing OKF tooling focuses on authoring, validation, or enrichment. OKF R
 - compose temporary topic bundles without mutating source files
 - validate links, anchors, and graph structure
 - derive trust tiers and staleness from frontmatter (OKF v0.3 rules; v0.2 bundles keep their behaviour through gated fallbacks)
+- discover Attested Computations and report whether each one is attested, without running it
+- check a bundle against the OKF conformance rules
 
 ## Core design principles
 
@@ -65,14 +67,15 @@ Most existing OKF tooling focuses on authoring, validation, or enrichment. OKF R
 
 ## Current focus
 
-The implemented Phase 1 and 1.5 surface includes:
+The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) includes:
 
 - filesystem scanner and bundle discovery
 - markdown/YAML parser and metadata extraction
 - cache-based metadata and link indexes
 - graph construction for forward and reverse links
-- v0.3 nested frontmatter, provenance, trust, lifecycle, and `okf_version` support, plus `bundle-info`, `conformance`, and `computations` commands
-- lightweight CLI commands for discovery, catalog, query, graph, compose, and linting
+- v0.3 nested frontmatter, provenance, and `okf_version` support: trust tiers (`unverified` / `machine-confirmed` / `human-reviewed`) computed only from current verification events, freshness from `stale_after`, and the `draft` / `stable` / `deprecated` lifecycle with `superseded_by` replacements
+- `bundle-info`, `conformance`, and `computations` commands for v0.3 bundle self-description, conformance checks, and attested-computation discovery
+- lightweight CLI commands for discovery, catalog, query, graph, compose, trust, source verification, and linting
 
 ## Repository structure
 
@@ -85,9 +88,11 @@ The implemented Phase 1 and 1.5 surface includes:
 ## Documentation
 
 - `docs/ARCHITECTURE.md` – runtime architecture and goals
+- `docs/ADR.md` – architecture decision records
 - `docs/CONTRIBUTING_GUIDE.md` – contribution principles
 - `docs/IMPLEMENTATION_PLAN.md` - phased roadmap and acceptance criteria
 - `docs/EVALS.md` - cross-framework evaluation harness and Langfuse integration
+- `CHANGELOG.md` - release history, including the v0.3 consumer support in 0.3.0
 - `references/OKF-Version-0.3-min.md` – distilled OKF v0.3 specification (default reference)
 - `references/OKF-DELTA-0.2-to-0.3.md` – migration checklist and compatibility notes
 - `references/OKF-Version-0.2-min.md` – legacy OKF v0.2 rules

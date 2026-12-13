@@ -2,7 +2,7 @@
 
 ## Vision
 
-OKF Runtime is a lightweight deterministic retrieval engine for the Open Knowledge Format (OKF) [spec.](../references/OKFmin.SPEC.md).
+OKF Runtime is a lightweight deterministic retrieval engine for the Open Knowledge Format (OKF) [spec](../references/OKF-Version-0.3-min.md). It consumes OKF v0.3 bundles with the v0.3 trust, freshness, and lifecycle rules; v0.2 and unversioned bundles keep working through the §12.1 fallbacks.
 
 Unlike existing OKF tooling, which primarily focuses on authoring, enrichment, and validation, OKF Runtime focuses on efficient **consumption** of large OKF repositories by AI coding agents.
 
@@ -88,16 +88,20 @@ okf-runtime/
 │   └── okf.py               # Thin agent-facing CLI wrapper
 ├── references/              # Agent-facing, on-demand material
 │   ├── USAGE.md
-│   ├── OKFmin.SPEC.md
-│   ├── OKF-Version-0.2-min.md
+│   ├── OKF-Version-0.3-min.md          # default v0.3 reference
+│   ├── OKF-DELTA-0.2-to-0.3.md
+│   ├── OKF-SPEC-Version-0.3.md
+│   ├── OKF-Version-0.2-min.md          # legacy v0.2 rules
 │   ├── OKF-SPEC-Version-0.2.md
 │   ├── OKF-v0.2-SPEC-for-consumer-agent-context.md
 │   ├── OKF-DELTA-0.1-to-0.2.md
+│   ├── OKFmin.SPEC.md
 │   └── SKILLminSPEC.md
 └── docs/                    # Maintainer-facing documentation
     ├── ADR.md
     ├── ARCHITECTURE.md
     ├── CONTRIBUTING_GUIDE.md
+    ├── EVALS.md
     ├── IMPLEMENTATION_PLAN.md
     └── refactor.md
 ```
@@ -278,13 +282,15 @@ Example
 ```
 .cache/
 
+manifest.json
+
 metadata.json
 
 links.json
 
 reverse_links.json
 
-hashes.json
+compositions/
 ```
 
 Cache may be regenerated at any time.
@@ -322,6 +328,33 @@ Linting extends beyond strict OKF conformance.
 
 ---
 
+## Version Support
+
+The runtime reads the bundle-root `index.md` `okf_version` and gates
+version-dependent behaviour on it:
+
+- **v0.3 bundles** get the v0.3 semantics: trust tiers
+  (`unverified` / `machine-confirmed` / `human-reviewed`) computed only
+  from current verification events, freshness from `stale_after`, the
+  `draft` / `stable` / `deprecated` lifecycle with `superseded_by`
+  replacements, bundle self-description (`bundle-info`), §11.1
+  conformance checks (`conformance`), and Attested Computation discovery
+  with an attested / not attested / not attestable verdict
+  (`computations`; computations are discovered, never run).
+- **v0.2 and unversioned bundles** keep their v0.2 behaviour through the
+  §12.1 fallbacks: bare path fields retry from the bundle root, the v0.1
+  `timestamp` → `generated` fallback applies, and a `.md` file without a
+  non-empty `type` keeps the v0.2 error and stays a concept (on v0.3 it
+  is a non-concept instead).
+- Spec clarifications and consumer MUSTs (for example the current-event
+  trust rule) apply to every bundle, gated or not.
+
+The cache is version-aware (schema version 4): a v0.2 cache never feeds a
+v0.3 run, and a root `okf_version` change invalidates the cache even when
+file modification times are unchanged.
+
+---
+
 # Public Python API
 
 The runtime exposes a stable Python API.
@@ -334,10 +367,18 @@ from okf_runtime import (
     catalog,
     query,
     show,
+    links,
+    backlinks,
     graph,
     compose,
+    trust,
     lint_links,
+    bundle_info,
+    conformance,
+    computations,
 )
+# verify_sources lives in okf_runtime.api (not re-exported at the root):
+from okf_runtime.api import verify_sources
 ```
 
 The CLI simply wraps these functions.
@@ -363,7 +404,17 @@ okf graph oauth
 
 okf compose authentication
 
+okf trust
+
 okf lint-links
+
+okf verify-sources
+
+okf bundle-info
+
+okf conformance
+
+okf computations
 ```
 
 The CLI contains no business logic.
@@ -392,8 +443,8 @@ No database is required.
 
 Preferred
 
-- Standard Library
-- PyYAML
+- Standard library only — the runtime has zero dependencies, including
+  its YAML frontmatter parser (a documented subset, not full YAML 1.2)
 
 Avoid large dependency trees.
 
@@ -472,6 +523,9 @@ Deterministic runtime
 - Graph
 - Cache
 - CLI
+- OKF v0.3 consumer support (0.3.0): trust, freshness, lifecycle,
+  `bundle-info`, `conformance`, `computations`; v0.2 and unversioned
+  bundles via fallbacks
 
 ## Phase 2
 

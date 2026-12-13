@@ -257,6 +257,53 @@ Acceptance Criteria
 
 ---
 
+## Phase 1.6 — OKF v0.3 Consumer Support (shipped, 0.3.0)
+
+Goal
+
+Consume OKF v0.3 bundles with the v0.3 trust, freshness, and lifecycle
+rules, while keeping v0.2 and unversioned bundles working through the
+§12.1 fallbacks. Acceptance criteria are the migration checklist in
+`references/OKF-DELTA-0.2-to-0.3.md` (minus the Generator item); see
+`CHANGELOG.md` 0.3.0 and Unreleased for the shipped detail.
+
+Shipped
+
+- `bundle-info` — bundle-root `index.md` self-description
+  (`okf_version`, `title`, `description`, `license`)
+- `conformance` — the two §11.1 rules on v0.3, plus the v0.2
+  "type required" error on legacy bundles
+- `computations` — Attested Computation discovery with the
+  attested / not attested / not attestable display and a
+  `{ok, reason}` verdict (discovery only; no runs)
+- Trust tiers computed only from current verification events
+  (`verified[].at >= generated.at`); older events kept as history
+- Freshness by instant comparison against `stale_after`; an unparseable
+  `stale_after` is never fresh
+- Lifecycle `draft` / `stable` / `deprecated` with `superseded_by`
+  replacements followed by `compose`
+- Path-field graph edges (`resource`, `sources[].resource`,
+  `computation`, `executor.resource`, `attester.resource`,
+  `superseded_by`), default on for v0.3, off for legacy
+- Reference-style links and angle-bracket destinations (targets with
+  spaces, `)` inside `<...>`)
+- Cache schema version 4, version-aware invalidation on root
+  `okf_version` change
+- Gated legacy fallbacks: bare path fields retry from the bundle root,
+  v0.1 `timestamp` → `generated`, v0.2 "type required" error kept
+
+Acceptance Criteria
+
+✓ Migration checklist in `references/OKF-DELTA-0.2-to-0.3.md` covered
+  (minus the Generator item)
+
+✓ Legacy v0.2/unversioned bundles keep v0.2 behaviour through the
+  gated fallbacks
+
+✓ Stdlib-only, no new dependencies
+
+---
+
 ## Phase 2
 
 Performance
