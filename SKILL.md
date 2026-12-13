@@ -11,18 +11,27 @@ tags:
   - link-linting
   - agent-context
 license: MIT
-compatibility: Requires Python 3.10+
+compatibility: Requires Python 3.10+ or Node.js 18+
 ---
 
 # OKF Runtime Repository Agent Guide
 
 This skill provides a deterministic runtime and retrieval toolkit for Open Knowledge Format (OKF) repositories. It enables AI agents to query, traverse, and compose OKF document bundles without reading entire markdown files, preserving LLM context and reducing token usage.
 
-Installed under the folder name `okf-runtime` (matching the frontmatter `name`), this directory is a conformant Agent Skill package; a plain clone folder named `OKF-Runtime` should be renamed or installed via the install scripts if the agent requires the match. The Python implementation lives in `okf_runtime/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
+Installed under the folder name `okf-runtime` (matching the frontmatter `name`), this directory is a conformant Agent Skill package; a plain clone folder named `OKF-Runtime` should be renamed or installed via the install scripts if the agent requires the match. The Python implementation lives in `okf_runtime/`, the Node.js port in `node/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
 
 ## Available Command Interface
 
-The OKF Runtime is written in Python and can be executed via the command line from the repository root:
+Two interchangeable implementations ship in this repository: Python (canonical, `okf_runtime/`, requires 3.10+) and a zero-dependency Node.js port (`node/`, requires 18+). Commands, flags, output, and exit codes are identical, and the cache is cross-readable. Use whichever runtime the environment already has — do not install one just for this skill. Detect:
+
+```bash
+python3 --version   # 3.10+ → Python path
+node --version      # 18+   → Node path
+```
+
+If both are present, either is correct: Node is faster on warm-cache commands over large bundles (~1.4–1.7×), Python uses less memory (~150 MB vs ~270–380 MB on a 4,000-concept bundle); startup and cold index builds are a tie. Pick one and stay with it for the session.
+
+Python, from the repository root:
 
 ```powershell
 python -B -m okf_runtime.cli --root <bundle-or-scan-root> <command> [options]
@@ -31,6 +40,16 @@ python -B -m okf_runtime.cli --root <bundle-or-scan-root> <command> [options]
 *Note: Always use `-B` to avoid writing Python bytecode (`.pyc` files) to disk in restricted/containerized agent environments.*
 
 The module invocation is the primary no-install path. After installing the package from the skill root (`python -m pip install -e .`), `python scripts/okf.py ...` is an equivalent convenience wrapper.
+
+Node, from the repository root:
+
+```bash
+node node/bin/okf-runtime.mjs --root <bundle-or-scan-root> <command> [options]
+```
+
+Once the `okf-runtime` npm package is published, `npx okf-runtime ...` becomes the no-clone Node path; until then, use the clone-local entry point above. If neither runtime is present, install Python via the install scripts (`INSTALL.md`) — that remains the supported install path.
+
+Command examples below use the Python invocation; substitute the Node entry point verbatim — the arguments are identical.
 
 ### Global Flags
 - `--root <path>`: Directory containing OKF bundles. Defaults to `.`.
