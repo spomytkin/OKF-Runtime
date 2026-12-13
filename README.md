@@ -35,6 +35,22 @@ See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `sh
 
 OKF v0.3 is supported; v0.2 and unversioned bundles keep working through the §12.1 fallbacks (bare path fields retry from the bundle root, the v0.1 `timestamp` → `generated` fallback, and the v0.2 "type required" error).
 
+## Install the skill
+
+This repository is also an Agent Skill (`SKILL.md`, `name: okf-runtime`). The install script checks for Python 3.10+ and git, clones or updates the repo, links it into your agent's skills directory as `okf-runtime`, and verifies the CLI runs — no Node, no `pip install`, no admin rights. Re-running it updates the install.
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.ps1 | iex
+```
+
+See [INSTALL.md](INSTALL.md) for other agents (`--agent codex`), manual install, updating, uninstalling, and troubleshooting. If you already have Node.js, `npx skills add spomytkin/OKF-Runtime` works as an alternative installer; the skill itself runs on Python.
+
 ## What it is
 
 - A filesystem-first runtime for OKF markdown bundles
@@ -87,6 +103,7 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 
 ## Documentation
 
+- `INSTALL.md` – installing the okf-runtime skill (install scripts, manual install, uninstall)
 - `docs/ARCHITECTURE.md` – runtime architecture and goals
 - `docs/ADR.md` – architecture decision records
 - `docs/CONTRIBUTING_GUIDE.md` – contribution principles
