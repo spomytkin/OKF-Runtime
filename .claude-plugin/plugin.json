@@ -1,0 +1,21 @@
+{
+  "name": "okf-runtime",
+  "version": "0.3.0",
+  "description": "Discover, catalog, query, traverse, lint, and compose Open Knowledge Format (OKF) markdown bundles with a deterministic, filesystem-first runtime — no database or daemon.",
+  "author": {
+    "name": "Sergey Pomytkin"
+  },
+  "homepage": "https://github.com/spomytkin/OKF-Runtime",
+  "repository": "https://github.com/spomytkin/OKF-Runtime",
+  "license": "MIT",
+  "keywords": [
+    "okf",
+    "open-knowledge-format",
+    "knowledge-graph",
+    "markdown",
+    "agent-skills",
+    "python",
+    "cli"
+  ],
+  "skills": ["./"]
+}

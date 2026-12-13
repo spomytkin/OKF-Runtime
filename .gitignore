@@ -5,3 +5,26 @@ localdocs/
 .evals/
 __pycache__/
 *.py[cod]
+
+# Python environments and packaging
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Test / coverage output
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

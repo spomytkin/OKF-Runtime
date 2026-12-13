@@ -1,20 +1,49 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "okf-runtime"
 version = "0.3.0"
-description = "Lightweight deterministic runtime for Open Knowledge Format repositories."
+description = "Lightweight, filesystem-first runtime for Open Knowledge Format (OKF) bundles — discover, catalog, query, graph, trust and compose knowledge, with no database or daemon."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [{name = "OKF Runtime contributors"}]
+license = "MIT"
+authors = [{name = "Sergey Pomytkin"}]
+keywords = [
+    "okf",
+    "open-knowledge-format",
+    "knowledge-graph",
+    "markdown",
+    "agent-skills",
+    "ai-agents",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Topic :: Utilities",
+]
 dependencies = []
 
 [project.optional-dependencies]
-eval = []
 langfuse = ["langfuse>=4.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/spomytkin/OKF-Runtime"
+Repository = "https://github.com/spomytkin/OKF-Runtime"
+Issues = "https://github.com/spomytkin/OKF-Runtime/issues"
+Changelog = "https://github.com/spomytkin/OKF-Runtime/blob/main/CHANGELOG.md"
 
 [project.scripts]
 okf = "okf_runtime.cli:main"
