@@ -62,9 +62,15 @@ Publication failures are recorded in `publication` on the result file and do not
 
 ## CI
 
+CI (`.github/workflows/evals.yml`, Ubuntu + Windows, Python 3.10 and
+3.12) runs the unit tests, validates the eval cases, runs the reference
+suite, and compares it against the committed baseline:
+
 ```bash
 python -B -m unittest discover -s tests -p 'test_*.py'
+python3 -B -m okf_runtime.evals.cli cases validate
 python3 -B -m okf_runtime.evals.cli run --adapter reference --output .evals/results.json
+python3 -B -m okf_runtime.evals.cli compare .evals/results.json --baseline evals/data/baseline.reference.json
 ```
 
 See `prompts/evals/CONTEXT.md` and `prompts/evals/IMPLEMENT.md` for full requirements.

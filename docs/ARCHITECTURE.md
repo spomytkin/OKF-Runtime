@@ -74,14 +74,17 @@ The runtime is primarily a reusable library.
 Everything else is built on top of it.
 
 ```
-okf-runtime/
+okf-runtime/                 # installed folder name; clone is OKF-Runtime
 │
 ├── SKILL.md
 ├── README.md
+├── INSTALL.md
+├── CHANGELOG.md
 ├── LICENSE
 ├── pyproject.toml
+├── install.sh / install.ps1 # skill installers
 │
-├── okf_runtime/             # Python implementation
+├── okf_runtime/             # Python implementation (incl. evals/)
 │
 ├── tests/                   # Runtime tests and fixtures
 ├── scripts/
@@ -97,12 +100,15 @@ okf-runtime/
 │   ├── OKF-DELTA-0.1-to-0.2.md
 │   ├── OKFmin.SPEC.md
 │   └── SKILLminSPEC.md
+├── evals/                   # evaluation case data and baselines
+├── prompts/                 # evaluator prompts
 └── docs/                    # Maintainer-facing documentation
     ├── ADR.md
     ├── ARCHITECTURE.md
     ├── CONTRIBUTING_GUIDE.md
     ├── EVALS.md
     ├── IMPLEMENTATION_PLAN.md
+    ├── TESTING-ON-FIBO.md
     └── refactor.md
 ```
 
@@ -321,8 +327,7 @@ Examples
 - broken links
 - broken anchors
 - orphan documents
-- unreachable documents
-- duplicate identifiers
+- parser warnings and reserved-file issues (v0.3)
 
 Linting extends beyond strict OKF conformance.
 
@@ -399,6 +404,12 @@ okf discover
 okf catalog
 
 okf query type=Concept
+
+okf show <concept-id>
+
+okf links <concept-id>
+
+okf backlinks <concept-id>
 
 okf graph oauth
 
@@ -558,7 +569,7 @@ Remain optional.
 
 The project succeeds if it becomes:
 
-- the usefull runtime implementation for OKF
+- the useful runtime implementation for OKF
 - installable in seconds
 - usable by any Python-based coding agent
 - dependency-light

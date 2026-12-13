@@ -5,7 +5,7 @@ OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledg
 ![OKF Runtime](docs/OKF-Runtime.png)
 
 ## Quickstart
-Requires Python 3.10+ and nothing else — zero dependencies.
+Requires Python 3.10+ and nothing else — zero dependencies. Install from git for now: the version in the tree is 0.3.0, but there is no git tag, GitHub release, or PyPI package yet.
 ```bash
 git clone https://github.com/spomytkin/OKF-Runtime.git
 cd OKF-Runtime
@@ -51,6 +51,27 @@ irm https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.ps1 | i
 
 See [INSTALL.md](INSTALL.md) for other agents (`--agent codex`), manual install, updating, uninstalling, and troubleshooting. If you already have Node.js, `npx skills add spomytkin/OKF-Runtime` works as an alternative installer; the skill itself runs on Python.
 
+## Tested on the FIBO bundle
+
+The runtime and skill were evaluated against FIBO (the financial
+industry's formal ontology) converted to OKF — first a 4-concept
+Organizations slice and a 78-concept LOAN subset, then the full
+conversion (1,369 concepts, later 3,037 tiered classes and 4,245
+concepts with properties). Headline results from the grounded
+question rounds: 29/29 correct with zero hallucinations on the full
+bundle (2026-12-12), and 19/19 on the tiered bundle with agents
+citing unverified trust tiers unprompted (2026-12-13). The rounds
+also found real defects — coverage gaps, blank-node restriction
+fillers, missing property concepts, lookup friction — which drove
+fixes in the skill guidance and the converter, each re-tested.
+[docs/TESTING-ON-FIBO.md](docs/TESTING-ON-FIBO.md) tells the whole
+story with the caveats; the converter is
+[fibo-okf-converter](https://github.com/spomytkin/fibo-okf-converter)
+and the converted bundles live in
+[fibo-okf-bundle](https://github.com/spomytkin/fibo-okf-bundle).
+FIBO is one large, real use case; the runtime itself is
+domain-generic.
+
 ## What it is
 
 - A filesystem-first runtime for OKF markdown bundles
@@ -95,29 +116,35 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 
 ## Repository structure
 
-- `okf_runtime/` - runtime library and CLI
+- `okf_runtime/` - runtime library and CLI (including the `okf_runtime.evals` harness)
+- `SKILL.md` - the Agent Skill guide agents load
+- `install.sh` / `install.ps1` / `INSTALL.md` - skill installers and install guide
 - `scripts/` - thin agent-facing entry point
 - `references/` - agent-facing usage and specification material
-- `docs/` - architecture, decisions, contribution guidance, and plans
+- `docs/` - architecture, decisions, contribution guidance, plans, and evaluation notes
+- `evals/` / `prompts/` - evaluation case data and evaluator prompts
 - `tests/` - runtime tests and fixtures
 
 ## Documentation
 
+- `SKILL.md` – the agent guide: command reference and answering workflows
 - `INSTALL.md` – installing the okf-runtime skill (install scripts, manual install, uninstall)
 - `docs/ARCHITECTURE.md` – runtime architecture and goals
 - `docs/ADR.md` – architecture decision records
 - `docs/CONTRIBUTING_GUIDE.md` – contribution principles
 - `docs/IMPLEMENTATION_PLAN.md` - phased roadmap and acceptance criteria
 - `docs/EVALS.md` - cross-framework evaluation harness and Langfuse integration
+- `docs/TESTING-ON-FIBO.md` - how the runtime was evaluated, fixed, and re-tested on FIBO bundles
 - `CHANGELOG.md` - release history, including the v0.3 consumer support in 0.3.0
 - `references/OKF-Version-0.3-min.md` – distilled OKF v0.3 specification (default reference)
+- `references/OKF-SPEC-Version-0.3.md` – full OKF v0.3 specification
 - `references/OKF-DELTA-0.2-to-0.3.md` – migration checklist and compatibility notes
 - `references/OKF-Version-0.2-min.md` – legacy OKF v0.2 rules
 - `references/USAGE.md` - implemented functionality and command examples
 
 ## Agent Skills packaging
 
-This directory is a conformant Agent Skill package: its `okf-runtime` directory matches the frontmatter `name`. The Python implementation lives in `okf_runtime/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
+Installed under the folder name `okf-runtime` (matching the frontmatter `name`, as the install scripts arrange), this directory is a conformant Agent Skill package. A plain `git clone` lands in a folder named `OKF-Runtime`; rename it or use the installer if your agent requires the folder name to match. The Python implementation lives in `okf_runtime/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
 
 ## Contributing
 
@@ -132,4 +159,4 @@ See `docs/CONTRIBUTING_GUIDE.md` for more details.
 
 ## License
 
-This repository is intended to be a community-driven open source project. Please refer to the repository license file for licensing details.
+MIT — see [LICENSE](LICENSE).

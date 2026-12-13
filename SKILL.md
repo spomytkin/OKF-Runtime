@@ -18,7 +18,7 @@ compatibility: Requires Python 3.10+
 
 This skill provides a deterministic runtime and retrieval toolkit for Open Knowledge Format (OKF) repositories. It enables AI agents to query, traverse, and compose OKF document bundles without reading entire markdown files, preserving LLM context and reducing token usage.
 
-This directory is a conformant Agent Skill package: its `okf-runtime` directory matches the frontmatter `name`. The Python implementation lives in `okf_runtime/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
+Installed under the folder name `okf-runtime` (matching the frontmatter `name`), this directory is a conformant Agent Skill package; a plain clone folder named `OKF-Runtime` should be renamed or installed via the install scripts if the agent requires the match. The Python implementation lives in `okf_runtime/`, agent-facing material in `references/`, and maintainer documentation in `docs/`.
 
 ## Available Command Interface
 
@@ -37,6 +37,8 @@ The module invocation is the primary no-install path. After installing the packa
 - `--format <json|yaml>`: Standardize output for programmatic parsing or token-efficient agent reading. Defaults to `json`.
 - `--cache-dir <path>`: Store the disposable runtime cache outside the bundle. Defaults to `<root>/.cache`.
 
+Exit codes: `0` on success (an empty query result `[]` is success, not an error); `2` for handled errors (unknown concept, invalid filter, missing root) and for invalid arguments. Concept IDs are bundle-relative paths without the `.md` suffix (a trailing `.md` is tolerated).
+
 ---
 
 ## Command Reference
@@ -46,7 +48,7 @@ Discover all OKF bundles containing markdown files under the root.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples discover
 ```
-- **Output**: List of bundle paths and their markdown file count.
+- **Output**: List of candidate bundle roots (absolute paths) and their markdown file counts. The scan root itself and each immediate subdirectory containing markdown are reported, so nested candidates appear alongside their parent — confirm the actual bundle root (the one whose `index.md` declares the bundle) before running other commands against a candidate.
 
 ### 2. `catalog`
 Extract and return parsed frontmatter records for all non-reserved documents.
@@ -54,7 +56,7 @@ Extract and return parsed frontmatter records for all non-reserved documents.
 python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml catalog
 ```
 - **Flags**:
-  - `--short`: Minimize tokens by listing only `id`, `path`, `type`, and `title`.
+  - `--short`: Minimize tokens by listing only `id`, `path`, `type`, and `title` (plus `okf_version` when the bundle declares one).
   - `--verbose`: Includes forward links and backlinks in each record.
 
 ### 3. `query`
@@ -66,6 +68,16 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml query t
 Use the derived trust/lifecycle filters when trust or lifecycle is relevant: `trust_tier=unverified|machine-confirmed|human-reviewed`, `status=draft|stable|deprecated`, and `stale=true|false`. Trust tiers are computed only from current verification events (`verified[].at >= generated.at`); older events are kept as history. Catalog records also carry `is_current` (`status == "stable"`) and `warnings`.
 
 Always use the frontmatter field name as written in queries: the plural `tags=<x>` works, but the singular `tag=<x>` returns `[]` (a known runtime quirk, not an empty result). The same applies to any other list field — query by its exact field name.
+
+#### Lookup conventions (learn them before querying)
+
+Query matching is exact and case-sensitive — there is no fuzzy or case-insensitive search. Generated bundles commonly use conventions an agent cannot guess from a class or entity name, and guessing wastes calls:
+
+- **Titles are labels, not identifiers.** In generated bundles `title` is often a lowercase, spaced label (e.g. `title=commercial loan`), so `title=<CamelCaseName>` misses even when the concept exists. Do not probe title casings one by one.
+- **Tags are exact tokens**, often lowercase single words; `tags=<GroupName>` misses when the stored tag is lowercase.
+- **Typed relation fields carry the graph.** Bundles often put relations in typed frontmatter fields (extension fields, commonly `x-` prefixed, e.g. a subclass-of or domain/range field whose values are `resource` strings). Learn the actual field names from one concept's frontmatter (`show <id> --body`) or the bundle `index.md`, then query those fields directly.
+- **Prefer stable keys**: `query resource=<value>` for identity, `query type=<type>` plus `tags=<tag>` for groups, and concept IDs (path slugs) for `show`/`graph`/`trust`.
+- **A title miss is not a reason to dump the catalog.** On a large bundle, full `catalog` (and even `catalog --short`) returns every record. First retry with a stable key above; use `catalog --short` only to enumerate IDs or to sample a few records and learn the bundle's title/tag conventions, then go back to `query`.
 
 ### 4. `show`
 Retrieve metadata catalog record for a specific concept by its ID.
@@ -82,8 +94,10 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples links bundles/stackov
 python -B -m okf_runtime.cli --root tests/fixtures/samples backlinks bundles/stackoverflow/tables/posts_questions
 ```
 
+The concept ID is optional: without it, each command returns the full forward/reverse link map for the bundle — large on big bundles, so prefer the per-concept form. Note `backlinks` sees body markdown links; references carried only in typed frontmatter fields need a `query` on that field (see the reverse-lookup recipe in Workflow C).
+
 ### 6. `graph`
-Build a deterministic neighborhood around a concept node.
+Build a deterministic neighborhood around a concept node. `--depth` defaults to `1`.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples graph bundles/stackoverflow/tables/posts_questions --depth 2
 ```
@@ -91,7 +105,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples graph bundles/stackov
 - Add `--path-edges` / `--no-path-edges` to include or exclude path-field edges (`resource`, `sources[].resource`, `computation`, `executor.resource`, `attester.resource`, `superseded_by` resolving to in-bundle concepts). Path edges default ON for v0.3 bundles and OFF for v0.2/unversioned bundles.
 
 ### 7. `compose`
-Generate a temporary sub-bundle composed of relevant files centered on a topic or start concept, using radial graph pruning to respect token/context limits.
+Generate a temporary sub-bundle composed of relevant files centered on a topic or start concept, using radial graph pruning to respect token/context limits. `--depth` defaults to `1`.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questions --output-dir .cache\composed-output --depth 2
 ```
@@ -148,7 +162,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples conformance
 ```
 
 ### 13. `computations`
-List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object (`{ok, reason}`): `ok` is true only for `attested`, and `reason` states why — read it before reporting a computation's attestation status.
+List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (an object whose `kind` is `file` / `inline` / `missing` per the §10.3 locator, with `path` for files and `language`/`code` for inline sources), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object (`{ok, reason}`): `ok` is true only for `attested`, and `reason` states why — read it before reporting a computation's attestation status.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
 ```
@@ -226,6 +240,7 @@ Load only the material needed for the task:
 
 - `references/USAGE.md` - CLI/API syntax and examples; use for operation questions.
 - `references/OKF-Version-0.3-min.md` - default implementation reference for OKF v0.3.
+- `references/OKF-SPEC-Version-0.3.md` - full v0.3 specification; load only for details absent from distilled references.
 - `references/OKF-DELTA-0.2-to-0.3.md` - migration checklist and compatibility work.
 - `references/OKF-Version-0.2-min.md` - legacy OKF v0.2 rules.
 - `references/OKF-DELTA-0.1-to-0.2.md` - legacy migration and compatibility work.
