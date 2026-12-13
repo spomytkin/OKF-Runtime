@@ -32,10 +32,20 @@ irm https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.ps1 | i
 
 By default this installs for Claude Code
 (`~/.claude/skills/okf-runtime`, on Windows
-`%USERPROFILE%\.claude\skills\okf-runtime`). The managed clone lives in
-`~/.local/share/okf-runtime` (Windows: `%LOCALAPPDATA%\okf-runtime`), and
-the skills-directory entry is a symlink (Windows: a directory junction,
-which needs no administrator rights).
+`%USERPROFILE%\.claude\skills\okf-runtime`). Other agents:
+`--agent codex` / `-Agent codex` installs into
+`${CODEX_HOME:-~/.codex}/skills/okf-runtime`, and `--agent agents` /
+`-Agent agents` into `~/.agents/skills/okf-runtime`. The managed clone
+lives in `${XDG_DATA_HOME:-~/.local/share}/okf-runtime` (Windows:
+`%LOCALAPPDATA%\okf-runtime`), and the skills-directory entry is a
+symlink (Windows: a directory junction, which needs no administrator
+rights; if junction creation fails, the Windows installer falls back to
+copying).
+
+> Status note: `install.sh` is tested end-to-end. `install.ps1` is new
+> and has not yet had a verification run on a real Windows machine; if
+> it misbehaves, the manual install below is the fallback, and a bug
+> report with the output is welcome.
 
 Prefer to read the script first, or need options? Clone, then run it:
 
@@ -57,9 +67,11 @@ does not modify it. Other options: `--source-dir` / `-SourceDir` (where
 the managed clone lives), `--ref` / `-Ref` (branch or tag, default
 `main`), `--repo-url` / `-RepoUrl`, and `--force` / `-Force` (replace a
 symlink/junction that points somewhere else — it never deletes a real
-directory). The same settings are available as `OKF_RUNTIME_*`
-environment variables; run `./install.sh --help` or
-`Get-Help .\install.ps1` for the full list.
+directory). The same settings are available as environment variables
+(flags/parameters take precedence): `OKF_RUNTIME_AGENT`,
+`OKF_RUNTIME_DEST`, `OKF_RUNTIME_SRC_DIR`, `OKF_RUNTIME_REPO_URL`,
+`OKF_RUNTIME_REF`, and `OKF_RUNTIME_PYTHON` (interpreter override).
+Run `./install.sh --help` or `Get-Help .\install.ps1` for the full list.
 
 After installing, restart your agent (or start a new session) so it
 discovers the skill.
@@ -104,8 +116,10 @@ runs this check for you.
 ## Update
 
 Re-run the install script (or `git pull` in a manual checkout). The
-managed clone is fast-forwarded to the latest `main`; if it has local
-changes, the script leaves it alone and tells you.
+managed clone is fetched and fast-forwarded to the requested ref
+(`main` by default); if it has local changes, or the fetch fails
+(offline), the script leaves it as-is, warns, and installs the current
+state.
 
 ## Uninstall
 

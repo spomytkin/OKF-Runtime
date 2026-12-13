@@ -1,9 +1,3 @@
-
----
-
-## `IMPLEMENTATION_PLAN.md`
-
-```markdown
 # Implementation Plan
 
 ## Phase 1
@@ -200,14 +194,14 @@ human-reviewed.
 
 File: `okf_runtime/cli.py`, `okf_runtime/compose.py`
 
-### 10. `docs/OKFmin.SPEC.v02.md` distillation
+### 10. `references/OKF-Version-0.2-min.md` distillation
 
 A minimal, machine-readable distillation of the OKF v0.2 spec that ships
 with the runtime. Covers §4.1 (frontmatter schema), §5 (provenance/trust/
 lifecycle), §7 (actor convention), §11 (conformance), and §13 (v0.1
 migration fallbacks).
 
-File: `docs/OKFmin.SPEC.v02.md`
+File: `references/OKF-Version-0.2-min.md`
 
 ### 11. `okf_version` detection from `index.md` frontmatter
 
@@ -342,7 +336,7 @@ Must remain optional.
 
 ## Testing
 
-pytest
+unittest (`python -B -m unittest discover -s tests`)
 
 Unit tests
 

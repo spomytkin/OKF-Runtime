@@ -3,8 +3,28 @@
 ## Unreleased
 
 Follow-ups to the 0.3.0 consumer support (PR #8, merged 2026-11-29).
+The version in the tree is still 0.3.0; no git tag, GitHub release, or
+PyPI package has been published yet — install from git.
 
 ### Added
+
+- Install scripts for the Agent Skill: `install.sh` (macOS/Linux,
+  tested end-to-end) and `install.ps1` (Windows PowerShell; not yet
+  verified on a real Windows machine), plus `INSTALL.md`. They check
+  Python 3.10+ and git, clone or update a managed checkout, link it
+  into the agent's skills directory as `okf-runtime`, and verify the
+  CLI runs (PR #12, merged 2026-12-12).
+- Skill guidance in `SKILL.md`: coverage-first answering with scoped
+  counts, the bundle-boundary workflow, `lint-links` triage, named
+  query recipes, the `tags=` (not `tag=`) field-name rule, and the
+  compose cache-directory gotcha (PR #10, merged 2026-12-13), plus the
+  rule to cite the trust tier whenever an answer rests on an
+  `unverified` concept (PR #13, merged 2026-12-13).
+- Lookup-conventions guidance in `SKILL.md` and `references/USAGE.md`
+  (exact, case-sensitive matching; lowercase label titles; typed
+  relation fields; no catalog dumps after a title miss), from the
+  December 2026 FIBO evaluation rounds — see
+  `docs/TESTING-ON-FIBO.md`.
 
 - `computations` records now carry a `verdict` object, `{ok, reason}`:
   `ok` is true only when the computation is attested, and `reason` names

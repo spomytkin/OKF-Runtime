@@ -24,6 +24,8 @@ Global options:
 
 All retrieval commands automatically rebuild the disposable `.cache/` index when markdown files are newer than the cache.
 
+Exit codes: `0` on success (an empty query result `[]` is success); `2` for handled errors (unknown concept, invalid filter, missing root) and invalid arguments. Concept IDs are bundle-relative paths without the `.md` suffix (a trailing `.md` is tolerated).
+
 ## Output Shape
 
 Most metadata commands return catalog records:
@@ -81,7 +83,7 @@ Find OKF-like bundles below the root.
 python -B -m okf_runtime.cli --root tests/fixtures/samples discover
 ```
 
-Returns bundle roots and markdown file counts.
+Returns candidate bundle roots (absolute paths) and markdown file counts. The scan root and each immediate subdirectory containing markdown are reported, so nested candidates appear alongside their parent; confirm the actual bundle root before using a candidate as `--root`.
 
 ### `catalog`
 
@@ -91,7 +93,7 @@ Return parsed frontmatter catalog records for all non-reserved concept documents
 python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml catalog
 ```
 
-Short output:
+Short output lists only `id`, `path`, `type`, and `title` per record (plus `okf_version` when the bundle declares one):
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml catalog --short
@@ -125,6 +127,8 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples query status=deprecat
 
 Trust tiers are computed only from current verification events (`verified[].at >= generated.at`); older events are kept as history (`verified_history`). An event missing `by` or `at` is ignored, with a warning on the document.
 
+Matching is exact and case-sensitive. Always query by the frontmatter field name as written: `tags=<x>` works, the singular `tag=<x>` returns `[]`. In generated bundles, `title` is often a lowercase spaced label rather than an identifier-style name, and tags are exact (often lowercase) tokens — learn the bundle's conventions from its `index.md` or a sampled record instead of probing casings, and prefer stable keys (`resource=`, `type=` + `tags=`, typed relation fields) over title lookups. A title miss is not a reason to dump the full catalog on a large bundle.
+
 ### `show`
 
 Return one concept record by concept ID.
@@ -141,7 +145,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples show bundles/stackove
 
 ### `links`
 
-Return forward markdown links.
+Return forward markdown links. The concept ID is optional; without it the full forward link map is returned.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples links
@@ -152,7 +156,7 @@ Each link includes link text, raw target, resolved path, resolved concept ID whe
 
 ### `backlinks`
 
-Return reverse links.
+Return reverse links. The concept ID is optional; without it the full reverse link map is returned. `backlinks` covers body markdown links; references carried only in typed frontmatter fields are found with `query` on that field.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples backlinks
@@ -161,7 +165,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples backlinks bundles/sta
 
 ### `graph`
 
-Return a deterministic neighborhood around a concept.
+Return a deterministic neighborhood around a concept. `--depth` defaults to `1`.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples graph bundles/stackoverflow/tables/posts_questions
@@ -187,7 +191,7 @@ The result contains:
 
 ### `compose`
 
-Create a temporary composed bundle around a topic or concept.
+Create a temporary composed bundle around a topic or concept. `--depth` defaults to `1`.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questions
@@ -264,7 +268,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples conformance
 
 ### `computations`
 
-List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (`file` / `inline` / `missing` per the §10.3 locator), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object, `{ok, reason}`: `ok` is true only when the computation is attested, and `reason` names the missing piece otherwise.
+List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (an object whose `kind` is `file` / `inline` / `missing` per the §10.3 locator, with `path` for files and `language`/`code` for inline sources), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object, `{ok, reason}`: `ok` is true only when the computation is attested, and `reason` names the missing piece otherwise.
 
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
@@ -322,7 +326,8 @@ The runtime writes derived files under `.cache/` inside the root, or under the d
 - `metadata.json`
 - `links.json`
 - `reverse_links.json`
-- `compositions/`
+
+Default `compose` output additionally goes under `<root>/.cache/compositions/` regardless of `--cache-dir` (see the `compose` section).
 
 The cache is disposable. Deleting `.cache/` does not delete source knowledge. The next retrieval command rebuilds it automatically.
 
@@ -345,6 +350,7 @@ Implemented:
 - JSON and YAML-like CLI output
 - v0.3 provenance, trust tier, lifecycle, and `okf_version` support (v0.2/unversioned bundles via fallbacks)
 - Trust-aware query filters and composition
+- `bundle-info`, `conformance`, `computations`, and `verify-sources` checks
 
 Not implemented yet:
 
