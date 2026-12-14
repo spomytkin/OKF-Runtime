@@ -8,6 +8,8 @@ MCP host (Claude Code, Codex, or any other client) can discover,
 query, traverse, and trust-check a bundle without shelling out to
 the CLI.
 
+The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.spomytkin/okf-runtime) as `io.github.spomytkin/okf-runtime`.
+
 The Python implementation has no MCP server; this is a Node-only
 command. That is deliberate: Node is present in most agent
 environments, and a zero-dependency stdio server needs no install
