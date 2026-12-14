@@ -620,11 +620,19 @@ class V03Tests(unittest.TestCase):
     # -- item 9: version -----------------------------------------------
 
     def test_v03_version_bump(self) -> None:
-        """Release version is 0.3.0 in packaging and skill frontmatter."""
+        """Packaging and skill frontmatter versions agree (lockstep).
+
+        Full lockstep across every source is gated by
+        scripts/check_versions.py in CI; this pins the two sources
+        that shipped with the 0.3.0 release.
+        """
+        import re
+
         pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('version = "0.3.0"', pyproject)
+        match = re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE)
+        self.assertIsNotNone(match)
         skill = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("version: 0.3.0", skill.split("---", 2)[1])
+        self.assertIn(f"version: {match.group(1)}", skill.split("---", 2)[1])
 
 
 if __name__ == "__main__":

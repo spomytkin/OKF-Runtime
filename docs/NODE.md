@@ -7,7 +7,7 @@ environments where Python may not be, or where installing Python
 packages is friction: a zero-dependency Node package lets those
 agents consume OKF bundles with no additional installs.
 
-It is not published to npm yet. Run it from a clone (below).
+It is published on npm as [`okf-runtime`](https://www.npmjs.com/package/okf-runtime): `npx -y okf-runtime --root <bundle> catalog`, or `npx -y okf-runtime mcp --root <bundle>` for the MCP server (see [MCP.md](MCP.md)). Running from a clone also works (below).
 
 ## Requirements
 
@@ -110,12 +110,10 @@ See [MCP.md](MCP.md).
 cd node && npm test   # node --test, 35 tests
 ```
 
-## Open questions
+## Decisions (2026-12-13)
 
-- npm publication and package name (`okf-runtime` is used in
-  `node/package.json`; availability/scope not yet decided).
-- Whether `SKILL.md` should offer the Node invocation alongside
-  Python, and how an agent should choose.
-- Versioning: lockstep with the Python package (currently both
-  0.3.0), and whether `scripts/check_versions.py` should also gate
-  `node/package.json`.
+- Published on npm under the unscoped name `okf-runtime`.
+- `SKILL.md` offers both invocations; the agent chooses whichever
+  runtime the environment already has.
+- Versioning is lockstep with the Python package and the skill;
+  `scripts/check_versions.py` gates `node/package.json` too.

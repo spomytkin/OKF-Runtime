@@ -23,7 +23,7 @@ okf-runtime --root <bundle> mcp
 okf-runtime mcp --root <bundle>
 # from a clone:
 node node/bin/okf-runtime.mjs mcp --root <bundle>
-# once the npm package is published:
+# via npm (published package):
 npx -y okf-runtime mcp --root <bundle>
 ```
 

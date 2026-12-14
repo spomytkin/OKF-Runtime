@@ -1,7 +1,7 @@
 ---
 name: okf-runtime
 description: "Discover, catalog, query, traverse, lint, and compose Open Knowledge Format (OKF) markdown bundles. Use when: retrieving OKF concepts, filtering YAML frontmatter, tracing links, checking trust metadata, validating bundles, or creating context-limited sub-bundles."
-version: 0.3.0
+version: 0.3.1
 authors:
   - spomytkin, OKF-Runtime contributors
 tags:
@@ -47,11 +47,11 @@ Node, from the repository root:
 node node/bin/okf-runtime.mjs --root <bundle-or-scan-root> <command> [options]
 ```
 
-Once the `okf-runtime` npm package is published, `npx okf-runtime ...` becomes the no-clone Node path; until then, use the clone-local entry point above. If neither runtime is present, install Python via the install scripts (`INSTALL.md`) — that remains the supported install path.
+The Node implementation is published on npm as `okf-runtime`, so `npx -y okf-runtime --root <bundle-or-scan-root> <command> [options]` is the no-clone Node path. If neither runtime is present, install Python via the install scripts (`INSTALL.md`) — that remains the supported Python install path.
 
 Command examples below use the Python invocation; substitute the Node entry point verbatim — the arguments are identical.
 
-Node-only extra: if the environment has Node 18+ and the host speaks MCP, the Node entry point can serve the bundle directly — `node node/bin/okf-runtime.mjs mcp --root <bundle>` is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, trust tiers surfaced; no `compose`). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
+Node-only extra: if the environment has Node 18+ and the host speaks MCP, the Node entry point can serve the bundle directly — `npx -y okf-runtime mcp --root <bundle>` (or `node node/bin/okf-runtime.mjs mcp --root <bundle>` from a clone) is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, trust tiers surfaced; no `compose`). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
 
 ### Global Flags
 - `--root <path>`: Directory containing OKF bundles. Defaults to `.`.

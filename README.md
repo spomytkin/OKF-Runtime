@@ -10,7 +10,7 @@ OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledg
 ![OKF Runtime](docs/OKF-Runtime.png)
 
 ## Quickstart
-Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). Install from git for now: the version in the tree is 0.3.0, but there is no git tag, GitHub release, or PyPI package yet.
+Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). With Node, no clone is needed: `npx -y okf-runtime --root <bundle> catalog` (published on npm), or serve a bundle to an MCP host with `npx -y okf-runtime mcp --root <bundle>` (see [docs/MCP.md](docs/MCP.md)). Python installs from git (no PyPI package yet):
 ```bash
 git clone https://github.com/spomytkin/OKF-Runtime.git
 cd OKF-Runtime
