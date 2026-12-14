@@ -57,9 +57,9 @@ the same on-disk cache schema (schema_version 4) — a cache written
 by either implementation can be read by the other.
 
 Known Python quirks are matched deliberately, including
-case-sensitive title lookup, outside-root links reported with
-`external=false`, and compose cache behavior. Fixes for those
-belong in both implementations together, not in Node alone.
+outside-root links reported with `external=false` and compose
+cache behavior. Fixes for those belong in both implementations
+together, not in Node alone.
 
 Parity was verified with a 120-case harness running both CLIs
 against the repo fixtures (all 14 commands, JSON and YAML formats,
@@ -75,7 +75,11 @@ parser matched the Python parser on 8,657 real bundle files.
   order (visible in YAML-dump key order only; JSON output is
   key-sorted in both).
 - Unicode-digit numeric scalars are treated as strings; Unicode
-  casefold/slugify/whitespace handling is approximated.
+  casefold/slugify/whitespace handling is approximated (the
+  case-insensitive `title=` filter uses this approximation: exact
+  for ASCII/Latin-1 and common special cases like `ß`→`ss`, with
+  residual differences from Python `str.casefold()` possible on
+  rarer code points).
 - Unhandled-error traceback text differs (exit code 1 in both).
 - `~user` expansion works only for the current user.
 - Windows paths are untested.
