@@ -1,8 +1,10 @@
 # OKF Runtime
 
 [![CI](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml/badge.svg)](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml)
+[![npm](https://img.shields.io/npm/v/okf-runtime.svg)](https://www.npmjs.com/package/okf-runtime)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Node.js 18+](https://img.shields.io/badge/node-18%2B-blue.svg)](node/package.json)
 [![OKF v0.3](https://img.shields.io/badge/OKF-v0.3-green.svg)](https://github.com/open-knowledge-format/open-knowledge-format)
 
 OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledge Format (OKF) bundles. It is designed to help agents and tools discover, index, and traverse OKF repositories without requiring a database, daemon, or heavy external dependencies.
