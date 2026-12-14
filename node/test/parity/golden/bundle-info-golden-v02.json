@@ -1,0 +1,16 @@
+{
+  "id": "bundle-info-golden-v02",
+  "root": "golden-v02",
+  "format": "json",
+  "args": [
+    "bundle-info"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "okf_version": null
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

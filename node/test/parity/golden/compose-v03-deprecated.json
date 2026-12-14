@@ -1,0 +1,52 @@
+{
+  "id": "compose-v03-deprecated",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "compose",
+    "concepts/deprecated",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [],
+    "composed_topic": "concepts/deprecated",
+    "depth": 1,
+    "files": [
+      "concepts/deprecated.md",
+      "concepts/replacement.md"
+    ],
+    "min_trust": null,
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/v03-bundle",
+    "start_id": "concepts/deprecated"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "concepts/deprecated.md",
+      "concepts/replacement.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [],
+        "composed_topic": "concepts/deprecated",
+        "depth": 1,
+        "files": [
+          "concepts/deprecated.md",
+          "concepts/replacement.md"
+        ],
+        "min_trust": null,
+        "source_bundle_root": "<REPO>/tests/fixtures/v03-bundle",
+        "start_id": "concepts/deprecated"
+      },
+      "concepts/deprecated.md": "---\ntype: Concept\ntitle: Deprecated concept\nstatus: deprecated\nsuperseded_by: /concepts/replacement.md\n---\n\n# Deprecated concept\n\nSuperseded by the replacement concept.\n",
+      "concepts/replacement.md": "---\ntype: Concept\ntitle: Replacement concept\nstatus: stable\n---\n\n# Replacement concept\n\nReplaces the deprecated concept.\n"
+    }
+  }
+}

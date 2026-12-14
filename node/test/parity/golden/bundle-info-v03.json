@@ -1,0 +1,21 @@
+{
+  "id": "bundle-info-v03",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "bundle-info"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "description": "Minimal cases for the v0.3 migration checklist.",
+    "license": "LICENSE.md",
+    "license_path": "LICENSE.md",
+    "okf_version": "0.3",
+    "title": "OKF v0.3 consumer test bundle",
+    "x-acme-owner": "acme"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

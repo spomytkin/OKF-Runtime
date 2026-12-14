@@ -1,0 +1,17 @@
+{
+  "id": "graph-samples-depth-negative",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/okf_runtime",
+    "--depth",
+    "-1"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "depth must be >= 0\n"
+}

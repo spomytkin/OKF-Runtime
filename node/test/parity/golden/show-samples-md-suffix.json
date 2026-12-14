@@ -1,0 +1,54 @@
+{
+  "id": "show-samples-md-suffix",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "show",
+    "concepts/okf_runtime.md"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "errors": [],
+    "id": "concepts/okf_runtime",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "description": "A lightweight Python engine for deterministic discovery, graph traversal, trust evaluation, and composition of OKF repositories.",
+      "generated": {
+        "at": "2026-03-01T00:00:00Z",
+        "by": "human:spomytkin"
+      },
+      "sources": [
+        {
+          "id": "okf-runtime-repo",
+          "resource": "https://github.com/spomytkin/OKF-Runtime",
+          "title": "OKF-Runtime Source Repository"
+        }
+      ],
+      "stale_after": "2027-01-01",
+      "status": "stable",
+      "tags": [
+        "runtime",
+        "deterministic",
+        "python"
+      ],
+      "title": "OKF Runtime Engine",
+      "type": "Architecture",
+      "verified": [
+        {
+          "at": "2026-03-02T10:00:00Z",
+          "by": "human:spomytkin"
+        }
+      ]
+    },
+    "path": "concepts/okf_runtime.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "human-reviewed",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

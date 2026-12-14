@@ -1,0 +1,31 @@
+{
+  "id": "query-income-stale",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "query",
+    "stale=true"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "draft",
+      "is_stale": true,
+      "metadata": {
+        "stale_after": "2000-01-01",
+        "status": "draft",
+        "title": "Draft metric",
+        "type": "Metric"
+      },
+      "path": "draft.md",
+      "reserved": false,
+      "status": "draft",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

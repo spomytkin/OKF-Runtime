@@ -1,0 +1,66 @@
+{
+  "id": "compose-samples-okf-runtime-depth2",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "concepts/okf_runtime",
+    "--depth",
+    "2",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [],
+    "composed_topic": "concepts/okf_runtime",
+    "depth": 2,
+    "files": [
+      "concepts/agent_skills.md",
+      "concepts/okf_runtime.md",
+      "concepts/okf_spec.md",
+      "concepts/progressive_loading.md",
+      "concepts/trust_and_provenance.md"
+    ],
+    "min_trust": null,
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/samples",
+    "start_id": "concepts/okf_runtime"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "concepts/agent_skills.md",
+      "concepts/okf_runtime.md",
+      "concepts/okf_spec.md",
+      "concepts/progressive_loading.md",
+      "concepts/trust_and_provenance.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [],
+        "composed_topic": "concepts/okf_runtime",
+        "depth": 2,
+        "files": [
+          "concepts/agent_skills.md",
+          "concepts/okf_runtime.md",
+          "concepts/okf_spec.md",
+          "concepts/progressive_loading.md",
+          "concepts/trust_and_provenance.md"
+        ],
+        "min_trust": null,
+        "source_bundle_root": "<REPO>/tests/fixtures/samples",
+        "start_id": "concepts/okf_runtime"
+      },
+      "concepts/agent_skills.md": "---\ntype: Concept\ntitle: Agent Skills Specification\ndescription: Standardized directory layout and format for providing AI agents with reusable capabilities.\ntags: [agent, skills, standard]\nstatus: stable\ngenerated:\n  by: process:skills-generator\n  at: 2026-02-15T08:30:00Z\nverified:\n  by: human:spomytkin\n  at: 2026-02-20T14:00:00Z\nsources:\n  - id: skills-io\n    resource: https://agentskills.io/specification\n    title: Agent Skills Open Specification\n---\n\n# Overview\n\nThe **Agent Skills Specification** standardizes how AI agents discover and invoke reusable capabilities.\n\n## Integration with OKF\n\nAn agent tool repository can be packaged both as an Agent Skill and an OKF knowledge bundle:\n\n1. **`SKILL.md` root wrapper**: informs the agent how to invoke executable tooling.\n2. **Library-first runtime**: underlying tools such as [OKF Runtime](okf_runtime.md) execute deterministic operations outside the model's context window.\n\nThis separation keeps business logic decoupled from agent instructions.\n",
+      "concepts/okf_runtime.md": "---\ntype: Architecture\ntitle: OKF Runtime Engine\ndescription: A lightweight Python engine for deterministic discovery, graph traversal, trust evaluation, and composition of OKF repositories.\ntags: [runtime, deterministic, python]\nstatus: stable\nstale_after: 2027-01-01\ngenerated:\n  by: human:spomytkin\n  at: 2026-03-01T00:00:00Z\nverified:\n  - by: human:spomytkin\n    at: 2026-03-02T10:00:00Z\nsources:\n  - id: okf-runtime-repo\n    resource: https://github.com/spomytkin/OKF-Runtime\n    title: OKF-Runtime Source Repository\n---\n\n# Architecture\n\n**OKF Runtime** offloads deterministic retrieval work from LLMs into standard local code.\n\nInstead of spending model context reading directory trees or extracting YAML, the runtime performs deterministic operations:\n\n* **Bundle scanning and parsing**: discovers and parses OKF documents.\n* **Graph construction**: generates forward links, backlinks, and neighborhoods.\n* **Trust and lifecycle derivation**: evaluates status, verification, and staleness metadata.\n* **Bundle composition**: constructs temporary sub-bundles for topic-focused agent contexts without mutating original sources.\n\nThe runtime is designed to fulfill retrieval requirements of the [Open Knowledge Format](okf_spec.md) and interface cleanly with [Agent Skills](agent_skills.md).\n",
+      "concepts/okf_spec.md": "---\ntype: Concept\ntitle: Open Knowledge Format (OKF)\ndescription: A lightweight, human- and agent-friendly specification for organizing structured knowledge using Markdown and YAML frontmatter.\ntags: [okf, specification, metadata]\nstatus: stable\nstale_after: 2027-12-31\ngenerated:\n  by: human:spomytkin\n  at: 2026-01-10T10:00:00Z\nverified:\n  - by: human:ahormati\n    at: 2026-02-01T12:00:00Z\nsources:\n  - id: okf-spec-v02\n    resource: https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md\n    title: OKF v0.2 Authoritative Specification\n    author: GoogleCloudPlatform\n    last_modified: 2026-01-01\n---\n\n# Definition\n\nThe **Open Knowledge Format (OKF)** standardizes directory-based Markdown repositories using lightweight, self-describing conventions.\n\nKey features include:\n* **Permissive consumption**: missing optional fields or broken links do not necessarily prevent ingestion.\n* **Provenance and trust**: documents can surface creation and verification events.\n* **Agent portability**: OKF content can be consumed by AI agents and deterministic tooling.\n\nPer the [OKF v0.2 Authoritative Specification](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md), Markdown files remain the source representation for the knowledge.\n",
+      "concepts/progressive_loading.md": "---\ntype: Concept\ntitle: Progressive Loading\ndescription: Loading only the information required for the current agent task instead of reading an entire knowledge repository.\ntags: [agents, context, retrieval]\nstatus: stable\ngenerated:\n  by: human:spomytkin\n  at: 2026-03-10T00:00:00Z\nverified:\n  by: human:spomytkin\n  at: 2026-03-11T00:00:00Z\nsources:\n  - id: okf-runtime\n    resource: ../concepts/okf_runtime.md\n    title: OKF Runtime Engine\n---\n\n# Progressive Loading\n\nProgressive loading reduces irrelevant model context by discovering metadata first, then retrieving only documents and graph neighborhoods required for the task.\n\nThe [OKF Runtime Engine](okf_runtime.md) supports this pattern through catalog, query, graph, and compose operations.\n",
+      "concepts/trust_and_provenance.md": "---\ntype: Concept\ntitle: Trust and Provenance\ndescription: Using verification, lifecycle, freshness, and source metadata to select an appropriate knowledge artifact.\ntags: [trust, provenance, lifecycle]\nstatus: stable\nstale_after: 2028-01-01\ngenerated:\n  by: human:spomytkin\n  at: 2026-03-14T00:00:00Z\nverified:\n  by: human:ahormati\n    at: 2026-03-15T00:00:00Z\nsources:\n  - id: okf-spec\n    resource: okf_spec.md\n    title: Open Knowledge Format\n---\n\n# Trust and Provenance\n\nTrust is not equivalent to a filename. A retrieval system should inspect explicit lifecycle, verification, and freshness metadata when choosing among competing artifacts.\n\nThe [Open Knowledge Format](okf_spec.md) supports provenance and verification metadata that can be used for this purpose.\n"
+    }
+  }
+}

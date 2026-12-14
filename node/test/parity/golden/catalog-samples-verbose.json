@@ -1,0 +1,1296 @@
+{
+  "id": "catalog-samples-verbose",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--verbose"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "backlinks": [],
+      "errors": [
+        "Missing YAML frontmatter block",
+        "Missing required non-empty frontmatter field: type"
+      ],
+      "id": "README",
+      "is_stale": false,
+      "links": [],
+      "metadata": {},
+      "okf_version": "0.2",
+      "path": "README.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "../metrics/gross-margin-period.md",
+          "source_id": "bundles/acme_retail/policies/revenue-recognition",
+          "source_text": "Gross margin",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/metrics/gross-margin-period",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "revenue.md",
+          "resolved_id": "bundles/acme_retail/metrics/revenue",
+          "resolved_path": "bundles/acme_retail/metrics/revenue.md",
+          "target": "revenue.md",
+          "text": "Revenue",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "../policies/margin-standard.md",
+          "resolved_id": "bundles/acme_retail/policies/margin-standard",
+          "resolved_path": "bundles/acme_retail/policies/margin-standard.md",
+          "target": "../policies/margin-standard.md",
+          "text": "Gross Margin Standard",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Period gross-margin metric derived from revenue and the margin standard.",
+        "generated": {
+          "at": "2026-06-30T15:00:00Z",
+          "by": "reference_agent/gemini-2.5-pro"
+        },
+        "sources": [
+          {
+            "id": "revenue",
+            "resource": "revenue.md",
+            "title": "Revenue metric"
+          },
+          {
+            "id": "margin-standard",
+            "resource": "../policies/margin-standard.md",
+            "title": "Gross margin standard"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "margin",
+          "metric",
+          "revenue"
+        ],
+        "title": "Gross Margin by Period",
+        "type": "Metric",
+        "verified": {
+          "at": "2026-07-01T09:30:00Z",
+          "by": "human:analyst"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/metrics/gross-margin-period.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "revenue.md",
+          "source_id": "bundles/acme_retail/metrics/gross-margin-period",
+          "source_text": "Revenue",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "raw_target": "../metrics/revenue.md",
+          "source_id": "bundles/acme_retail/policies/revenue-recognition",
+          "source_text": "Revenue metric",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/metrics/revenue",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "../policies/revenue-recognition.md",
+          "resolved_id": "bundles/acme_retail/policies/revenue-recognition",
+          "resolved_path": "bundles/acme_retail/policies/revenue-recognition.md",
+          "target": "../policies/revenue-recognition.md",
+          "text": "Revenue Recognition Policy",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "attester": {
+          "resource": "../../../tests/test_trust.py"
+        },
+        "description": "Acme Retail recognized revenue metric.",
+        "executor": {
+          "receipt": [
+            "job_id"
+          ],
+          "resource": "skills/run.md"
+        },
+        "generated": {
+          "at": "2026-06-30T14:00:00Z",
+          "by": "reference_agent/gemini-2.5-pro"
+        },
+        "sources": [
+          {
+            "author": "human:controller",
+            "id": "revenue-policy",
+            "last_modified": "2026-06-15",
+            "resource": "../policies/revenue-recognition.md",
+            "title": "Revenue recognition policy",
+            "usage_count": 12
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "revenue",
+          "metric"
+        ],
+        "title": "Revenue",
+        "type": "Metric",
+        "usage_window": {
+          "from": "2026-01-01",
+          "to": "2026-06-30"
+        },
+        "verified": {
+          "at": "2026-07-01T09:00:00Z",
+          "by": "human:analyst"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/metrics/revenue.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "authentication.md",
+          "source_id": "bundles/acme_retail/payments/payment-processing",
+          "source_text": "Payment Authentication",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/payments/authentication",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "payment-processing.md",
+          "resolved_id": "bundles/acme_retail/payments/payment-processing",
+          "resolved_path": "bundles/acme_retail/payments/payment-processing.md",
+          "target": "payment-processing.md",
+          "text": "Payment Processing",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "payment-risk.md",
+          "resolved_id": "bundles/acme_retail/payments/payment-risk",
+          "resolved_path": "bundles/acme_retail/payments/payment-risk.md",
+          "target": "payment-risk.md",
+          "text": "Payment Risk",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Authentication step in the Acme Retail payment flow.",
+        "generated": {
+          "at": "2026-05-18T10:00:00Z",
+          "by": "human:payments"
+        },
+        "sources": [
+          {
+            "id": "payment-processing",
+            "resource": "payment-processing.md",
+            "title": "Payment processing"
+          },
+          {
+            "id": "risk",
+            "resource": "payment-risk.md",
+            "title": "Payment risk"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "authentication",
+          "security"
+        ],
+        "title": "Payment Authentication",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-19T10:00:00Z",
+          "by": "human:security"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/authentication.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "payment-processing.md",
+          "source_id": "bundles/acme_retail/payments/authentication",
+          "source_text": "Payment Processing",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "raw_target": "payment-processing.md",
+          "source_id": "bundles/acme_retail/payments/payment-risk",
+          "source_text": "Payment Processing",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/payments/payment-processing",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "authentication.md",
+          "resolved_id": "bundles/acme_retail/payments/authentication",
+          "resolved_path": "bundles/acme_retail/payments/authentication.md",
+          "target": "authentication.md",
+          "text": "Payment Authentication",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "payment-risk.md",
+          "resolved_id": "bundles/acme_retail/payments/payment-risk",
+          "resolved_path": "bundles/acme_retail/payments/payment-risk.md",
+          "target": "payment-risk.md",
+          "text": "Payment Risk",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "../../stackoverflow/tables/posts_questions.md",
+          "resolved_id": "bundles/stackoverflow/tables/posts_questions",
+          "resolved_path": "bundles/stackoverflow/tables/posts_questions.md",
+          "target": "../../stackoverflow/tables/posts_questions.md",
+          "text": "Stack Overflow data example",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Acme Retail payment-processing flow from authentication through risk checks and settlement.",
+        "generated": {
+          "at": "2026-05-20T10:00:00Z",
+          "by": "human:payments"
+        },
+        "sources": [
+          {
+            "id": "authentication",
+            "resource": "authentication.md",
+            "title": "Payment authentication"
+          },
+          {
+            "id": "risk",
+            "resource": "payment-risk.md",
+            "title": "Payment risk"
+          },
+          {
+            "id": "stackoverflow-example",
+            "resource": "../../stackoverflow/tables/posts_questions.md",
+            "title": "Related data example"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "processing"
+        ],
+        "title": "Payment Processing",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-21T10:00:00Z",
+          "by": "human:payments-lead"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/payment-processing.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "payment-risk.md",
+          "source_id": "bundles/acme_retail/payments/authentication",
+          "source_text": "Payment Risk",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "raw_target": "payment-risk.md",
+          "source_id": "bundles/acme_retail/payments/payment-processing",
+          "source_text": "Payment Risk",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/payments/payment-risk",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "payment-processing.md",
+          "resolved_id": "bundles/acme_retail/payments/payment-processing",
+          "resolved_path": "bundles/acme_retail/payments/payment-processing.md",
+          "target": "payment-processing.md",
+          "text": "Payment Processing",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Risk evaluation performed during Acme Retail payment processing.",
+        "generated": {
+          "at": "2026-05-19T10:00:00Z",
+          "by": "human:risk"
+        },
+        "sources": [
+          {
+            "id": "authentication",
+            "resource": "authentication.md",
+            "title": "Payment authentication"
+          },
+          {
+            "id": "processing",
+            "resource": "payment-processing.md",
+            "title": "Payment processing"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "payments",
+          "risk",
+          "security"
+        ],
+        "title": "Payment Risk",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-05-20T10:00:00Z",
+          "by": "human:risk-lead"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/payments/payment-risk.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "../policies/margin-standard.md",
+          "source_id": "bundles/acme_retail/metrics/gross-margin-period",
+          "source_text": "Gross Margin Standard",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/policies/margin-standard",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Acme Retail standard for gross-margin calculations.",
+        "generated": {
+          "at": "2026-04-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "id": "margin-source",
+            "resource": "policies/margin-source.md",
+            "title": "Margin policy source"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "margin",
+          "accounting",
+          "policy"
+        ],
+        "title": "Gross Margin Standard",
+        "type": "Policy",
+        "verified": {
+          "at": "2026-04-05T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/margin-standard.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "../policies/revenue-recognition.md",
+          "source_id": "bundles/acme_retail/metrics/revenue",
+          "source_text": "Revenue Recognition Policy",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/acme_retail/policies/revenue-recognition",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "../metrics/revenue.md",
+          "resolved_id": "bundles/acme_retail/metrics/revenue",
+          "resolved_path": "bundles/acme_retail/metrics/revenue.md",
+          "target": "../metrics/revenue.md",
+          "text": "Revenue metric",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "../metrics/gross-margin-period.md",
+          "resolved_id": "bundles/acme_retail/metrics/gross-margin-period",
+          "resolved_path": "bundles/acme_retail/metrics/gross-margin-period.md",
+          "target": "../metrics/gross-margin-period.md",
+          "text": "Gross margin",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Current Acme Retail policy for recognizing product revenue.",
+        "generated": {
+          "at": "2026-05-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "author": "human:controller",
+            "id": "revenue-policy-source",
+            "resource": "policies/revenue-source.md",
+            "title": "Revenue policy source"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "revenue",
+          "accounting",
+          "policy"
+        ],
+        "title": "Revenue Recognition Policy",
+        "type": "Policy",
+        "verified": {
+          "at": "2026-05-10T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "bundles/acme_retail/policies/revenue-recognition-draft",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Proposed future revision of Acme Retail revenue recognition policy.",
+        "generated": {
+          "at": "2026-08-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "id": "draft-source",
+            "resource": "policies/revenue-source.md",
+            "title": "Proposed revenue policy source"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "draft",
+        "tags": [
+          "revenue",
+          "accounting",
+          "policy"
+        ],
+        "title": "Revenue Recognition Policy",
+        "type": "Policy",
+        "verified": []
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition-draft.md",
+      "reserved": false,
+      "status": "draft",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "bundles/acme_retail/policies/revenue-recognition-legacy",
+      "is_stale": true,
+      "links": [],
+      "metadata": {
+        "description": "Historical Acme Retail revenue recognition policy retained for audit context.",
+        "generated": {
+          "at": "2024-01-01T09:00:00Z",
+          "by": "human:finance"
+        },
+        "sources": [
+          {
+            "id": "legacy-source",
+            "resource": "policies/revenue-source.md",
+            "title": "Historical revenue policy source"
+          }
+        ],
+        "stale_after": "2025-12-31",
+        "status": "deprecated",
+        "tags": [
+          "revenue",
+          "accounting",
+          "policy",
+          "legacy"
+        ],
+        "title": "Revenue Recognition Policy",
+        "type": "Policy",
+        "verified": {
+          "at": "2024-01-15T11:00:00Z",
+          "by": "human:controller"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/acme_retail/policies/revenue-recognition-legacy.md",
+      "reserved": false,
+      "status": "deprecated",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/post_links",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Stack Overflow links between related posts.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          },
+          {
+            "id": "answers",
+            "resource": "posts_answers.md",
+            "title": "Answers"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "links",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Post Links",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/post_links.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/posts_answers",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Stack Overflow answers table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "answers",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Posts Answers",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/posts_answers.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "../../stackoverflow/tables/posts_questions.md",
+          "source_id": "bundles/acme_retail/payments/payment-processing",
+          "source_text": "Stack Overflow data example",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/posts_questions",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Stack Overflow questions table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "votes",
+            "resource": "votes.md",
+            "title": "Votes"
+          },
+          {
+            "id": "answers",
+            "resource": "posts_answers.md",
+            "title": "Answers"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "questions",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Posts Questions",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/posts_questions.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "bundles/stackoverflow/tables/votes",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Stack Overflow votes table.",
+        "generated": {
+          "at": "2026-04-01T10:00:00Z",
+          "by": "human:data"
+        },
+        "sources": [
+          {
+            "id": "questions",
+            "resource": "posts_questions.md",
+            "title": "Questions"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "posts",
+          "votes",
+          "stackoverflow"
+        ],
+        "title": "StackOverflow Votes",
+        "type": "BigQuery Table",
+        "verified": {
+          "at": "2026-04-02T10:00:00Z",
+          "by": "human:data-owner"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "bundles/stackoverflow/tables/votes.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "computations/validate_bundle",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "attester": {
+          "resource": "../../../tests/test_trust.py"
+        },
+        "description": "Deterministically checks frontmatter parseability and link consistency across a target bundle.",
+        "executor": {
+          "receipt": [
+            "status",
+            "scanned_files",
+            "error_count"
+          ],
+          "resource": "scripts/okf.py"
+        },
+        "generated": {
+          "at": "2026-03-05T12:00:00Z",
+          "by": "process:ci-builder"
+        },
+        "parameters": [
+          {
+            "name": "bundle_path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "runtime": "python",
+        "sources": [
+          {
+            "id": "okf-min-spec",
+            "resource": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+            "title": "OKF Conformance Checklist"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "computation",
+          "validation",
+          "lint"
+        ],
+        "title": "Validate OKF Bundle Conformance",
+        "type": "Attested Computation"
+      },
+      "okf_version": "0.2",
+      "path": "computations/validate_bundle.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "agent_skills.md",
+          "source_id": "concepts/okf_runtime",
+          "source_text": "Agent Skills",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "concepts/agent_skills",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "okf_runtime.md",
+          "resolved_id": "concepts/okf_runtime",
+          "resolved_path": "concepts/okf_runtime.md",
+          "target": "okf_runtime.md",
+          "text": "OKF Runtime",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Standardized directory layout and format for providing AI agents with reusable capabilities.",
+        "generated": {
+          "at": "2026-02-15T08:30:00Z",
+          "by": "process:skills-generator"
+        },
+        "sources": [
+          {
+            "id": "skills-io",
+            "resource": "https://agentskills.io/specification",
+            "title": "Agent Skills Open Specification"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "agent",
+          "skills",
+          "standard"
+        ],
+        "title": "Agent Skills Specification",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-02-20T14:00:00Z",
+          "by": "human:spomytkin"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "concepts/agent_skills.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "concepts/deterministic_retrieval",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Using deterministic local operations to locate and select knowledge before asking an LLM to reason over the selected context.",
+        "generated": {
+          "at": "2026-03-12T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "progressive-loading",
+            "resource": "progressive_loading.md",
+            "title": "Progressive Loading"
+          },
+          {
+            "id": "okf-runtime",
+            "resource": "okf_runtime.md",
+            "title": "OKF Runtime Engine"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "agents",
+          "retrieval",
+          "deterministic"
+        ],
+        "title": "Deterministic Retrieval",
+        "type": "Concept",
+        "verified": {
+          "by": "human:spomytkin at: 2026-03-13T00:00:00Z"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "concepts/deterministic_retrieval.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "okf_runtime.md",
+          "source_id": "concepts/agent_skills",
+          "source_text": "OKF Runtime",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "raw_target": "okf_runtime.md",
+          "source_id": "concepts/progressive_loading",
+          "source_text": "OKF Runtime Engine",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "concepts/okf_runtime",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "okf_spec.md",
+          "resolved_id": "concepts/okf_spec",
+          "resolved_path": "concepts/okf_spec.md",
+          "target": "okf_spec.md",
+          "text": "Open Knowledge Format",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "agent_skills.md",
+          "resolved_id": "concepts/agent_skills",
+          "resolved_path": "concepts/agent_skills.md",
+          "target": "agent_skills.md",
+          "text": "Agent Skills",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "A lightweight Python engine for deterministic discovery, graph traversal, trust evaluation, and composition of OKF repositories.",
+        "generated": {
+          "at": "2026-03-01T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "okf-runtime-repo",
+            "resource": "https://github.com/spomytkin/OKF-Runtime",
+            "title": "OKF-Runtime Source Repository"
+          }
+        ],
+        "stale_after": "2027-01-01",
+        "status": "stable",
+        "tags": [
+          "runtime",
+          "deterministic",
+          "python"
+        ],
+        "title": "OKF Runtime Engine",
+        "type": "Architecture",
+        "verified": [
+          {
+            "at": "2026-03-02T10:00:00Z",
+            "by": "human:spomytkin"
+          }
+        ]
+      },
+      "okf_version": "0.2",
+      "path": "concepts/okf_runtime.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [
+        {
+          "anchor": null,
+          "raw_target": "okf_spec.md",
+          "source_id": "concepts/okf_runtime",
+          "source_text": "Open Knowledge Format",
+          "via": "body"
+        },
+        {
+          "anchor": null,
+          "raw_target": "okf_spec.md",
+          "source_id": "concepts/trust_and_provenance",
+          "source_text": "Open Knowledge Format",
+          "via": "body"
+        }
+      ],
+      "errors": [],
+      "id": "concepts/okf_spec",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": true,
+          "raw_target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+          "resolved_id": null,
+          "resolved_path": null,
+          "target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+          "text": "OKF v0.2 Authoritative Specification",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "A lightweight, human- and agent-friendly specification for organizing structured knowledge using Markdown and YAML frontmatter.",
+        "generated": {
+          "at": "2026-01-10T10:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "author": "GoogleCloudPlatform",
+            "id": "okf-spec-v02",
+            "last_modified": "2026-01-01",
+            "resource": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+            "title": "OKF v0.2 Authoritative Specification"
+          }
+        ],
+        "stale_after": "2027-12-31",
+        "status": "stable",
+        "tags": [
+          "okf",
+          "specification",
+          "metadata"
+        ],
+        "title": "Open Knowledge Format (OKF)",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-02-01T12:00:00Z",
+            "by": "human:ahormati"
+          }
+        ]
+      },
+      "okf_version": "0.2",
+      "path": "concepts/okf_spec.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "concepts/progressive_loading",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "okf_runtime.md",
+          "resolved_id": "concepts/okf_runtime",
+          "resolved_path": "concepts/okf_runtime.md",
+          "target": "okf_runtime.md",
+          "text": "OKF Runtime Engine",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Loading only the information required for the current agent task instead of reading an entire knowledge repository.",
+        "generated": {
+          "at": "2026-03-10T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "okf-runtime",
+            "resource": "../concepts/okf_runtime.md",
+            "title": "OKF Runtime Engine"
+          }
+        ],
+        "status": "stable",
+        "tags": [
+          "agents",
+          "context",
+          "retrieval"
+        ],
+        "title": "Progressive Loading",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-03-11T00:00:00Z",
+          "by": "human:spomytkin"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "concepts/progressive_loading.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "concepts/trust_and_provenance",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "okf_spec.md",
+          "resolved_id": "concepts/okf_spec",
+          "resolved_path": "concepts/okf_spec.md",
+          "target": "okf_spec.md",
+          "text": "Open Knowledge Format",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Using verification, lifecycle, freshness, and source metadata to select an appropriate knowledge artifact.",
+        "generated": {
+          "at": "2026-03-14T00:00:00Z",
+          "by": "human:spomytkin"
+        },
+        "sources": [
+          {
+            "id": "okf-spec",
+            "resource": "okf_spec.md",
+            "title": "Open Knowledge Format"
+          }
+        ],
+        "stale_after": "2028-01-01",
+        "status": "stable",
+        "tags": [
+          "trust",
+          "provenance",
+          "lifecycle"
+        ],
+        "title": "Trust and Provenance",
+        "type": "Concept",
+        "verified": {
+          "by": "human:ahormati at: 2026-03-15T00:00:00Z"
+        }
+      },
+      "okf_version": "0.2",
+      "path": "concepts/trust_and_provenance.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "edge-cases/broken-link",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": false,
+          "raw_target": "missing.md",
+          "resolved_id": "edge-cases/missing",
+          "resolved_path": "edge-cases/missing.md",
+          "target": "missing.md",
+          "text": "a missing document",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Deliberate internal link to a missing OKF document for lint evaluation.",
+        "generated": {
+          "at": "2026-06-01T00:00:00Z",
+          "by": "human:test"
+        },
+        "status": "stable",
+        "tags": [
+          "edge-case",
+          "broken-link"
+        ],
+        "title": "Broken Link Example",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "edge-cases/broken-link.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "edge-cases/external-link",
+      "is_stale": false,
+      "links": [
+        {
+          "anchor": null,
+          "external": true,
+          "raw_target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+          "resolved_id": null,
+          "resolved_path": null,
+          "target": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+          "text": "authoritative OKF specification",
+          "via": "body"
+        }
+      ],
+      "metadata": {
+        "description": "Deliberate external reference used to test composition boundaries and link handling.",
+        "generated": {
+          "at": "2026-06-02T00:00:00Z",
+          "by": "human:test"
+        },
+        "status": "stable",
+        "tags": [
+          "edge-case",
+          "external-link"
+        ],
+        "title": "External Link Example",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "edge-cases/external-link.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [],
+      "errors": [],
+      "id": "edge-cases/orphan",
+      "is_stale": false,
+      "links": [],
+      "metadata": {
+        "description": "Deliberate document that is not linked from the corpus index, used to test orphan discovery.",
+        "generated": {
+          "at": "2026-06-03T00:00:00Z",
+          "by": "human:test"
+        },
+        "status": "stable",
+        "tags": [
+          "edge-case",
+          "orphan"
+        ],
+        "title": "Orphan Example",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "edge-cases/orphan.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "backlinks": [],
+      "errors": [
+        "Missing YAML frontmatter block",
+        "Missing required non-empty frontmatter field: type"
+      ],
+      "id": "okf_runtime_samples/README",
+      "is_stale": false,
+      "links": [],
+      "metadata": {},
+      "okf_version": "0.2",
+      "path": "okf_runtime_samples/README.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

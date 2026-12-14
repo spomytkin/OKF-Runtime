@@ -1,0 +1,134 @@
+{
+  "id": "catalog-feature",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "catalog"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "duplicate-one",
+      "is_stale": false,
+      "metadata": {
+        "resource": "shared.md",
+        "title": "Duplicate one",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "duplicate-one.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "duplicate-ref",
+      "is_stale": false,
+      "metadata": {
+        "target": "shared.md",
+        "title": "Duplicate reference",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "duplicate-ref.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "duplicate-two",
+      "is_stale": false,
+      "metadata": {
+        "resource": "shared.md",
+        "title": "Duplicate two",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "duplicate-two.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "reports/citations",
+      "is_stale": false,
+      "metadata": {
+        "sources": [
+          {
+            "resource": "payload.txt"
+          },
+          {
+            "resource": "/payload.txt"
+          },
+          {
+            "resource": "../../outside.txt"
+          },
+          {
+            "resource": "https://example.test/resource.txt"
+          }
+        ],
+        "title": "Nested citations",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "reports/citations.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "source",
+      "is_stale": false,
+      "metadata": {
+        "literal.key": "exact",
+        "relations": [
+          {
+            "kind": "depends_on",
+            "target": "target.md"
+          }
+        ],
+        "resource": "source.md",
+        "sources": [
+          {
+            "resource": "payload.txt",
+            "x-sha256": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+          },
+          {
+            "resource": "missing.txt"
+          }
+        ],
+        "title": "Source",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "source.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "target",
+      "is_stale": false,
+      "metadata": {
+        "resource": "target.md",
+        "title": "Target",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "target.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,15 @@
+{
+  "id": "query-v03-scalar-tag-split",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "tags=a"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

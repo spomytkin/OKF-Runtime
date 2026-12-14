@@ -1,0 +1,14 @@
+{
+  "id": "error-root-is-file",
+  "root": "@tests/fixtures/samples/index.md",
+  "format": "json",
+  "args": [
+    "catalog"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Bundle root is not a directory: <REPO>/tests/fixtures/samples/index.md\n"
+}

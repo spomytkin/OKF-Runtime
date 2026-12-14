@@ -1,0 +1,282 @@
+{
+  "id": "catalog-v03-short",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--short"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "concepts/actor-process",
+      "okf_version": "0.3",
+      "path": "concepts/actor-process.md",
+      "title": "Process actor",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/actor-producer",
+      "okf_version": "0.3",
+      "path": "concepts/actor-producer.md",
+      "title": "Producer actor",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/actor-team",
+      "okf_version": "0.3",
+      "path": "concepts/actor-team.md",
+      "title": "Team actor",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/actor-unknown",
+      "okf_version": "0.3",
+      "path": "concepts/actor-unknown.md",
+      "title": "Unknown scheme actor",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/computations/comp-bad-params",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-bad-params.md",
+      "title": "Bad parameters",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/computations/comp-file",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-file.md",
+      "title": "File computation",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/computations/comp-indented",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-indented.md",
+      "title": "Indented-only computation",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/computations/comp-inline",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-inline.md",
+      "title": "Inline computation",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/computations/comp-no-attester",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-no-attester.md",
+      "title": "No attester",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/computations/comp-no-runtime",
+      "okf_version": "0.3",
+      "path": "concepts/computations/comp-no-runtime.md",
+      "title": "No runtime",
+      "type": "Attested Computation"
+    },
+    {
+      "id": "concepts/deprecated",
+      "okf_version": "0.3",
+      "path": "concepts/deprecated.md",
+      "title": "Deprecated concept",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/frontmatter-edges",
+      "okf_version": "0.3",
+      "path": "concepts/frontmatter-edges.md",
+      "title": "Second title",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/links",
+      "okf_version": "0.3",
+      "path": "concepts/links.md",
+      "title": "Link styles",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/missing-keys",
+      "okf_version": "0.3",
+      "path": "concepts/missing-keys.md",
+      "title": "Entries missing required keys",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/my file",
+      "okf_version": "0.3",
+      "path": "concepts/my file.md",
+      "title": "Spaced name target",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/paths",
+      "okf_version": "0.3",
+      "path": "concepts/paths.md",
+      "title": "Path fields",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/replacement",
+      "okf_version": "0.3",
+      "path": "concepts/replacement.md",
+      "title": "Replacement concept",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/scope",
+      "okf_version": "0.3",
+      "path": "concepts/scope.md",
+      "title": "Scope descriptor source",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/single-mapping",
+      "okf_version": "0.3",
+      "path": "concepts/single-mapping.md",
+      "title": "Single-mapping families",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/stale-empty",
+      "okf_version": "0.3",
+      "path": "concepts/stale-empty.md",
+      "title": "Empty stale_after",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/stale-expired",
+      "okf_version": "0.3",
+      "path": "concepts/stale-expired.md",
+      "title": "Expired stale_after",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/stale-fresh",
+      "okf_version": "0.3",
+      "path": "concepts/stale-fresh.md",
+      "title": "Fresh stale_after",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/stale-malformed",
+      "okf_version": "0.3",
+      "path": "concepts/stale-malformed.md",
+      "title": "Malformed stale_after",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/status-unknown",
+      "okf_version": "0.3",
+      "path": "concepts/status-unknown.md",
+      "title": "Unknown status",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/tags-scalar",
+      "okf_version": "0.3",
+      "path": "concepts/tags-scalar.md",
+      "title": "Scalar tags",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/target",
+      "okf_version": "0.3",
+      "path": "concepts/target.md",
+      "title": "Path field target",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/trust-after",
+      "okf_version": "0.3",
+      "path": "concepts/trust-after.md",
+      "title": "Verified after generated",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/trust-before",
+      "okf_version": "0.3",
+      "path": "concepts/trust-before.md",
+      "title": "Verified before generated",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/trust-generated-no-at",
+      "okf_version": "0.3",
+      "path": "concepts/trust-generated-no-at.md",
+      "title": "Generated without at",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/trust-no-generated",
+      "okf_version": "0.3",
+      "path": "concepts/trust-no-generated.md",
+      "title": "Verified without generated",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-date",
+      "okf_version": "0.3",
+      "path": "concepts/ts-date.md",
+      "title": "Date-only timestamp",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-offset",
+      "okf_version": "0.3",
+      "path": "concepts/ts-offset.md",
+      "title": "Timestamp with offset",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-offset-less",
+      "okf_version": "0.3",
+      "path": "concepts/ts-offset-less.md",
+      "title": "Timestamp without offset",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-timestamp",
+      "okf_version": "0.3",
+      "path": "concepts/ts-timestamp.md",
+      "title": "Timestamp fallback must not apply on v0.3",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-unquoted",
+      "okf_version": "0.3",
+      "path": "concepts/ts-unquoted.md",
+      "title": "Unquoted timestamp",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/ts-z",
+      "okf_version": "0.3",
+      "path": "concepts/ts-z.md",
+      "title": "Timestamp Z",
+      "type": "Concept"
+    },
+    {
+      "id": "concepts/xkeys",
+      "okf_version": "0.3",
+      "path": "concepts/xkeys.md",
+      "title": "Extension keys",
+      "type": "Concept"
+    },
+    {
+      "id": "shared",
+      "okf_version": "0.3",
+      "path": "shared.md",
+      "title": "Shared root concept",
+      "type": "Concept"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

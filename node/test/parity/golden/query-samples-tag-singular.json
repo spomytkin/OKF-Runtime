@@ -1,0 +1,15 @@
+{
+  "id": "query-samples-tag-singular",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "query",
+    "tag=posts"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

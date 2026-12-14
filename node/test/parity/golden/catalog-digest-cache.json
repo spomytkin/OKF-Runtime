@@ -1,0 +1,59 @@
+{
+  "id": "catalog-digest-cache",
+  "root": "source-digest-cache",
+  "format": "json",
+  "args": [
+    "catalog"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "concepts/a",
+      "is_stale": false,
+      "metadata": {
+        "sources": [
+          {
+            "resource": "../references/shared.txt",
+            "x-sha256": "HASH_PLACEHOLDER"
+          }
+        ],
+        "title": "A",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "concepts/a.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "concepts/b",
+      "is_stale": false,
+      "metadata": {
+        "sources": [
+          {
+            "resource": "../references/shared.txt",
+            "x-sha256": "HASH_PLACEHOLDER"
+          },
+          {
+            "resource": "../references/shared.txt",
+            "x-sha256": "WRONG_HASH_PLACEHOLDER"
+          }
+        ],
+        "title": "B",
+        "type": "Concept"
+      },
+      "okf_version": "0.2",
+      "path": "concepts/b.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

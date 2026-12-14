@@ -1,0 +1,30 @@
+{
+  "id": "graph-v03-deprecated",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/deprecated"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "concepts/deprecated",
+        "target": "concepts/replacement",
+        "via": "superseded_by"
+      }
+    ],
+    "nodes": [
+      "concepts/deprecated",
+      "concepts/replacement"
+    ],
+    "start": "concepts/deprecated"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

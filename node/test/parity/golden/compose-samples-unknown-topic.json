@@ -1,0 +1,18 @@
+{
+  "id": "compose-samples-unknown-topic",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "no-such-topic-zz",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "'No concept matches topic: no-such-topic-zz'\n",
+  "composeTree": null
+}

@@ -1,0 +1,46 @@
+{
+  "id": "lint-feature",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "lint-links"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "duplicate-one",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "duplicate-ref",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "duplicate-two",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "reports/citations",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "target",
+      "level": "info",
+      "type": "orphan"
+    },
+    {
+      "id": "source",
+      "level": "warning",
+      "target": "Target.md",
+      "type": "broken_link"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

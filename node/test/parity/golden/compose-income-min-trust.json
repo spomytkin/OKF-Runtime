@@ -1,0 +1,66 @@
+{
+  "id": "compose-income-min-trust",
+  "root": "v02-income-statement",
+  "format": "json",
+  "args": [
+    "compose",
+    "income-statement",
+    "--min-trust",
+    "machine-confirmed",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [
+      {
+        "absolute_source": "<REPO>/tests/fixtures/v02-income-statement/draft.md",
+        "from": "income-statement.md",
+        "missing_target": "draft.md"
+      }
+    ],
+    "composed_topic": "income-statement",
+    "depth": 1,
+    "files": [
+      "income-statement.md",
+      "machine.md"
+    ],
+    "min_trust": "machine-confirmed",
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/v02-income-statement",
+    "start_id": "income-statement"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "income-statement.md",
+      "machine.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [
+          {
+            "absolute_source": "<REPO>/tests/fixtures/v02-income-statement/draft.md",
+            "from": "income-statement.md",
+            "missing_target": "draft.md"
+          }
+        ],
+        "composed_topic": "income-statement",
+        "depth": 1,
+        "files": [
+          "income-statement.md",
+          "machine.md"
+        ],
+        "min_trust": "machine-confirmed",
+        "source_bundle_root": "<REPO>/tests/fixtures/v02-income-statement",
+        "start_id": "income-statement"
+      },
+      "income-statement.md": "---\ntype: Metric\ntitle: Income Statement\ngenerated:\n  by: reference_agent/gemini-2.5-pro\n  at: 2026-06-30T14:00:00Z\nverified: { by: human:analyst, at: 2026-07-01T09:00:00Z }\nstatus: stable\nstale_after: 2999-12-31\nsources:\n  - id: income-policy\n    resource: policies/income.md\n    title: Income policy\n    author: human:analyst\n    usage_count: 12\n    last_modified: 2026-06-15\nusage_window: { from: 2026-01-01, to: 2026-06-30 }\nexecutor:\n  resource: skills/run.md\n  receipt: [job_id]\nattester:\n  resource: attesters/check.py\n---\n\n# Definition\n\nSee [Machine metric](machine.md) and [Draft metric](draft.md).\n",
+      "machine.md": "---\ntype: Metric\ntitle: Machine metric\nverified:\n  by: process:validator\n  at: 2026-07-02T00:00:00Z\nstatus: stable\nstale_after: 2999-12-31\n---\n\n# Definition\n"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "backlinks-v03-target",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "backlinks",
+    "concepts/target"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "anchor": null,
+      "raw_target": "target.md",
+      "source_id": "concepts/links",
+      "source_text": "Target",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "raw_target": "target.md",
+      "source_id": "concepts/links",
+      "source_text": "Target",
+      "via": "body"
+    },
+    {
+      "anchor": null,
+      "raw_target": "target.md",
+      "source_id": "concepts/links",
+      "source_text": "Target",
+      "via": "body"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

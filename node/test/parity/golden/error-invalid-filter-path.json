@@ -1,0 +1,15 @@
+{
+  "id": "error-invalid-filter-path",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "query",
+    "foo[bar=x"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Invalid metadata path: foo[bar\n"
+}

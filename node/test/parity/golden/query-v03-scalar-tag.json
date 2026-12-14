@@ -1,0 +1,33 @@
+{
+  "id": "query-v03-scalar-tag",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "tags=a, b"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "concepts/tags-scalar",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "tags": "a, b",
+        "title": "Scalar tags",
+        "type": "Concept"
+      },
+      "path": "concepts/tags-scalar.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

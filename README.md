@@ -10,7 +10,7 @@ OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledg
 ![OKF Runtime](docs/OKF-Runtime.png)
 
 ## Quickstart
-Requires Python 3.10+ and nothing else — zero dependencies. Install from git for now: the version in the tree is 0.3.0, but there is no git tag, GitHub release, or PyPI package yet.
+Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). Install from git for now: the version in the tree is 0.3.0, but there is no git tag, GitHub release, or PyPI package yet.
 ```bash
 git clone https://github.com/spomytkin/OKF-Runtime.git
 cd OKF-Runtime
@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.
 irm https://raw.githubusercontent.com/spomytkin/OKF-Runtime/main/install.ps1 | iex
 ```
 
-See [INSTALL.md](INSTALL.md) for other agents (`--agent codex`), manual install, updating, uninstalling, and troubleshooting. If you already have Node.js, `npx skills add spomytkin/OKF-Runtime` works as an alternative installer; the skill itself runs on Python.
+See [INSTALL.md](INSTALL.md) for other agents (`--agent codex`), manual install, updating, uninstalling, and troubleshooting. If you already have Node.js, `npx skills add spomytkin/OKF-Runtime` works as an alternative installer; the skill then runs on whichever of Python 3.10+ or Node 18+ the environment has (agent's choice — see `SKILL.md`).
 
 ## Tested on the FIBO bundle
 

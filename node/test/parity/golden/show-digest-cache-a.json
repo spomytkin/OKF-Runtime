@@ -1,0 +1,35 @@
+{
+  "id": "show-digest-cache-a",
+  "root": "source-digest-cache",
+  "format": "json",
+  "args": [
+    "show",
+    "concepts/a"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "errors": [],
+    "id": "concepts/a",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "sources": [
+        {
+          "resource": "../references/shared.txt",
+          "x-sha256": "HASH_PLACEHOLDER"
+        }
+      ],
+      "title": "A",
+      "type": "Concept"
+    },
+    "path": "concepts/a.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "unverified",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

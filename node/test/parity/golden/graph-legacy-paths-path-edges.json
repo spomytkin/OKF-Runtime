@@ -1,0 +1,31 @@
+{
+  "id": "graph-legacy-paths-path-edges",
+  "root": "v03-legacy-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/paths",
+    "--path-edges"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "concepts/paths",
+        "target": "shared",
+        "via": "sources[].resource"
+      }
+    ],
+    "nodes": [
+      "concepts/paths",
+      "shared"
+    ],
+    "start": "concepts/paths"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

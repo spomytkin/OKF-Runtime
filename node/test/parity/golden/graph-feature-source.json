@@ -1,0 +1,30 @@
+{
+  "id": "graph-feature-source",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "source"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "source",
+        "target": "Target",
+        "via": "body"
+      }
+    ],
+    "nodes": [
+      "Target",
+      "source"
+    ],
+    "start": "source"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

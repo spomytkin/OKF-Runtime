@@ -1,0 +1,33 @@
+{
+  "id": "graph-feature-duplicate-resource",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "duplicate-ref",
+    "--resolve-resources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [],
+    "nodes": [
+      "duplicate-ref"
+    ],
+    "start": "duplicate-ref",
+    "warnings": [
+      {
+        "concepts": [
+          "duplicate-one",
+          "duplicate-two"
+        ],
+        "resource": "shared.md",
+        "type": "duplicate_resource"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

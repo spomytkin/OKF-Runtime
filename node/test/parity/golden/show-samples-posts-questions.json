@@ -1,0 +1,56 @@
+{
+  "id": "show-samples-posts-questions",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "show",
+    "bundles/stackoverflow/tables/posts_questions"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "errors": [],
+    "id": "bundles/stackoverflow/tables/posts_questions",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "description": "Stack Overflow questions table.",
+      "generated": {
+        "at": "2026-04-01T10:00:00Z",
+        "by": "human:data"
+      },
+      "sources": [
+        {
+          "id": "votes",
+          "resource": "votes.md",
+          "title": "Votes"
+        },
+        {
+          "id": "answers",
+          "resource": "posts_answers.md",
+          "title": "Answers"
+        }
+      ],
+      "status": "stable",
+      "tags": [
+        "posts",
+        "questions",
+        "stackoverflow"
+      ],
+      "title": "StackOverflow Posts Questions",
+      "type": "BigQuery Table",
+      "verified": {
+        "at": "2026-04-02T10:00:00Z",
+        "by": "human:data-owner"
+      }
+    },
+    "path": "bundles/stackoverflow/tables/posts_questions.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "human-reviewed",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

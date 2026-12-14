@@ -1,0 +1,24 @@
+{
+  "id": "graph-samples-depth0",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/okf_runtime",
+    "--depth",
+    "0"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 0,
+    "edges": [],
+    "nodes": [
+      "concepts/okf_runtime"
+    ],
+    "start": "concepts/okf_runtime"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

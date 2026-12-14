@@ -1,0 +1,50 @@
+{
+  "id": "graph-v03-paths",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "graph",
+    "concepts/paths"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "depth": 1,
+    "edges": [
+      {
+        "direction": "forward",
+        "source": "concepts/paths",
+        "target": "concepts/target",
+        "via": "resource"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/paths",
+        "target": "shared",
+        "via": "sources[].resource"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/paths",
+        "target": "concepts/my file",
+        "via": "sources[].resource"
+      },
+      {
+        "direction": "forward",
+        "source": "concepts/paths",
+        "target": "concepts/target",
+        "via": "executor.resource"
+      }
+    ],
+    "nodes": [
+      "concepts/my file",
+      "concepts/paths",
+      "concepts/target",
+      "shared"
+    ],
+    "start": "concepts/paths"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

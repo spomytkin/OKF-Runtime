@@ -1,0 +1,15 @@
+{
+  "id": "backlinks-feature-target",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "backlinks",
+    "target"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

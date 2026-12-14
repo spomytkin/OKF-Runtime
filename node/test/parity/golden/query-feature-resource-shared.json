@@ -1,0 +1,44 @@
+{
+  "id": "query-feature-resource-shared",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "resource=shared.md"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "duplicate-one",
+      "is_stale": false,
+      "metadata": {
+        "resource": "shared.md",
+        "title": "Duplicate one",
+        "type": "Concept"
+      },
+      "path": "duplicate-one.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    },
+    {
+      "errors": [],
+      "id": "duplicate-two",
+      "is_stale": false,
+      "metadata": {
+        "resource": "shared.md",
+        "title": "Duplicate two",
+        "type": "Concept"
+      },
+      "path": "duplicate-two.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

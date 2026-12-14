@@ -1,0 +1,26 @@
+{
+  "id": "links-feature-source",
+  "root": "feature-bundle",
+  "format": "json",
+  "args": [
+    "links",
+    "source"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "anchor": null,
+      "external": false,
+      "raw_target": "Target.md",
+      "resolved_id": "Target",
+      "resolved_path": "Target.md",
+      "target": "Target.md",
+      "text": "wrong case",
+      "via": "body"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

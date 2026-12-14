@@ -1,0 +1,14 @@
+{
+  "id": "catalog-golden-v02-empty",
+  "root": "golden-v02",
+  "format": "json",
+  "args": [
+    "catalog"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

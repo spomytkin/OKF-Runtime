@@ -1,0 +1,19 @@
+{
+  "id": "bundle-info-unversioned",
+  "root": "v03-unversioned-bundle",
+  "format": "json",
+  "args": [
+    "bundle-info"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "description": "Same bare-path case as the v0.3 bundle, with no okf_version.",
+    "license": "CC-BY-4.0",
+    "okf_version": null,
+    "title": "OKF unversioned twin"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,28 @@
+{
+  "id": "trust-legacy-ts",
+  "root": "v03-legacy-bundle",
+  "format": "json",
+  "args": [
+    "trust",
+    "concepts/legacy-ts"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "generated": {
+      "at": "2026-01-01T10:00:00Z",
+      "by": "process:legacy"
+    },
+    "id": "concepts/legacy-ts",
+    "is_stale": false,
+    "sources": [],
+    "stale_after": null,
+    "status": "stable",
+    "trust_tier": "unverified",
+    "usage_window": null,
+    "verified": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

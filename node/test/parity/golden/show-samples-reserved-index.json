@@ -1,0 +1,15 @@
+{
+  "id": "show-samples-reserved-index",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "show",
+    "index"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "'Unknown concept: index'\n"
+}

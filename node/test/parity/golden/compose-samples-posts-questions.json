@@ -1,0 +1,74 @@
+{
+  "id": "compose-samples-posts-questions",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "posts_questions",
+    "--output-dir",
+    "{OUT}"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [
+      {
+        "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/authentication.md",
+        "from": "bundles/acme_retail/payments/payment-processing.md",
+        "missing_target": "authentication.md"
+      },
+      {
+        "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/payment-risk.md",
+        "from": "bundles/acme_retail/payments/payment-processing.md",
+        "missing_target": "payment-risk.md"
+      }
+    ],
+    "composed_topic": "posts_questions",
+    "depth": 1,
+    "files": [
+      "bundles/acme_retail/payments/payment-processing.md",
+      "bundles/stackoverflow/tables/posts_questions.md"
+    ],
+    "min_trust": null,
+    "output_dir": "<OUT>",
+    "source_bundle_root": "<REPO>/tests/fixtures/samples",
+    "start_id": "bundles/stackoverflow/tables/posts_questions"
+  },
+  "stdoutIsJson": true,
+  "stderr": "",
+  "composeTree": {
+    "files": [
+      "boundary.json",
+      "bundles/acme_retail/payments/payment-processing.md",
+      "bundles/stackoverflow/tables/posts_questions.md"
+    ],
+    "contents": {
+      "boundary.json": {
+        "boundary_links": [
+          {
+            "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/authentication.md",
+            "from": "bundles/acme_retail/payments/payment-processing.md",
+            "missing_target": "authentication.md"
+          },
+          {
+            "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/payment-risk.md",
+            "from": "bundles/acme_retail/payments/payment-processing.md",
+            "missing_target": "payment-risk.md"
+          }
+        ],
+        "composed_topic": "posts_questions",
+        "depth": 1,
+        "files": [
+          "bundles/acme_retail/payments/payment-processing.md",
+          "bundles/stackoverflow/tables/posts_questions.md"
+        ],
+        "min_trust": null,
+        "source_bundle_root": "<REPO>/tests/fixtures/samples",
+        "start_id": "bundles/stackoverflow/tables/posts_questions"
+      },
+      "bundles/acme_retail/payments/payment-processing.md": "---\ntype: Concept\ntitle: Payment Processing\ndescription: Acme Retail payment-processing flow from authentication through risk checks and settlement.\ntags: [payments, processing]\nstatus: stable\nstale_after: 2027-12-31\ngenerated:\n  by: human:payments\n  at: 2026-05-20T10:00:00Z\nverified:\n  by: human:payments-lead\n  at: 2026-05-21T10:00:00Z\nsources:\n  - id: authentication\n    resource: authentication.md\n    title: Payment authentication\n  - id: risk\n    resource: payment-risk.md\n    title: Payment risk\n  - id: stackoverflow-example\n    resource: ../../stackoverflow/tables/posts_questions.md\n    title: Related data example\n---\n\n# Payment Processing\n\nPayment processing starts with [Payment Authentication](authentication.md), then evaluates [Payment Risk](payment-risk.md).\nIt also uses the related [Stack Overflow data example](../../stackoverflow/tables/posts_questions.md) for an operational troubleshooting workflow.\n",
+      "bundles/stackoverflow/tables/posts_questions.md": "---\ntype: BigQuery Table\ntitle: StackOverflow Posts Questions\ndescription: Stack Overflow questions table.\ntags: [posts, questions, stackoverflow]\nstatus: stable\ngenerated:\n  by: human:data\n  at: 2026-04-01T10:00:00Z\nverified:\n  by: human:data-owner\n  at: 2026-04-02T10:00:00Z\nsources:\n  - id: votes\n    resource: votes.md\n    title: Votes\n  - id: answers\n    resource: posts_answers.md\n    title: Answers\n---\n\n# Posts Questions\n\nContains Stack Overflow question posts.\n"
+    }
+  }
+}

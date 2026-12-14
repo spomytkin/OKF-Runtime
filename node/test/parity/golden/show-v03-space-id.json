@@ -1,0 +1,34 @@
+{
+  "id": "show-v03-space-id",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "show",
+    "concepts/my file"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "errors": [],
+    "id": "concepts/my file",
+    "is_current": true,
+    "is_stale": false,
+    "metadata": {
+      "description": "Target with a space in its filename, addressed as my%20file.md.",
+      "status": "stable",
+      "tags": [
+        "target"
+      ],
+      "title": "Spaced name target",
+      "type": "Concept"
+    },
+    "path": "concepts/my file.md",
+    "reserved": false,
+    "status": "stable",
+    "trust_tier": "unverified",
+    "warnings": []
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

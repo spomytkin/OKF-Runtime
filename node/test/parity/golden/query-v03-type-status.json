@@ -1,0 +1,746 @@
+{
+  "id": "query-v03-type-status",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "type=Concept",
+    "status=stable"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "errors": [],
+      "id": "concepts/actor-process",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Process actor",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z",
+            "by": "process:nightly"
+          }
+        ]
+      },
+      "path": "concepts/actor-process.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "machine-confirmed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/actor-producer",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Producer actor",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z",
+            "by": "reference_agent/gemini-2.5-pro"
+          }
+        ]
+      },
+      "path": "concepts/actor-producer.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "machine-confirmed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/actor-team",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Team actor",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z",
+            "by": "team:finance"
+          }
+        ]
+      },
+      "path": "concepts/actor-team.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "machine-confirmed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/actor-unknown",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Unknown scheme actor",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z",
+            "by": "weird:thing"
+          }
+        ]
+      },
+      "path": "concepts/actor-unknown.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "machine-confirmed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/frontmatter-edges",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "custom": "!weird value",
+        "status": "stable",
+        "title": "Second title",
+        "type": "Concept"
+      },
+      "path": "concepts/frontmatter-edges.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": [
+        "custom YAML tag preserved as raw text"
+      ]
+    },
+    {
+      "errors": [],
+      "id": "concepts/links",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "description": "Reference-style links, wikilinks and an asset link.",
+        "status": "stable",
+        "title": "Link styles",
+        "type": "Concept"
+      },
+      "path": "concepts/links.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/missing-keys",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T00:00:00Z"
+        },
+        "sources": [
+          {
+            "id": "no-resource"
+          },
+          {
+            "id": "has-resource",
+            "resource": "target.md"
+          }
+        ],
+        "status": "stable",
+        "title": "Entries missing required keys",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z"
+          },
+          {
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/missing-keys.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": [
+        "generated entry missing by",
+        "verified entry missing by",
+        "verified entry missing at",
+        "sources entry missing resource"
+      ]
+    },
+    {
+      "errors": [],
+      "id": "concepts/my file",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "description": "Target with a space in its filename, addressed as my%20file.md.",
+        "status": "stable",
+        "tags": [
+          "target"
+        ],
+        "title": "Spaced name target",
+        "type": "Concept"
+      },
+      "path": "concepts/my file.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/paths",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "description": "Relative, /-rooted, %20, case-mismatch, out-of-root and bare-root-only path fields.",
+        "executor": {
+          "resource": "target.md"
+        },
+        "resource": "target.md",
+        "sources": [
+          {
+            "id": "root-target",
+            "resource": "/shared.md"
+          },
+          {
+            "id": "bare-root-only",
+            "resource": "shared.md"
+          },
+          {
+            "id": "pct",
+            "resource": "my%20file.md"
+          },
+          {
+            "id": "case",
+            "resource": "TARGET.md"
+          },
+          {
+            "id": "outside",
+            "resource": "../../outside.md"
+          }
+        ],
+        "status": "stable",
+        "title": "Path fields",
+        "type": "Concept"
+      },
+      "path": "concepts/paths.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/replacement",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "title": "Replacement concept",
+        "type": "Concept"
+      },
+      "path": "concepts/replacement.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/scope",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "sources": [
+          {
+            "id": "scope",
+            "resource": "all queries in BigQuery project X"
+          }
+        ],
+        "status": "stable",
+        "title": "Scope descriptor source",
+        "type": "Concept"
+      },
+      "path": "concepts/scope.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/single-mapping",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "sources": {
+          "id": "only-source",
+          "resource": "target.md",
+          "title": "Only source"
+        },
+        "status": "stable",
+        "title": "Single-mapping families",
+        "type": "Concept",
+        "verified": {
+          "at": "2026-01-02T00:00:00Z",
+          "by": "human:alice"
+        }
+      },
+      "path": "concepts/single-mapping.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/stale-empty",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "stale_after": "",
+        "status": "stable",
+        "title": "Empty stale_after",
+        "type": "Concept"
+      },
+      "path": "concepts/stale-empty.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/stale-expired",
+      "is_current": true,
+      "is_stale": true,
+      "metadata": {
+        "stale_after": "2000-01-01",
+        "status": "stable",
+        "title": "Expired stale_after",
+        "type": "Concept"
+      },
+      "path": "concepts/stale-expired.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/stale-fresh",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "stale_after": "2999-01-01",
+        "status": "stable",
+        "title": "Fresh stale_after",
+        "type": "Concept"
+      },
+      "path": "concepts/stale-fresh.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/stale-malformed",
+      "is_current": true,
+      "is_stale": true,
+      "metadata": {
+        "stale_after": "not-a-date",
+        "status": "stable",
+        "title": "Malformed stale_after",
+        "type": "Concept"
+      },
+      "path": "concepts/stale-malformed.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": [
+        "malformed stale_after"
+      ]
+    },
+    {
+      "errors": [],
+      "id": "concepts/tags-scalar",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "tags": "a, b",
+        "title": "Scalar tags",
+        "type": "Concept"
+      },
+      "path": "concepts/tags-scalar.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/target",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "description": "Target of relative and /-rooted path fields.",
+        "status": "stable",
+        "tags": [
+          "target"
+        ],
+        "title": "Path field target",
+        "type": "Concept"
+      },
+      "path": "concepts/target.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/trust-after",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-06-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Verified after generated",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-07-01T00:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/trust-after.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/trust-before",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-06-01T00:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Verified before generated",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-05-01T00:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/trust-before.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/trust-generated-no-at",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Generated without at",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "by": "human:bob"
+          }
+        ]
+      },
+      "path": "concepts/trust-generated-no-at.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/trust-no-generated",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "title": "Verified without generated",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-01T00:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/trust-no-generated.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-date",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Date-only timestamp",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-01",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/ts-date.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-offset",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T10:00:00+02:00",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Timestamp with offset",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-01T09:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/ts-offset.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-offset-less",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T10:00:00",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Timestamp without offset",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T10:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/ts-offset-less.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": [
+        "malformed generated.at"
+      ]
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-timestamp",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "status": "stable",
+        "timestamp": "2026-01-01T10:00:00Z",
+        "title": "Timestamp fallback must not apply on v0.3",
+        "type": "Concept"
+      },
+      "path": "concepts/ts-timestamp.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-unquoted",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T10:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Unquoted timestamp",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T10:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/ts-unquoted.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/ts-z",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "generated": {
+          "at": "2026-01-01T10:00:00Z",
+          "by": "human:alice"
+        },
+        "status": "stable",
+        "title": "Timestamp Z",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T10:00:00Z",
+            "by": "human:alice"
+          }
+        ]
+      },
+      "path": "concepts/ts-z.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "concepts/xkeys",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "attester": {
+          "resource": "target.md",
+          "x-acme-note": "attester note"
+        },
+        "executor": {
+          "resource": "target.md",
+          "x-acme-note": "executor note"
+        },
+        "generated": {
+          "at": "2026-01-01T00:00:00Z",
+          "by": "human:alice",
+          "x-acme-note": "generated note"
+        },
+        "sources": [
+          {
+            "id": "s1",
+            "resource": "target.md",
+            "x-acme-note": "source note"
+          }
+        ],
+        "status": "stable",
+        "title": "Extension keys",
+        "type": "Concept",
+        "verified": [
+          {
+            "at": "2026-01-02T00:00:00Z",
+            "by": "human:alice",
+            "x-acme-note": "verified note"
+          }
+        ],
+        "x-acme-owner": "acme",
+        "x-acme-review": {
+          "level": "deep"
+        }
+      },
+      "path": "concepts/xkeys.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "human-reviewed",
+      "warnings": []
+    },
+    {
+      "errors": [],
+      "id": "shared",
+      "is_current": true,
+      "is_stale": false,
+      "metadata": {
+        "description": "Lives at the bundle root; reachable by /-rooted paths.",
+        "status": "stable",
+        "tags": [
+          "shared"
+        ],
+        "title": "Shared root concept",
+        "type": "Concept"
+      },
+      "path": "shared.md",
+      "reserved": false,
+      "status": "stable",
+      "trust_tier": "unverified",
+      "warnings": []
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

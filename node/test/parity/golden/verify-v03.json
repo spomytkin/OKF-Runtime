@@ -1,0 +1,35 @@
+{
+  "id": "verify-v03",
+  "root": "v03-bundle",
+  "format": "json",
+  "args": [
+    "verify-sources"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "checked": 9,
+    "mismatched": 0,
+    "missing": 2,
+    "problems": [
+      {
+        "id": "concepts/paths",
+        "resource": "shared.md",
+        "type": "missing"
+      },
+      {
+        "id": "concepts/paths",
+        "resource": "TARGET.md",
+        "type": "missing"
+      },
+      {
+        "id": "concepts/paths",
+        "resource": "../../outside.md",
+        "type": "out_of_root"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

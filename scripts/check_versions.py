@@ -2,7 +2,8 @@
 """Fail if the project version disagrees across its sources of truth.
 
 Checked: pyproject.toml, SKILL.md frontmatter, .claude-plugin/plugin.json,
-.claude-plugin/marketplace.json, and CHANGELOG.md (the top released heading,
+.claude-plugin/marketplace.json, node/package.json (the Node port versions in
+lockstep with the Python package), and CHANGELOG.md (the top released heading,
 or — while the top section is Unreleased — a statement of the current version
 inside that section). With --tag vX.Y.Z (CI passes the git tag on tag pushes)
 the tag must match too.
@@ -52,6 +53,17 @@ def plugin_versions() -> dict:
     return found
 
 
+def node_package_version() -> str:
+    path = ROOT / "node" / "package.json"
+    if not path.is_file():
+        raise SystemExit("check_versions: node/package.json is missing")
+    package = json.loads(path.read_text(encoding="utf-8"))
+    version = package.get("version")
+    if not version:
+        raise SystemExit("check_versions: no version in node/package.json")
+    return version
+
+
 def changelog_version(expected: str) -> str:
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     headings = list(re.finditer(r"^##\s+(.+)$", text, re.MULTILINE))
@@ -83,6 +95,7 @@ def main() -> int:
         "pyproject.toml": expected,
         "SKILL.md": skill_version(),
         **plugin_versions(),
+        "node/package.json": node_package_version(),
         "CHANGELOG.md": changelog_version(expected),
     }
     if args.tag:

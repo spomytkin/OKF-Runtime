@@ -1,0 +1,158 @@
+{
+  "id": "backlinks-samples-all",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "backlinks"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "bundles/acme_retail/metrics/gross-margin-period": [
+      {
+        "anchor": null,
+        "raw_target": "../metrics/gross-margin-period.md",
+        "source_id": "bundles/acme_retail/policies/revenue-recognition",
+        "source_text": "Gross margin",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/metrics/revenue": [
+      {
+        "anchor": null,
+        "raw_target": "revenue.md",
+        "source_id": "bundles/acme_retail/metrics/gross-margin-period",
+        "source_text": "Revenue",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "raw_target": "../metrics/revenue.md",
+        "source_id": "bundles/acme_retail/policies/revenue-recognition",
+        "source_text": "Revenue metric",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/authentication": [
+      {
+        "anchor": null,
+        "raw_target": "authentication.md",
+        "source_id": "bundles/acme_retail/payments/payment-processing",
+        "source_text": "Payment Authentication",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/payment-processing": [
+      {
+        "anchor": null,
+        "raw_target": "payment-processing.md",
+        "source_id": "bundles/acme_retail/payments/authentication",
+        "source_text": "Payment Processing",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "raw_target": "payment-processing.md",
+        "source_id": "bundles/acme_retail/payments/payment-risk",
+        "source_text": "Payment Processing",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/payments/payment-risk": [
+      {
+        "anchor": null,
+        "raw_target": "payment-risk.md",
+        "source_id": "bundles/acme_retail/payments/authentication",
+        "source_text": "Payment Risk",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "raw_target": "payment-risk.md",
+        "source_id": "bundles/acme_retail/payments/payment-processing",
+        "source_text": "Payment Risk",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/policies/margin-standard": [
+      {
+        "anchor": null,
+        "raw_target": "../policies/margin-standard.md",
+        "source_id": "bundles/acme_retail/metrics/gross-margin-period",
+        "source_text": "Gross Margin Standard",
+        "via": "body"
+      }
+    ],
+    "bundles/acme_retail/policies/revenue-recognition": [
+      {
+        "anchor": null,
+        "raw_target": "../policies/revenue-recognition.md",
+        "source_id": "bundles/acme_retail/metrics/revenue",
+        "source_text": "Revenue Recognition Policy",
+        "via": "body"
+      }
+    ],
+    "bundles/stackoverflow/tables/posts_questions": [
+      {
+        "anchor": null,
+        "raw_target": "../../stackoverflow/tables/posts_questions.md",
+        "source_id": "bundles/acme_retail/payments/payment-processing",
+        "source_text": "Stack Overflow data example",
+        "via": "body"
+      }
+    ],
+    "concepts/agent_skills": [
+      {
+        "anchor": null,
+        "raw_target": "agent_skills.md",
+        "source_id": "concepts/okf_runtime",
+        "source_text": "Agent Skills",
+        "via": "body"
+      }
+    ],
+    "concepts/okf_runtime": [
+      {
+        "anchor": null,
+        "raw_target": "okf_runtime.md",
+        "source_id": "concepts/agent_skills",
+        "source_text": "OKF Runtime",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "raw_target": "okf_runtime.md",
+        "source_id": "concepts/progressive_loading",
+        "source_text": "OKF Runtime Engine",
+        "via": "body"
+      }
+    ],
+    "concepts/okf_spec": [
+      {
+        "anchor": null,
+        "raw_target": "okf_spec.md",
+        "source_id": "concepts/okf_runtime",
+        "source_text": "Open Knowledge Format",
+        "via": "body"
+      },
+      {
+        "anchor": null,
+        "raw_target": "okf_spec.md",
+        "source_id": "concepts/trust_and_provenance",
+        "source_text": "Open Knowledge Format",
+        "via": "body"
+      }
+    ],
+    "edge-cases/missing": [
+      {
+        "anchor": null,
+        "raw_target": "missing.md",
+        "source_id": "edge-cases/broken-link",
+        "source_text": "a missing document",
+        "via": "body"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}
