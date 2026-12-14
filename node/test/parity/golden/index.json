@@ -1,6 +1,6 @@
 {
   "description": "Python golden outputs (normalized: <REPO>/<OUT>/<CACHE>/<MISSING> placeholders). Regenerate: node run-parity.mjs --golden-only",
-  "caseCount": 121,
+  "caseCount": 122,
   "byCommand": {
     "(cli)": 2,
     "backlinks": 4,
@@ -13,7 +13,7 @@
     "graph": 15,
     "links": 5,
     "lint-links": 3,
-    "query": 19,
+    "query": 20,
     "show": 11,
     "trust": 10,
     "verify-sources": 7
@@ -68,6 +68,7 @@
     "query-feature-relations",
     "query-feature-literal-key",
     "query-feature-resource-shared",
+    "query-feature-title-case-insensitive",
     "show-feature-source-body",
     "links-feature-source",
     "backlinks-feature-target",

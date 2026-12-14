@@ -92,9 +92,9 @@ Always use the frontmatter field name as written in queries: the plural `tags=<x
 
 #### Lookup conventions (learn them before querying)
 
-Query matching is exact and case-sensitive — there is no fuzzy or case-insensitive search. Generated bundles commonly use conventions an agent cannot guess from a class or entity name, and guessing wastes calls:
+Query matching is exact and case-sensitive, with one exception: `title=<value>` matches without regard to case. There is no fuzzy search. Generated bundles commonly use conventions an agent cannot guess from a class or entity name, and guessing wastes calls:
 
-- **Titles are labels, not identifiers.** In generated bundles `title` is often a lowercase, spaced label (e.g. `title=commercial loan`), so `title=<CamelCaseName>` misses even when the concept exists. Do not probe title casings one by one.
+- **Titles are labels, not identifiers.** In generated bundles `title` is often a lowercase, spaced label (e.g. `title=commercial loan`); `title=<CamelCaseName>` still matches it because title comparison ignores case, but spacing and wording must match exactly. Do not probe title variants one by one.
 - **Tags are exact tokens**, often lowercase single words; `tags=<GroupName>` misses when the stored tag is lowercase.
 - **Typed relation fields carry the graph.** Bundles often put relations in typed frontmatter fields (extension fields, commonly `x-` prefixed, e.g. a subclass-of or domain/range field whose values are `resource` strings). Learn the actual field names from one concept's frontmatter (`show <id> --body`) or the bundle `index.md`, then query those fields directly.
 - **Prefer stable keys**: `query resource=<value>` for identity, `query type=<type>` plus `tags=<tag>` for groups, and concept IDs (path slugs) for `show`/`graph`/`trust`.

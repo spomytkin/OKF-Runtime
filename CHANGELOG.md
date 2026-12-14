@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-Current release: 0.3.0 (below).
-
 ### Added
 
 - Node.js implementation (`node/`, zero dependencies, Node ≥ 18)
@@ -16,6 +14,14 @@ Current release: 0.3.0 (below).
   `okf://concept/<id>` resources, dual-era protocol support (legacy
   `initialize` and modern 2026-07-28 stateless). See `docs/MCP.md`.
   `server.json` is prepared for the MCP Registry but not submitted.
+
+### Changed
+
+- `query title=<value>` matches without regard to case, so a camel-case
+  title finds a bundle which stores the lowercase label. Every other
+  filter stays case-sensitive. (Python and the Node port alike.)
+
+Current release: 0.3.0 (below).
 
 ## 0.3.0 — 2026-12-13
 

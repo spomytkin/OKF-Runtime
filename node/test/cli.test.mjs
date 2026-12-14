@@ -196,3 +196,18 @@ test("library query supports nested selector paths", (t) => {
   );
   assert.deepEqual(literal.map((r) => r.id), ["source"]);
 });
+
+test("title filter ignores case, other filters stay exact", (t) => {
+  const cacheDir = path.join(tempDir(t), "cache");
+  const root = fixture("feature-bundle");
+  const exact = api.query(root, { title: "Duplicate one" }, { cacheDir });
+  const upper = api.query(root, { title: "DUPLICATE ONE" }, { cacheDir });
+  const mixed = api.query(root, { title: "dUpLiCaTe OnE" }, { cacheDir });
+  assert.equal(exact.length, 1);
+  assert.deepEqual(upper.map((r) => r.id), exact.map((r) => r.id));
+  assert.deepEqual(mixed.map((r) => r.id), exact.map((r) => r.id));
+  assert.deepEqual(
+    api.query(root, { title: "DUPLICATE THREE" }, { cacheDir }),
+    [],
+  );
+});

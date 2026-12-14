@@ -3,6 +3,7 @@ import {
   PyValueError,
   dict,
   isDict,
+  pyCasefold,
   pyEq,
   pySorted,
   pyStr,
@@ -97,10 +98,22 @@ function matchesFilter(record, key, expected) {
     return pyTruthy(record.is_stale) === (lowered === "true");
   }
   const values = pathValues(record.metadata, key);
+  if (key === "title") {
+    // Titles are compared without case: agents type the camel-case form
+    // of a label which the bundle stores in lowercase.
+    return values.some((value) => scalarOrListMatches(value, expected, true));
+  }
   return values.some((value) => scalarOrListMatches(value, expected));
 }
 
-function scalarOrListMatches(value, expected) {
+function scalarOrListMatches(value, expected, ignoreCase = false) {
+  if (ignoreCase) {
+    const folded = pyCasefold(expected);
+    if (Array.isArray(value)) {
+      return value.some((item) => pyCasefold(pyStr(item)) === folded);
+    }
+    return pyCasefold(pyStr(value)) === folded;
+  }
   if (Array.isArray(value)) {
     return value.some((item) => pyStr(item) === expected);
   }
