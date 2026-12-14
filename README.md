@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml/badge.svg)](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml)
 [![npm](https://img.shields.io/npm/v/okf-runtime.svg)](https://www.npmjs.com/package/okf-runtime)
+[![MCP server](https://img.shields.io/badge/MCP-server-6f42c1.svg)](docs/MCP.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Node.js 18+](https://img.shields.io/badge/node-18%2B-blue.svg)](node/package.json)
