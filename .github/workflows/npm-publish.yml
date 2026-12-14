@@ -11,6 +11,14 @@ name: npm-publish
 #      npm-publish.yml.
 # After that, this workflow publishes on every GitHub release (and
 # on manual dispatch) with provenance attestation.
+#
+# Requires npm CLI >= 11.5.1: trusted publishing (OIDC token
+# exchange) does not exist in older npm, and without it the
+# publish goes out unauthenticated and npm answers E404 on the
+# PUT. That is exactly how the v0.3.1 release run failed on
+# 2026-12-13 (Node 22's bundled npm 10.9.9). Node 24 ships
+# npm 11.x; the explicit upgrade step below guards against
+# bundled-npm lag in future Node releases.
 
 on:
   workflow_dispatch:
@@ -28,11 +36,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24" # ships npm 11.x; trusted publishing needs npm >= 11.5.1
           registry-url: https://registry.npmjs.org
+      # Belt and braces: guarantee npm >= 11.5.1 for the OIDC
+      # trusted-publishing exchange even if a future Node release
+      # bundles an older npm (see header; 2026-12-13 E404 failure).
+      - name: Ensure npm supports trusted publishing
+        run: npm install -g npm@latest
       - name: Node tests (zero dependencies, nothing to install)
         working-directory: node
         run: npm test
       - name: Publish to npm with provenance
         working-directory: node
-        run: npm publish --provenance --access public
+        run: |
+          npm --version
+          npm publish --provenance --access public
