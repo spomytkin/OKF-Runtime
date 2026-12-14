@@ -1,0 +1,38 @@
+name: npm-publish
+
+# Publishes the Node.js package in node/ to npm as `okf-runtime`,
+# using npm trusted publishing (OIDC) — no NPM_TOKEN secret.
+#
+# One-time setup (the first publish must be manual, because npm
+# trusted-publisher configuration requires the package to exist):
+#   1. cd node && npm publish --access public   (with 2FA)
+#   2. In the npm package settings for okf-runtime, add a trusted
+#      publisher: repository spomytkin/OKF-Runtime, workflow
+#      npm-publish.yml.
+# After that, this workflow publishes on every GitHub release (and
+# on manual dispatch) with provenance attestation.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  id-token: write # required for npm trusted publishing + provenance
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+      - name: Node tests (zero dependencies, nothing to install)
+        working-directory: node
+        run: npm test
+      - name: Publish to npm with provenance
+        working-directory: node
+        run: npm publish --provenance --access public

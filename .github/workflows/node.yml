@@ -1,0 +1,29 @@
+name: node
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "node/**"
+      - ".github/workflows/node.yml"
+  pull_request:
+    paths:
+      - "node/**"
+      - ".github/workflows/node.yml"
+
+jobs:
+  node-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: ["18", "20", "22"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Node tests (zero dependencies, nothing to install)
+        working-directory: node
+        run: npm test
