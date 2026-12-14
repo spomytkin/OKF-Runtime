@@ -51,6 +51,8 @@ Once the `okf-runtime` npm package is published, `npx okf-runtime ...` becomes t
 
 Command examples below use the Python invocation; substitute the Node entry point verbatim — the arguments are identical.
 
+Node-only extra: if the environment has Node 18+ and the host speaks MCP, the Node entry point can serve the bundle directly — `node node/bin/okf-runtime.mjs mcp --root <bundle>` is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, trust tiers surfaced; no `compose`). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
+
 ### Global Flags
 - `--root <path>`: Directory containing OKF bundles. Defaults to `.`.
 - `--format <json|yaml>`: Standardize output for programmatic parsing or token-efficient agent reading. Defaults to `json`.

@@ -60,6 +60,25 @@ export function catalog(root = ".", options = {}) {
   return pySorted(records, (item) => pyStr(item.id));
 }
 
+/** Short catalog records (id, path, type, title[, okf_version]).
+ * Shared by the CLI `--short` flag and the MCP okf_catalog tool so the
+ * two surfaces cannot drift; lives here (not cli.mjs) to avoid a
+ * cli<->mcp import cycle. */
+export function shortCatalog(records) {
+  return records.map((record) => {
+    const metadata = isDict(record.metadata) ? record.metadata : dict();
+    const out = dict();
+    out.id = record.id;
+    out.path = record.path;
+    out.type = metadata.type ?? null;
+    out.title = metadata.title ?? null;
+    if (Object.hasOwn(record, "okf_version")) {
+      out.okf_version = record.okf_version;
+    }
+    return out;
+  });
+}
+
 export function query(root = ".", filters = {}, options = {}) {
   const { cacheDir = null } = options;
   const index = cache.loadOrRebuild(root, cacheDir);

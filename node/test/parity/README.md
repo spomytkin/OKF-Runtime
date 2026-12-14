@@ -43,6 +43,20 @@ failure means the case itself is wrong or Python behavior changed — it is
 reported separately from Node parity failures so a bad case never silently
 passes as "both errored".
 
+## The Node-only `mcp` command (3 exit-code-only cases)
+
+The Node CLI has one command Python does not: `mcp`, a read-only MCP
+server over stdio (see `docs/MCP.md`). It appears in the Node main
+usage/help command list, so the three cases that print main usage or
+help text — `cli-help`, `error-unknown-command`, and
+`error-invalid-format` — intentionally diverge from Python in
+stdout/stderr text. Those three cases carry
+`"compare": "exit-code-only"` in `cases.json`: the harness still runs
+both CLIs and compares exit codes (and each side against
+`expectExit`), but not output text. The other 118 cases are compared
+in full, unchanged. The Python goldens for the three cases are kept
+as the record of Python's text.
+
 ## What is compared
 
 For each case, identical argv (global `--root/--cache-dir/[--format]`
@@ -89,7 +103,9 @@ verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
 (`--help`, invalid `--format`) 2, plus one narrow-terminal case
 (`cli-help-compose-narrow`, per-case `env: COLUMNS=60` applied to
 both CLIs) pinning usage/help wrapping at narrow widths. All 14
-commands covered.
+shared commands covered (the Node-only `mcp` command has no Python
+counterpart to compare against; it is covered by
+`node/test/mcp.test.mjs`).
 
 By root: `samples` 50, `feature-bundle` 18, `v03-bundle` 22,
 `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
@@ -143,10 +159,14 @@ These are pinned by cases above; several are easy to "fix" accidentally:
    `--help` exit 0. Byte-matching argparse text in Node is the hardest
    part of stderr parity. Usage/help wrapping matches argparse at
    narrow widths too (pinned by `cli-help-compose-narrow` at
-   COLUMNS=60; verified identical at 40/50/60/70/80). The one
-   argparse text that varies is invalid-choice quoting across
-   CPython patch versions — see normalization N4; the Node CLI
-   prints choices unquoted, like current CPython.
+   COLUMNS=60; verified identical at 40/50/60/70/80). Two things
+   vary: invalid-choice quoting across CPython patch versions
+   (normalization N4; the Node CLI prints choices unquoted, like
+   current CPython), and — since the Node-only `mcp` command
+   landed — the main usage/help command list, which is why
+   `cli-help`, `error-unknown-command`, and `error-invalid-format`
+   are exit-code-only. Subcommand usage text
+   (`error-compose-min-trust-invalid`) still matches in full.
 7. **Compose topic resolution** is substring/title/tag matching with an
    exact-suffix tiebreak (`revenue` → `metrics/revenue`), ambiguity is an
    error listing sorted matches; deprecated concepts pull their

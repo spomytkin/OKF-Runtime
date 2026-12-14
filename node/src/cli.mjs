@@ -21,10 +21,14 @@ import {
   pyStr,
 } from "./py.mjs";
 
+// The 14 commands shared with the Python CLI, plus the Node-only `mcp`
+// command (read-only MCP server over stdio; Python has no equivalent,
+// so --help / unknown-command / invalid-format usage text intentionally
+// diverges from Python -- see node/test/parity/README.md).
 const COMMANDS = [
   "discover", "catalog", "query", "show", "links", "backlinks", "graph",
   "compose", "trust", "lint-links", "verify-sources", "bundle-info",
-  "conformance", "computations",
+  "conformance", "computations", "mcp",
 ];
 
 const HELP_OPTION = {
@@ -133,6 +137,23 @@ const SUBPARSERS = {
   "bundle-info": { options: [HELP_OPTION], positional: null },
   conformance: { options: [HELP_OPTION], positional: null },
   computations: { options: [HELP_OPTION], positional: null },
+  // Node-only. --root/--cache-dir are accepted here as well as in the
+  // global position, so both `okf --root <bundle> mcp` and
+  // `okf mcp --root <bundle>` work (the latter is how MCP hosts are
+  // usually configured); subcommand values win over global ones.
+  mcp: {
+    options: [
+      HELP_OPTION,
+      { long: "--root", dest: "root", metavar: "ROOT", help: "Bundle root to serve (read-only)." },
+      {
+        long: "--cache-dir",
+        dest: "cacheDir",
+        metavar: "CACHE_DIR",
+        help: "Cache directory (defaults to a per-session temp dir, so the bundle is never written).",
+      },
+    ],
+    positional: null,
+  },
 };
 
 class ArgparseExit extends Error {
@@ -660,21 +681,6 @@ export function parseFilters(filters) {
   return parsed;
 }
 
-function shortCatalog(records) {
-  return records.map((record) => {
-    const metadata = isDict(record.metadata) ? record.metadata : dict();
-    const out = dict();
-    out.id = record.id;
-    out.path = record.path;
-    out.type = metadata.type ?? null;
-    out.title = metadata.title ?? null;
-    if (Object.hasOwn(record, "okf_version")) {
-      out.okf_version = record.okf_version;
-    }
-    return out;
-  });
-}
-
 export function runCommand(args) {
   switch (args.command) {
     case "discover":
@@ -684,7 +690,7 @@ export function runCommand(args) {
         includeLinks: args.verbose,
         cacheDir: args.cacheDir,
       });
-      return args.short ? shortCatalog(records) : records;
+      return args.short ? api.shortCatalog(records) : records;
     }
     case "query":
       return api.query(args.root, parseFilters(args.filters), {
@@ -810,6 +816,36 @@ export function main(argv = process.argv.slice(2)) {
       return error.code;
     }
     throw error;
+  }
+  if (args.command === "mcp") {
+    if (args.format !== "json") {
+      process.stderr.write(
+        "okf: error: argument --format: mcp speaks JSON-RPC over stdio; " +
+          "--format is not supported\n",
+      );
+      return 2;
+    }
+    // Async stdio server; returns a Promise<number> (see bin entry).
+    // Root validation failures surface as the same handled errors the
+    // other commands report, with exit code 2 and nothing on stdout.
+    return import("./mcp/server.mjs")
+      .then(({ runMcpServer }) =>
+        runMcpServer({ root: args.root, cacheDir: args.cacheDir }),
+      )
+      .catch((error) => {
+        if (
+          error instanceof PyFileNotFoundError ||
+          error instanceof PyKeyError ||
+          error instanceof PyNotADirectoryError ||
+          error instanceof PyValueError
+        ) {
+          const message =
+            error instanceof PyKeyError ? pyRepr(error.message) : error.message;
+          process.stderr.write(`${message}\n`);
+          return 2;
+        }
+        throw error;
+      });
   }
   let result;
   try {
