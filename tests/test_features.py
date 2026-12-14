@@ -124,6 +124,17 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(result["missing"], 0)
         hash_file.assert_called_once()
 
+    def test_title_filter_ignores_case(self) -> None:
+        exact = api.query(self.root, title="Duplicate one")
+        upper = api.query(self.root, title="DUPLICATE ONE")
+        mixed = api.query(self.root, title="dUpLiCaTe OnE")
+        self.assertEqual(len(exact), 1)
+        self.assertEqual([r["id"] for r in upper], [r["id"] for r in exact])
+        self.assertEqual([r["id"] for r in mixed], [r["id"] for r in exact])
+
+    def test_title_filter_with_no_case_insensitive_match_is_empty(self) -> None:
+        self.assertEqual(api.query(self.root, title="DUPLICATE THREE"), [])
+
     def test_verify_sources_cli(self) -> None:
         with contextlib.redirect_stdout(io.StringIO()):
             parsed = main(["--root", str(self.root), "verify-sources"])

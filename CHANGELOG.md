@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-Nothing yet. Current release: 0.3.0 (below).
+### Changed
+
+- `query title=<value>` matches without regard to case, so a camel-case
+  title finds a bundle which stores the lowercase label. Every other
+  filter stays case-sensitive. (Python and the Node port alike.)
+
+Nothing else yet. Current release: 0.3.0 (below).
 
 ## 0.3.0 — 2026-12-13
 
