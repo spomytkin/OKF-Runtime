@@ -3,7 +3,7 @@
   "name": "io.github.spomytkin/okf-runtime",
   "title": "OKF Runtime",
   "description": "Read-only MCP server for Open Knowledge Format (OKF) bundles: discover, catalog, query, graph, trust-check and read concepts, with provenance tiers surfaced.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "repository": {
     "url": "https://github.com/spomytkin/OKF-Runtime",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "okf-runtime",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "transport": {
         "type": "stdio"
       },
