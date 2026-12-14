@@ -1,7 +1,7 @@
 # OKF Runtime Python-vs-Node parity harness
 
 Zero-dependency Node script (`run-parity.mjs`, Node ≥ 18) + case list
-(`cases.json`, 121 cases) comparing the Python CLI
+(`cases.json`, 122 cases) comparing the Python CLI
 (`python3 -B -m okf_runtime.cli`) against the Node port
 (`node node/bin/okf-runtime.mjs`) on the repo's own fixtures
 (`tests/fixtures/`). Nothing here edits the checkout; both CLIs run from
@@ -81,9 +81,9 @@ a signal to re-capture, not a Node bug. No timestamps are stripped: if an
 implementation starts emitting run-time timestamps, the harness will (and
 should) flag it.
 
-## Case coverage (121 cases)
+## Case coverage (122 cases)
 
-By command: discover 4, catalog 16, query 19, show 11, links 5,
+By command: discover 4, catalog 16, query 20, show 11, links 5,
 backlinks 4, graph 15, compose 11, trust 10, lint-links 3,
 verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
 (`--help`, invalid `--format`) 2, plus one narrow-terminal case
@@ -91,7 +91,7 @@ verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
 both CLIs) pinning usage/help wrapping at narrow widths. All 14
 commands covered.
 
-By root: `samples` 50, `feature-bundle` 17, `v03-bundle` 22,
+By root: `samples` 50, `feature-bundle` 18, `v03-bundle` 22,
 `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
 `v02-income-statement` 8, `source-digest-cache` 3, `golden-v02` 3
 (JSON-only dir: empty catalog/discover), fixtures parent dir 1
