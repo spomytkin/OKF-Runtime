@@ -1,7 +1,7 @@
 # OKF Runtime Python-vs-Node parity harness
 
 Zero-dependency Node script (`run-parity.mjs`, Node ≥ 18) + case list
-(`cases.json`, 122 cases) comparing the Python CLI
+(`cases.json`, 125 cases) comparing the Python CLI
 (`python3 -B -m okf_runtime.cli`) against the Node port
 (`node node/bin/okf-runtime.mjs`) on the repo's own fixtures
 (`tests/fixtures/`). Nothing here edits the checkout; both CLIs run from
@@ -43,19 +43,19 @@ failure means the case itself is wrong or Python behavior changed — it is
 reported separately from Node parity failures so a bad case never silently
 passes as "both errored".
 
-## The Node-only `mcp` command (3 exit-code-only cases)
+## The `mcp` command
 
-The Node CLI has one command Python does not: `mcp`, a read-only MCP
-server over stdio (see `docs/MCP.md`). It appears in the Node main
-usage/help command list, so the three cases that print main usage or
-help text — `cli-help`, `error-unknown-command`, and
-`error-invalid-format` — intentionally diverge from Python in
-stdout/stderr text. Those three cases carry
-`"compare": "exit-code-only"` in `cases.json`: the harness still runs
-both CLIs and compares exit codes (and each side against
-`expectExit`), but not output text. The other 118 cases are compared
-in full, unchanged. The Python goldens for the three cases are kept
-as the record of Python's text.
+Both CLIs expose `mcp`, a read-only MCP server over stdio (see
+`docs/MCP.md`), so the main usage/help command lists match and
+`cli-help`, `error-unknown-command`, and `error-invalid-format` are
+compared in full like every other case. (They were exit-code-only
+while `mcp` was Node-only.) Three further cases pin the `mcp` CLI
+surface that terminates without serving — `cli-help-mcp`,
+`error-mcp-format-yaml`, `error-mcp-missing-root`. The MCP wire
+protocol itself (a long-lived stdio session, not a one-shot CLI
+invocation) is covered by the mirrored MCP suites
+`node/test/mcp.test.mjs` and `tests/test_mcp.py`, not by this
+harness.
 
 ## What is compared
 
@@ -95,17 +95,18 @@ a signal to re-capture, not a Node bug. No timestamps are stripped: if an
 implementation starts emitting run-time timestamps, the harness will (and
 should) flag it.
 
-## Case coverage (122 cases)
+## Case coverage (125 cases)
 
 By command: discover 4, catalog 16, query 20, show 11, links 5,
 backlinks 4, graph 15, compose 11, trust 10, lint-links 3,
 verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
-(`--help`, invalid `--format`) 2, plus one narrow-terminal case
-(`cli-help-compose-narrow`, per-case `env: COLUMNS=60` applied to
-both CLIs) pinning usage/help wrapping at narrow widths. All 14
-shared commands covered (the Node-only `mcp` command has no Python
-counterpart to compare against; it is covered by
-`node/test/mcp.test.mjs`).
+(`--help`, invalid `--format`, unknown command) 3, `mcp` CLI surface
+(help, `--format` rejection, fail-fast root) 3, plus one
+narrow-terminal case (`cli-help-compose-narrow`, per-case
+`env: COLUMNS=60` applied to both CLIs) pinning usage/help wrapping
+at narrow widths. All 15 shared commands covered at the CLI level;
+the MCP wire protocol is covered by `node/test/mcp.test.mjs` and
+`tests/test_mcp.py`.
 
 By root: `samples` 50, `feature-bundle` 18, `v03-bundle` 22,
 `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
@@ -162,11 +163,9 @@ These are pinned by cases above; several are easy to "fix" accidentally:
    COLUMNS=60; verified identical at 40/50/60/70/80). Two things
    vary: invalid-choice quoting across CPython patch versions
    (normalization N4; the Node CLI prints choices unquoted, like
-   current CPython), and — since the Node-only `mcp` command
-   landed — the main usage/help command list, which is why
-   `cli-help`, `error-unknown-command`, and `error-invalid-format`
-   are exit-code-only. Subcommand usage text
-   (`error-compose-min-trust-invalid`) still matches in full.
+   current CPython). Main and subcommand usage/help text
+   (`cli-help`, `cli-help-mcp`, `error-compose-min-trust-invalid`)
+   matches in full.
 7. **Compose topic resolution** is substring/title/tag matching with an
    exact-suffix tiebreak (`revenue` → `metrics/revenue`), ambiguity is an
    error listing sorted matches; deprecated concepts pull their

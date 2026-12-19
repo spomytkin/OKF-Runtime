@@ -21,10 +21,9 @@ import {
   pyStr,
 } from "./py.mjs";
 
-// The 14 commands shared with the Python CLI, plus the Node-only `mcp`
-// command (read-only MCP server over stdio; Python has no equivalent,
-// so --help / unknown-command / invalid-format usage text intentionally
-// diverges from Python -- see node/test/parity/README.md).
+// The 15 commands shared with the Python CLI, including `mcp`
+// (read-only MCP server over stdio in both implementations; help and
+// usage text match Python's -- see node/test/parity/README.md).
 const COMMANDS = [
   "discover", "catalog", "query", "show", "links", "backlinks", "graph",
   "compose", "trust", "lint-links", "verify-sources", "bundle-info",
@@ -137,7 +136,7 @@ const SUBPARSERS = {
   "bundle-info": { options: [HELP_OPTION], positional: null },
   conformance: { options: [HELP_OPTION], positional: null },
   computations: { options: [HELP_OPTION], positional: null },
-  // Node-only. --root/--cache-dir are accepted here as well as in the
+  // --root/--cache-dir are accepted here as well as in the
   // global position, so both `okf --root <bundle> mcp` and
   // `okf mcp --root <bundle>` work (the latter is how MCP hosts are
   // usually configured); subcommand values win over global ones.

@@ -1,5 +1,6 @@
 // MCP wire protocol constants and era handling for the OKF Runtime
-// MCP server (Node-only, zero dependencies, Node >= 18).
+// MCP server (zero dependencies, Node >= 18; mirrored by
+// okf_runtime/mcp/protocol.py).
 //
 // Dual-era dispatch, per the settled design (2026-12-13):
 //   * Legacy era (<= 2025-11-25): stateful `initialize` handshake,

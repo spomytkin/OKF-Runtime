@@ -2,7 +2,21 @@
 
 ## Unreleased
 
-Nothing yet. Current release: 0.3.1 (below).
+Current release: 0.3.1 (below).
+
+### Added
+
+- Read-only MCP server in the Python implementation
+  (`okf mcp --root <bundle>`, stdio, stdlib only), at parity with
+  the Node server: 13 `okf_`-prefixed tools mapping the read
+  commands (`compose` excluded), concepts as `okf://concept/<id>`
+  resources, dual-era protocol support (legacy `initialize` and
+  modern 2026-07-28 stateless), per-session temp cache so the
+  bundle is never written. Hand-rolled JSON-RPC mirroring
+  `node/src/mcp/` — no SDK, no new dependencies (issue #27). See
+  `docs/MCP.md`. The MCP Registry listing still advertises only
+  the npm package; a Python registry package waits on a PyPI
+  publish.
 
 ## 0.3.1 — 2026-12-13
 

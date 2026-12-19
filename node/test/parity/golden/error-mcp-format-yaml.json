@@ -1,0 +1,18 @@
+{
+  "id": "error-mcp-format-yaml",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "--root",
+    "{ROOT}",
+    "--format",
+    "yaml",
+    "mcp"
+  ],
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "okf: error: argument --format: mcp speaks JSON-RPC over stdio; --format is not supported\n"
+}

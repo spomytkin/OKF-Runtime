@@ -12,10 +12,9 @@
 //
 // Comparison: exit code (vs the case's expectExit and vs each other), stderr
 // text, and stdout -- parsed + deep-diffed when both sides emit JSON.
-// Cases marked "compare": "exit-code-only" (cli-help,
-// error-unknown-command, error-invalid-format) compare exit codes only:
-// the Node CLI adds an `mcp` command the Python CLI does not have, so
-// main usage/help text intentionally diverges. See README.md.
+// Cases marked "compare": "exit-code-only" compare exit codes only
+// (no current case needs it: both CLIs expose the same 15 commands,
+// `mcp` included, so usage/help text matches). See README.md.
 // exact text otherwise (YAML output and error cases). For compose cases the
 // output tree is also compared: relative file list, .md contents verbatim,
 // boundary.json parsed + deep-diffed.

@@ -1,0 +1,15 @@
+{
+  "id": "cli-help-mcp",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "mcp",
+    "--help"
+  ],
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": "usage: okf mcp [-h] [--root ROOT] [--cache-dir CACHE_DIR]\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT           Bundle root to serve (read-only).\n  --cache-dir CACHE_DIR\n                        Cache directory (defaults to a per-session temp dir,\n                        so the bundle is never written).\n",
+  "stdoutIsJson": false,
+  "stderr": ""
+}
