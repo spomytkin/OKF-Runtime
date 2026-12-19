@@ -11,7 +11,7 @@
       "name": "okf-runtime",
       "source": "./",
       "description": "Discover, catalog, query, traverse, lint, and compose Open Knowledge Format (OKF) markdown bundles with a deterministic, filesystem-first runtime — no database or daemon.",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": {
         "name": "Sergey Pomytkin"
       },

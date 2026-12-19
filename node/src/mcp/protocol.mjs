@@ -66,7 +66,7 @@ function packageVersion() {
   } catch {
     // Fall through to the lockstep version below.
   }
-  return "0.3.0";
+  return "0.4.0";
 }
 
 export const SERVER_INFO = {

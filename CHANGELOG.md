@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-Current release: 0.3.1 (below).
+Nothing yet. Current release: 0.4.0 (below).
+
+## 0.4.0 — 2026-12-19
+
+MCP in both implementations, plus Streamable HTTP. Python remains
+canonical; versions move in lockstep across the Python package, the
+Node package, and the skill.
 
 ### Added
 
