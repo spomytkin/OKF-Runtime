@@ -54,6 +54,7 @@ class ErrorCode:
     InvalidParams = -32602
     InternalError = -32603
     ResourceNotFoundLegacy = -32002
+    HeaderMismatch = -32020
     UnsupportedProtocolVersion = -32022
 
 
@@ -105,6 +106,8 @@ SERVER_INFO = {
 SERVER_CAPABILITIES = {
     "tools": {"listChanged": False},
     "resources": {"subscribe": False, "listChanged": False},
+    "prompts": {"listChanged": False},
+    "completions": {},
 }
 
 SERVER_INSTRUCTIONS = (

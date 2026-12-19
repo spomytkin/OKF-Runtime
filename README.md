@@ -45,8 +45,11 @@ Both implementations also ship a read-only MCP server
 (`mcp --root <bundle>`, stdio, zero dependencies — via npm
 `npx -y okf-runtime mcp --root <bundle>`, or from a clone
 `python3 -B -m okf_runtime.cli mcp --root <bundle>`): the
-13 read commands as `okf_`-prefixed tools and every concept as an
-`okf://concept/<id>` resource, with trust tiers surfaced. See
+13 read commands as `okf_`-prefixed tools, every concept as an
+`okf://concept/<id>` resource, and three citation/trust prompts,
+with trust tiers surfaced. The Node implementation can also serve
+Streamable HTTP (`mcp --root <bundle> --http`, loopback by
+default, bearer token required). See
 [docs/MCP.md](docs/MCP.md) for host configuration (Claude Code,
 Codex, generic) and the protocol-era behavior.
 

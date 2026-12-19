@@ -39,7 +39,16 @@ from .protocol import (
     modern_result_meta,
     negotiate_legacy_version,
 )
-from .tools import call_tool, list_resource_templates, list_resources, list_tools, read_resource
+from .tools import (
+    call_tool,
+    complete_argument,
+    get_prompt,
+    list_prompts,
+    list_resource_templates,
+    list_resources,
+    list_tools,
+    read_resource,
+)
 
 
 def validate_root(root: str | Path | None) -> Path:
@@ -65,14 +74,37 @@ def _with_modern_meta(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "_meta": {**result.get("_meta", {}), **modern_result_meta()}}
 
 
+_CACHE_HINT_METHODS = {
+    "server/discover",
+    "tools/list",
+    "prompts/list",
+    "resources/list",
+    "resources/read",
+    "resources/templates/list",
+}
+_STATIC_CACHE_METHODS = {
+    "server/discover",
+    "tools/list",
+    "prompts/list",
+    "resources/templates/list",
+}
+
+
 class Dispatcher:
     def __init__(self, ctx: dict[str, Any]):
         self.ctx = ctx
         self.legacy_initialized = False
+        self.emit_notification: Callable[[dict[str, Any]], None] | None = None
 
-    def handle(self, message: Any) -> dict[str, Any] | None:
+    def handle(
+        self,
+        message: Any,
+        emit_notification: Callable[[dict[str, Any]], None] | None = None,
+    ) -> dict[str, Any] | None:
         """Handle one parsed JSON-RPC message. Returns a response
-        object, or None for notifications (which never get a response)."""
+        object, or None for notifications (which never get a response).
+        Progress notifications go to emit_notification, if given."""
+        self.emit_notification = emit_notification
         if isinstance(message, list):
             # No batching in either era.
             return _error_response(
@@ -130,7 +162,7 @@ class Dispatcher:
         params_dict = params if isinstance(params, dict) else {}
 
         if method == "server/discover":
-            return _with_modern_meta(discover_result())
+            return self._result(era, discover_result(), method)
         if method == "initialize":
             requested = params_dict.get("protocolVersion")
             if not isinstance(requested, str) or not requested:
@@ -142,10 +174,10 @@ class Dispatcher:
             return initialize_result(negotiate_legacy_version(requested))
         if method == "ping":
             # Pings are allowed before initialize (both eras).
-            return _with_modern_meta({}) if era == "modern" else {}
+            return self._result(era, {}, method)
         if method == "tools/list":
             self._require_era(era, method)
-            return self._result(era, {"tools": list_tools()})
+            return self._result(era, {"tools": list_tools()}, method)
         if method == "tools/call":
             self._require_era(era, method)
             name = params_dict.get("name")
@@ -154,14 +186,19 @@ class Dispatcher:
                     ErrorCode.InvalidParams,
                     "tools/call requires params.name (string)",
                 )
-            return self._result(era, call_tool(self.ctx, name, params_dict.get("arguments")))
+            self._emit_progress(params, f"Running {name}")
+            return self._result(
+                era, call_tool(self.ctx, name, params_dict.get("arguments")), method
+            )
         if method == "resources/list":
             self._require_era(era, method)
-            return self._result(era, list_resources(self.ctx, params_dict.get("cursor")))
+            return self._result(
+                era, list_resources(self.ctx, params_dict.get("cursor")), method
+            )
         if method == "resources/templates/list":
             self._require_era(era, method)
             return self._result(
-                era, {"resourceTemplates": list_resource_templates()}
+                era, {"resourceTemplates": list_resource_templates()}, method
             )
         if method == "resources/read":
             self._require_era(era, method)
@@ -171,9 +208,26 @@ class Dispatcher:
                     ErrorCode.InvalidParams,
                     "resources/read requires params.uri (string)",
                 )
-            return self._result(era, read_resource(self.ctx, uri, era))
-        # Includes prompts/list and logging/setLevel: not advertised
-        # in capabilities, omitted in v1.
+            return self._result(era, read_resource(self.ctx, uri, era), method)
+        if method == "prompts/list":
+            self._require_era(era, method)
+            return self._result(era, {"prompts": list_prompts()}, method)
+        if method == "prompts/get":
+            self._require_era(era, method)
+            name = params_dict.get("name")
+            if not isinstance(name, str) or not name:
+                raise McpError(
+                    ErrorCode.InvalidParams,
+                    "prompts/get requires params.name (string)",
+                )
+            return self._result(
+                era, get_prompt(name, params_dict.get("arguments")), method
+            )
+        if method == "completion/complete":
+            self._require_era(era, method)
+            return self._result(era, complete_argument(self.ctx, params), method)
+        # Includes logging/setLevel, subscriptions/listen, tasks/*:
+        # not advertised in capabilities, not implemented.
         raise McpError(ErrorCode.MethodNotFound, f"Method not found: {method}")
 
     def _require_era(self, era: str, method: str) -> None:
@@ -185,8 +239,46 @@ class Dispatcher:
             )
 
     @staticmethod
-    def _result(era: str, value: dict[str, Any]) -> dict[str, Any]:
-        return _with_modern_meta(value) if era == "modern" else value
+    def _result(
+        era: str, value: dict[str, Any], method: str
+    ) -> dict[str, Any]:
+        if era != "modern":
+            return value
+        # Modern era: resultType on every result; cache hints
+        # required on discover/list/read results (2026-07-28).
+        # Static surfaces may be cached for an hour; bundle-derived
+        # resources get ttlMs 0 (edits land on the next call).
+        # cacheScope is always private: a bundle may be private.
+        shaped = {**value, "resultType": "complete"}
+        if method in _CACHE_HINT_METHODS:
+            shaped["ttlMs"] = 3600000 if method in _STATIC_CACHE_METHODS else 0
+            shaped["cacheScope"] = "private"
+        return _with_modern_meta(shaped)
+
+    def _emit_progress(self, params: Any, message: str) -> None:
+        meta = params.get("_meta") if isinstance(params, dict) else None
+        token = meta.get("progressToken") if isinstance(meta, dict) else None
+        # bool is an int subclass; Node's typeof check excludes it.
+        if (
+            not isinstance(token, (str, int, float))
+            or isinstance(token, bool)
+            or self.emit_notification is None
+        ):
+            return
+        # One start notification: execution is synchronous, so the
+        # final response is the completion signal.
+        self.emit_notification(
+            {
+                "jsonrpc": "2.0",
+                "method": "notifications/progress",
+                "params": {
+                    "progressToken": token,
+                    "progress": 0,
+                    "total": 1,
+                    "message": message,
+                },
+            }
+        )
 
 
 def run_mcp_server(
@@ -251,7 +343,10 @@ def run_mcp_server(
         except ValueError:
             write_line(_error_response(None, ErrorCode.ParseError, "Parse error"))
             return
-        response = dispatcher.handle(message)
+        notifications: list[dict[str, Any]] = []
+        response = dispatcher.handle(message, notifications.append)
+        for notification in notifications:
+            write_line(notification)
         if response is not None:
             write_line(response)
 

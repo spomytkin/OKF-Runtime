@@ -4,7 +4,7 @@ resources. ``compose`` is deliberately excluded in v1 -- it writes a
 sub-bundle to disk, and this server's guarantee is read-only: no
 tool or resource modifies the bundle (the derived-index cache lives
 in a per-session temp dir unless --cache-dir is given; see
-server.py). Prompts are omitted in v1.
+server.py). Prompts + completion are at the end of this file.
 
 Mirror of ``node/src/mcp/tools.mjs`` -- tool names, titles,
 descriptions, schemas, argument validation, and error text are copied
@@ -707,4 +707,279 @@ def read_resource(ctx: dict[str, Any], uri: str, era: str) -> dict[str, Any]:
                 },
             }
         ]
+    }
+
+
+# ---------------------------------------------------------------------
+# Prompts: user-invoked templates encoding OKF citation/trust
+# discipline. Transport-agnostic; mirror of tools.mjs.
+# ---------------------------------------------------------------------
+
+
+def _answer_prompt(args: dict[str, str]) -> str:
+    return (
+        "Answer this question using only the OKF bundle served by "
+        "this MCP server: "
+        + args["question"]
+        + "\n\n"
+        + (
+            f"Start from concept {args['concept_id']} (okf_show / "
+            "okf_graph), then follow links as needed.\n"
+            if args.get("concept_id")
+            else "Find the relevant concepts first (okf_query / "
+            "okf_catalog), then read them (okf_show).\n"
+        )
+        + "Cite every claim with its concept id. For each cited "
+        "concept, surface its trust_tier (unverified, "
+        "machine-confirmed, or human-reviewed), status, and "
+        "is_stale; flag unverified or stale concepts explicitly "
+        "and do not present them as settled fact. If the bundle "
+        "does not answer the question, say so plainly and name "
+        "what is missing instead of filling the gap from general "
+        "knowledge."
+    )
+
+
+def _trust_audit_prompt(args: dict[str, str]) -> str:
+    concept_id = args.get("concept_id")
+    return (
+        (
+            f"Audit concept {concept_id} in this OKF bundle: "
+            "call okf_trust and okf_show for it"
+            if concept_id
+            else "Audit this OKF bundle as a whole: call okf_trust "
+            "for the summary and okf_catalog for per-concept "
+            "records"
+        )
+        + ", and report trust_tier (unverified, machine-confirmed, "
+        "or human-reviewed), status, and is_stale for "
+        + ("it" if concept_id else "every concept")
+        + ". Group findings by tier, call out unverified, stale, "
+        "draft, and deprecated concepts by id, and finish with "
+        "the smallest set of re-verifications that would most "
+        "raise confidence. Do not treat generated.by alone as "
+        "verification; only verification events earn a tier."
+    )
+
+
+def _compare_prompt(args: dict[str, str]) -> str:
+    return (
+        f"Compare concepts {args['concept_a']} and {args['concept_b']} "
+        "in this OKF bundle. Read both (okf_show with body), "
+        "check both (okf_trust), and traverse their links "
+        "(okf_graph / okf_backlinks) for shared neighbours. "
+        "Report: what each concept claims, where they agree, "
+        "where they conflict or one supersedes the other, and "
+        "each one's trust_tier, status, and is_stale. Cite "
+        "concept ids for every claim and flag any claim that "
+        "rests on an unverified or stale concept."
+    )
+
+
+_PROMPTS = [
+    {
+        "name": "answer-with-citations",
+        "title": "Answer from this bundle, with citations",
+        "description": (
+            "Answer a question from this OKF bundle only, citing concept "
+            "ids and surfacing trust tier / staleness for every claim."
+        ),
+        "arguments": [
+            {
+                "name": "question",
+                "description": "The question to answer from the bundle.",
+                "required": True,
+            },
+            {
+                "name": "concept_id",
+                "description": (
+                    "Optional concept id to start from (completion offers ids)."
+                ),
+                "required": False,
+            },
+        ],
+        "build": _answer_prompt,
+    },
+    {
+        "name": "trust-audit",
+        "title": "Audit trust and staleness",
+        "description": (
+            "Audit trust tiers, lifecycle status, and staleness -- for "
+            "one concept, or the whole bundle when no concept is given."
+        ),
+        "arguments": [
+            {
+                "name": "concept_id",
+                "description": (
+                    "Optional concept id to audit (completion offers ids); "
+                    "omit for a bundle-wide audit."
+                ),
+                "required": False,
+            },
+        ],
+        "build": _trust_audit_prompt,
+    },
+    {
+        "name": "compare-concepts",
+        "title": "Compare two concepts",
+        "description": (
+            "Compare two concepts side by side: metadata, trust, "
+            "links, and where they agree or conflict."
+        ),
+        "arguments": [
+            {
+                "name": "concept_a",
+                "description": "First concept id (completion offers ids).",
+                "required": True,
+            },
+            {
+                "name": "concept_b",
+                "description": "Second concept id (completion offers ids).",
+                "required": True,
+            },
+        ],
+        "build": _compare_prompt,
+    },
+]
+
+PROMPT_NAMES = [prompt["name"] for prompt in _PROMPTS]
+
+
+def list_prompts() -> list[dict[str, Any]]:
+    return [
+        {
+            "name": prompt["name"],
+            "title": prompt["title"],
+            "description": prompt["description"],
+            "arguments": [dict(arg) for arg in prompt["arguments"]],
+        }
+        for prompt in _PROMPTS
+    ]
+
+
+def get_prompt(name: str, args: Any) -> dict[str, Any]:
+    prompt = next((c for c in _PROMPTS if c["name"] == name), None)
+    if prompt is None:
+        raise McpError(
+            ErrorCode.InvalidParams,
+            f"Unknown prompt: {js_stringify(name)} "
+            f"(available: {', '.join(PROMPT_NAMES)})",
+        )
+    if args is None:
+        args = {}
+    if not isinstance(args, dict):
+        raise McpError(
+            ErrorCode.InvalidParams,
+            f"prompts/get {name}: arguments must be an object",
+        )
+    allowed = [arg["name"] for arg in prompt["arguments"]]
+    for key in args:
+        if key not in allowed:
+            raise McpError(
+                ErrorCode.InvalidParams,
+                f"prompts/get {name}: unknown argument "
+                f"{js_stringify(key)} (allowed: {', '.join(allowed)})",
+            )
+    values: dict[str, str] = {}
+    for arg in prompt["arguments"]:
+        value = args.get(arg["name"])
+        if value is None or value == "":
+            if arg["required"]:
+                raise McpError(
+                    ErrorCode.InvalidParams,
+                    f"prompts/get {name}: {arg['name']} is required (string)",
+                )
+            continue
+        if not isinstance(value, str):
+            raise McpError(
+                ErrorCode.InvalidParams,
+                f"prompts/get {name}: {arg['name']} must be a string",
+            )
+        values[arg["name"]] = value
+    return {
+        "description": prompt["description"],
+        "messages": [
+            {
+                "role": "user",
+                "content": {"type": "text", "text": prompt["build"](values)},
+            }
+        ],
+    }
+
+
+# ---------------------------------------------------------------------
+# Completion: concept-id completion for prompt arguments and the
+# okf://concept/{+conceptId} resource template. Prefix matches
+# first, then substring matches, both in catalog (id) order; at
+# most 100 values (the spec cap), total/hasMore report the rest.
+# ---------------------------------------------------------------------
+
+_COMPLETION_LIMIT = 100
+_COMPLETABLE_PROMPT_ARGUMENTS = {
+    "answer-with-citations": ["concept_id"],
+    "trust-audit": ["concept_id"],
+    "compare-concepts": ["concept_a", "concept_b"],
+}
+
+
+def complete_argument(ctx: dict[str, Any], params: Any) -> dict[str, Any]:
+    params_dict = params if isinstance(params, dict) else {}
+    ref = params_dict.get("ref")
+    argument = params_dict.get("argument")
+    if (
+        not isinstance(ref, dict)
+        or not isinstance(argument, dict)
+        or not isinstance(argument.get("name"), str)
+        or not isinstance(argument.get("value"), str)
+    ):
+        raise McpError(
+            ErrorCode.InvalidParams,
+            "completion/complete requires params.ref and "
+            "params.argument { name, value } (strings)",
+        )
+    if ref.get("type") == "ref/prompt":
+        if ref.get("name") not in PROMPT_NAMES:
+            raise McpError(
+                ErrorCode.InvalidParams,
+                f"Unknown prompt: {js_stringify(ref.get('name'))} "
+                f"(available: {', '.join(PROMPT_NAMES)})",
+            )
+        completable = argument["name"] in _COMPLETABLE_PROMPT_ARGUMENTS.get(
+            ref["name"], []
+        )
+    elif ref.get("type") == "ref/resource":
+        if ref.get("uri") != "okf://concept/{+conceptId}":
+            raise McpError(
+                ErrorCode.InvalidParams,
+                f"Unknown resource template: {js_stringify(ref.get('uri'))}",
+            )
+        completable = argument["name"] == "conceptId"
+    else:
+        raise McpError(
+            ErrorCode.InvalidParams,
+            f"completion/complete: unknown ref type {js_stringify(ref.get('type'))}",
+        )
+    if not completable:
+        return {"completion": {"values": [], "total": 0, "hasMore": False}}
+    needle = argument["value"].lower()
+    # catalog() is sorted by id in both implementations; keep that
+    # order (no re-sort) so completion order matches Node exactly.
+    ids = [
+        record["id"]
+        for record in api.catalog(ctx["root"], cache_dir=ctx["cache_dir"])
+    ]
+    prefix = [i for i in ids if i.lower().startswith(needle)]
+    substring = [
+        i
+        for i in ids
+        if not i.lower().startswith(needle) and needle in i.lower()
+    ]
+    matches = [*prefix, *substring]
+    values = matches[:_COMPLETION_LIMIT]
+    return {
+        "completion": {
+            "values": values,
+            "total": len(matches),
+            "hasMore": len(matches) > len(values),
+        }
     }

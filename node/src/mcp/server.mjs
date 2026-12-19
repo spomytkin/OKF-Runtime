@@ -34,6 +34,9 @@ import {
 } from "./protocol.mjs";
 import {
   callTool,
+  completeArgument,
+  getPrompt,
+  listPrompts,
   listResourceTemplates,
   listResources,
   listTools,
@@ -59,7 +62,7 @@ export function validateRoot(root) {
   return normalized;
 }
 
-class Dispatcher {
+export class Dispatcher {
   constructor(ctx) {
     this.ctx = ctx;
     this.legacyInitialized = false;
@@ -69,7 +72,8 @@ class Dispatcher {
    * Handle one parsed JSON-RPC message. Returns a response object,
    * or null for notifications (which never get a response).
    */
-  handle(message) {
+  handle(message, emitNotification = null) {
+    this.emitNotification = emitNotification;
     if (Array.isArray(message)) {
       // No batching in either era.
       return errorResponse(
@@ -125,7 +129,7 @@ class Dispatcher {
 
     switch (method) {
       case "server/discover":
-        return withModernMeta(discoverResult());
+        return this.result(era, discoverResult(), method);
       case "initialize": {
         const requested = params?.protocolVersion;
         if (typeof requested !== "string" || !requested) {
@@ -139,10 +143,10 @@ class Dispatcher {
       }
       case "ping":
         // Pings are allowed before initialize (both eras).
-        return era === "modern" ? withModernMeta({}) : {};
+        return this.result(era, {}, method);
       case "tools/list":
         this.requireEra(era, method);
-        return this.result(era, { tools: listTools() });
+        return this.result(era, { tools: listTools() }, method);
       case "tools/call": {
         this.requireEra(era, method);
         const name = params?.name;
@@ -152,16 +156,27 @@ class Dispatcher {
             "tools/call requires params.name (string)",
           );
         }
-        return this.result(era, callTool(this.ctx, name, params?.arguments));
+        this.emitProgress(params, `Running ${name}`);
+        return this.result(
+          era,
+          callTool(this.ctx, name, params?.arguments),
+          method,
+        );
       }
       case "resources/list":
         this.requireEra(era, method);
-        return this.result(era, listResources(this.ctx, params?.cursor));
+        return this.result(
+          era,
+          listResources(this.ctx, params?.cursor),
+          method,
+        );
       case "resources/templates/list":
         this.requireEra(era, method);
-        return this.result(era, {
-          resourceTemplates: listResourceTemplates(),
-        });
+        return this.result(
+          era,
+          { resourceTemplates: listResourceTemplates() },
+          method,
+        );
       case "resources/read": {
         this.requireEra(era, method);
         const uri = params?.uri;
@@ -171,11 +186,28 @@ class Dispatcher {
             "resources/read requires params.uri (string)",
           );
         }
-        return this.result(era, readResource(this.ctx, uri, era));
+        return this.result(era, readResource(this.ctx, uri, era), method);
       }
+      case "prompts/list":
+        this.requireEra(era, method);
+        return this.result(era, { prompts: listPrompts() }, method);
+      case "prompts/get": {
+        this.requireEra(era, method);
+        const name = params?.name;
+        if (typeof name !== "string" || !name) {
+          throw new McpError(
+            ErrorCode.InvalidParams,
+            "prompts/get requires params.name (string)",
+          );
+        }
+        return this.result(era, getPrompt(name, params?.arguments), method);
+      }
+      case "completion/complete":
+        this.requireEra(era, method);
+        return this.result(era, completeArgument(this.ctx, params), method);
       default:
-        // Includes prompts/list and logging/setLevel: not advertised
-        // in capabilities, omitted in v1.
+        // Includes logging/setLevel, subscriptions/listen, tasks/*:
+        // not advertised in capabilities, not implemented.
         throw new McpError(
           ErrorCode.MethodNotFound,
           `Method not found: ${method}`,
@@ -193,16 +225,62 @@ class Dispatcher {
     }
   }
 
-  result(era, value) {
-    return era === "modern" ? withModernMeta(value) : value;
+  result(era, value, method) {
+    if (era !== "modern") return value;
+    // Modern era: resultType on every result; cache hints required
+    // on discover/list/read results (2026-07-28). Static surfaces
+    // (tools/prompts/templates/discover) may be cached for an hour;
+    // bundle-derived resources get ttlMs 0 because edits are picked
+    // up on the next call. cacheScope is always private: a bundle
+    // may be private even when the server is reachable.
+    const shaped = { ...value, resultType: "complete" };
+    if (CACHE_HINT_METHODS.has(method)) {
+      shaped.ttlMs = STATIC_CACHE_METHODS.has(method) ? 3600000 : 0;
+      shaped.cacheScope = "private";
+    }
+    return withModernMeta(shaped);
+  }
+
+  emitProgress(params, message) {
+    const token = params?._meta?.progressToken;
+    if (
+      (typeof token !== "string" && typeof token !== "number") ||
+      !this.emitNotification
+    ) {
+      return;
+    }
+    // One start notification: tool execution is synchronous, so
+    // there is no mid-call point to report from; the final response
+    // is the completion signal. Over HTTP this selects the SSE
+    // response shape; over stdio it is a line before the response.
+    this.emitNotification({
+      jsonrpc: "2.0",
+      method: "notifications/progress",
+      params: { progressToken: token, progress: 0, total: 1, message },
+    });
   }
 }
+
+const CACHE_HINT_METHODS = new Set([
+  "server/discover",
+  "tools/list",
+  "prompts/list",
+  "resources/list",
+  "resources/read",
+  "resources/templates/list",
+]);
+const STATIC_CACHE_METHODS = new Set([
+  "server/discover",
+  "tools/list",
+  "prompts/list",
+  "resources/templates/list",
+]);
 
 function withModernMeta(result) {
   return { ...result, _meta: { ...result._meta, ...modernResultMeta() } };
 }
 
-function errorResponse(id, code, message, data) {
+export function errorResponse(id, code, message, data) {
   const error = { code, message };
   if (data !== undefined) error.data = data;
   return { jsonrpc: "2.0", id, error };
@@ -296,7 +374,13 @@ export async function runMcpServer(options = {}) {
       );
       return;
     }
-    const response = dispatcher.handle(message);
+    const notifications = [];
+    const response = dispatcher.handle(message, (notification) =>
+      notifications.push(notification),
+    );
+    for (const notification of notifications) {
+      await writeLine(notification);
+    }
     if (response !== null) await writeLine(response);
   }
 }

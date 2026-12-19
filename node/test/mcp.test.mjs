@@ -147,6 +147,8 @@ test("legacy era: initialize golden transcript", async (t) => {
   assert.deepEqual(response.result.capabilities, {
     tools: { listChanged: false },
     resources: { subscribe: false, listChanged: false },
+    prompts: { listChanged: false },
+    completions: {},
   });
   assert.equal(response.result.protocolVersion, "2025-06-18");
   assert.deepEqual(response.result.serverInfo, {
@@ -187,6 +189,11 @@ test("modern era: bare discover + stateless _meta transcript", async (t) => {
     discover.result._meta["io.modelcontextprotocol/serverInfo"].name,
     "okf-runtime",
   );
+  // Modern results carry resultType; discover/list/read also
+  // carry cache hints (private scope).
+  assert.equal(discover.result.resultType, "complete");
+  assert.equal(discover.result.ttlMs, 3600000);
+  assert.equal(discover.result.cacheScope, "private");
 
   // No initialize handshake: _meta alone authorizes the request,
   // and missing clientCapabilities is tolerated.
@@ -255,8 +262,113 @@ test("tools/list: exactly the 13 read-only tools, no compose", async (t) => {
     assert.ok(tool.description.length > 0, tool.name);
   }
   const prompts = await server.request("prompts/list");
-  assert.equal(prompts.error.code, -32601, "prompts omitted in v1");
+  assert.deepEqual(
+    prompts.result.prompts.map((prompt) => prompt.name),
+    ["answer-with-citations", "trust-audit", "compare-concepts"],
+  );
   await server.close();
+});
+
+test("prompts/get, completion/complete, progress, cache hints", async (t) => {
+  const server = startServer(t, ["--root", fixture("samples"), "mcp"]);
+  await server.initialize();
+
+  const answer = await server.request("prompts/get", {
+    name: "answer-with-citations",
+    arguments: { question: "What is OKF?", concept_id: "concepts/okf_runtime" },
+  });
+  assert.match(answer.result.messages[0].content.text, /What is OKF\?/);
+  assert.match(answer.result.messages[0].content.text, /trust_tier/);
+  assert.equal(answer.result.messages[0].role, "user");
+
+  const audit = await server.request("prompts/get", {
+    name: "trust-audit",
+    arguments: {},
+  });
+  assert.match(audit.result.messages[0].content.text, /bundle as a whole/);
+
+  const compare = await server.request("prompts/get", {
+    name: "compare-concepts",
+    arguments: { concept_a: "concepts/a", concept_b: "concepts/b" },
+  });
+  assert.match(compare.result.messages[0].content.text, /concepts\/a and concepts\/b/);
+
+  const missingArg = await server.request("prompts/get", {
+    name: "compare-concepts",
+    arguments: { concept_a: "concepts/a" },
+  });
+  assert.equal(missingArg.error.code, -32602);
+  const unknownPrompt = await server.request("prompts/get", {
+    name: "nope",
+    arguments: {},
+  });
+  assert.equal(unknownPrompt.error.code, -32602);
+
+  const completion = await server.request("completion/complete", {
+    ref: { type: "ref/prompt", name: "trust-audit" },
+    argument: { name: "concept_id", value: "okf" },
+  });
+  assert.ok(
+    completion.result.completion.values.includes("concepts/okf_runtime"),
+  );
+  assert.equal(completion.result.completion.hasMore, false);
+
+  const resourceCompletion = await server.request("completion/complete", {
+    ref: { type: "ref/resource", uri: "okf://concept/{+conceptId}" },
+    argument: { name: "conceptId", value: "concepts/okf" },
+  });
+  assert.deepEqual(resourceCompletion.result.completion.values, [
+    "concepts/okf_runtime",
+    "concepts/okf_spec",
+  ]);
+
+  const noCompletion = await server.request("completion/complete", {
+    ref: { type: "ref/prompt", name: "answer-with-citations" },
+    argument: { name: "question", value: "wh" },
+  });
+  assert.deepEqual(noCompletion.result.completion.values, []);
+
+  // Progress: a progressToken yields one notifications/progress
+  // line before the tools/call response.
+  server.sendRaw(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: 900,
+      method: "tools/call",
+      params: {
+        name: "okf_trust",
+        arguments: {},
+        _meta: { progressToken: "tok-1" },
+      },
+    }),
+  );
+  const progress = await server.next();
+  assert.equal(progress.method, "notifications/progress");
+  assert.equal(progress.params.progressToken, "tok-1");
+  assert.equal(progress.params.progress, 0);
+  const callResponse = await server.next();
+  assert.equal(callResponse.id, 900);
+  assert.equal(callResponse.result.isError, false);
+  // Legacy results carry no resultType/cache hints.
+  assert.ok(!("resultType" in callResponse.result));
+
+  await server.close();
+
+  // Modern list/read results carry cache hints; tools/call does not.
+  const modern = startServer(t, ["mcp", "--root", fixture("samples")]);
+  const tools = await modern.request("tools/list", { _meta: MODERN_META });
+  assert.equal(tools.result.resultType, "complete");
+  assert.equal(tools.result.ttlMs, 3600000);
+  assert.equal(tools.result.cacheScope, "private");
+  const resources = await modern.request("resources/list", {
+    _meta: MODERN_META,
+  });
+  assert.equal(resources.result.ttlMs, 0);
+  assert.equal(resources.result.cacheScope, "private");
+  const call = await modern.callTool("okf_trust", {}, MODERN_META);
+  assert.equal(call.resultType, "complete");
+  assert.ok(!("ttlMs" in call));
+  await modern.close();
 });
 
 test("tools/call: all 13 tools against fixtures, structuredContent shape", async (t) => {

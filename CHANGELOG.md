@@ -17,6 +17,19 @@ Current release: 0.3.1 (below).
   `docs/MCP.md`. The MCP Registry listing still advertises only
   the npm package; a Python registry package waits on a PyPI
   publish.
+- Streamable HTTP MCP transport in the Node implementation
+  (`okf mcp --root <bundle> --http [host:port]`, default
+  `127.0.0.1:8765`, endpoint `POST /mcp`): hand-rolled, zero
+  dependencies, dual-era (modern stateless with routing-header
+  validation; legacy `Mcp-Session-Id` sessions), bearer token
+  always required (generated and printed to stderr unless
+  `--http-token` / `OKF_MCP_TOKEN` is set), Origin/Host
+  validation, JSON responses with SSE for progress. TLS/OAuth
+  are left to a reverse proxy. Both implementations also gain
+  three prompts (`answer-with-citations`, `trust-audit`,
+  `compare-concepts`), `completion/complete` concept-id
+  completion, progress notifications, and modern-era
+  `resultType` + cache hints. See `docs/MCP.md`.
 
 ## 0.3.1 — 2026-12-13
 

@@ -358,5 +358,4 @@ Not implemented yet:
 - Content-hash cache invalidation
 - Parallel scanning
 - File watching
-- MCP server
 - Semantic search or embeddings

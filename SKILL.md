@@ -51,7 +51,7 @@ The Node implementation is published on npm as `okf-runtime`, so `npx -y okf-run
 
 Command examples below use the Python invocation; substitute the Node entry point verbatim — the arguments are identical.
 
-MCP extra: if the host speaks MCP, either entry point can serve the bundle directly — `npx -y okf-runtime mcp --root <bundle>` (Node), `node node/bin/okf-runtime.mjs mcp --root <bundle>` (Node from a clone), or `python -B -m okf_runtime.cli mcp --root <bundle>` (Python from a clone) is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, trust tiers surfaced; no `compose`). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
+MCP extra: if the host speaks MCP, either entry point can serve the bundle directly — `npx -y okf-runtime mcp --root <bundle>` (Node), `node node/bin/okf-runtime.mjs mcp --root <bundle>` (Node from a clone), or `python -B -m okf_runtime.cli mcp --root <bundle>` (Python from a clone) is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, citation/trust prompts, trust tiers surfaced; no `compose`). Node can also serve Streamable HTTP: `npx -y okf-runtime mcp --root <bundle> --http` (loopback `127.0.0.1:8765`, endpoint `POST /mcp`, bearer token generated/printed to stderr unless `--http-token`/`OKF_MCP_TOKEN` is set). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
 
 ### Global Flags
 - `--root <path>`: Directory containing OKF bundles. Defaults to `.`.

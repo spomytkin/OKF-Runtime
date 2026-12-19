@@ -1,8 +1,8 @@
 {
   "description": "Python golden outputs (normalized: <REPO>/<OUT>/<CACHE>/<MISSING> placeholders). Regenerate: node run-parity.mjs --golden-only",
-  "caseCount": 125,
+  "caseCount": 126,
   "byCommand": {
-    "(cli)": 5,
+    "(cli)": 6,
     "backlinks": 4,
     "bundle-info": 5,
     "catalog": 16,
@@ -143,6 +143,7 @@
     "cli-help-compose-narrow",
     "cli-help-mcp",
     "error-mcp-format-yaml",
-    "error-mcp-missing-root"
+    "error-mcp-missing-root",
+    "error-mcp-http-invalid-address"
   ]
 }

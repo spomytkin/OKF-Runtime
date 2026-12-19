@@ -1,7 +1,7 @@
 # OKF Runtime Python-vs-Node parity harness
 
 Zero-dependency Node script (`run-parity.mjs`, Node ≥ 18) + case list
-(`cases.json`, 125 cases) comparing the Python CLI
+(`cases.json`, 126 cases) comparing the Python CLI
 (`python3 -B -m okf_runtime.cli`) against the Node port
 (`node node/bin/okf-runtime.mjs`) on the repo's own fixtures
 (`tests/fixtures/`). Nothing here edits the checkout; both CLIs run from
@@ -49,12 +49,16 @@ Both CLIs expose `mcp`, a read-only MCP server over stdio (see
 `docs/MCP.md`), so the main usage/help command lists match and
 `cli-help`, `error-unknown-command`, and `error-invalid-format` are
 compared in full like every other case. (They were exit-code-only
-while `mcp` was Node-only.) Three further cases pin the `mcp` CLI
-surface that terminates without serving — `cli-help-mcp`,
-`error-mcp-format-yaml`, `error-mcp-missing-root`. The MCP wire
-protocol itself (a long-lived stdio session, not a one-shot CLI
-invocation) is covered by the mirrored MCP suites
-`node/test/mcp.test.mjs` and `tests/test_mcp.py`, not by this
+while `mcp` was Node-only.) Streamable HTTP (`mcp --http`) is
+Node-only by design (Stage 1, 2026-12-19), so `cli-help-mcp` —
+whose Node help lists `--http`/`--http-token`/`--http-allow-host`
+— and `error-mcp-http-invalid-address` are exit-code-only: the
+documented divergence is the help/error text, not the exit code.
+`error-mcp-format-yaml` and `error-mcp-missing-root` still compare
+in full. The MCP wire protocol itself (a long-lived stdio session,
+not a one-shot CLI invocation) is covered by the mirrored MCP
+suites `node/test/mcp.test.mjs` and `tests/test_mcp.py`, and the
+HTTP transport by `node/test/mcp-http.test.mjs`, not by this
 harness.
 
 ## What is compared
@@ -95,13 +99,14 @@ a signal to re-capture, not a Node bug. No timestamps are stripped: if an
 implementation starts emitting run-time timestamps, the harness will (and
 should) flag it.
 
-## Case coverage (125 cases)
+## Case coverage (126 cases)
 
 By command: discover 4, catalog 16, query 20, show 11, links 5,
 backlinks 4, graph 15, compose 11, trust 10, lint-links 3,
 verify-sources 7, bundle-info 5, conformance 5, computations 4, raw CLI
 (`--help`, invalid `--format`, unknown command) 3, `mcp` CLI surface
-(help, `--format` rejection, fail-fast root) 3, plus one
+(help, `--format` rejection, fail-fast root, Node-only `--http`
+invalid address) 4, plus one
 narrow-terminal case (`cli-help-compose-narrow`, per-case
 `env: COLUMNS=60` applied to both CLIs) pinning usage/help wrapping
 at narrow widths. All 15 shared commands covered at the CLI level;
@@ -165,7 +170,8 @@ These are pinned by cases above; several are easy to "fix" accidentally:
    (normalization N4; the Node CLI prints choices unquoted, like
    current CPython). Main and subcommand usage/help text
    (`cli-help`, `cli-help-mcp`, `error-compose-min-trust-invalid`)
-   matches in full.
+   matches in full, except `mcp --help`, which lists the
+   Node-only `--http` options in Node only (exit-code-only case).
 7. **Compose topic resolution** is substring/title/tag matching with an
    exact-suffix tiebreak (`revenue` → `metrics/revenue`), ambiguity is an
    error listing sorted matches; deprecated concepts pull their
