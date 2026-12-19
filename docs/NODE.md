@@ -61,26 +61,34 @@ outside-root links reported with `external=false` and compose
 cache behavior. Fixes for those belong in both implementations
 together, not in Node alone.
 
-Parity is verified with a 121-case harness running both CLIs
-against the repo fixtures (all 14 shared commands, JSON and YAML
-formats, compose output trees, exit codes, stderr, plus a
-narrow-terminal wrapping case): **121/121 identical**, with three
-main-usage cases compared by exit code only because the Node-only
-`mcp` command appears in Node's usage/help command list (see
-`node/test/parity/README.md`).
+Parity is verified with a 125-case harness running both CLIs
+against the repo fixtures (all 14 shared data commands plus the
+`mcp` command's CLI surface — help, `--format` rejection,
+fail-fast root validation — JSON and YAML formats, compose output
+trees, exit codes, stderr, plus a narrow-terminal wrapping case):
+**125/125 identical**, main usage/help text included (see
+`node/test/parity/README.md`). The MCP wire protocol itself is
+covered by each implementation's MCP test suite
+(`node/test/mcp.test.mjs`, `tests/test_mcp.py`), which mirror each
+other transcript for transcript.
 Beyond the harness, output was byte-identical on the full FIBO OKF
 bundles (3,037-class tiered and 4,245-concept complete variants)
 across the read commands, and the zero-dependency YAML frontmatter
 parser matched the Python parser on 8,657 real bundle files.
 
-## MCP server (Node-only)
+## MCP server
+
+Both implementations ship the same server (Python:
+`okf_runtime/mcp/`, stdlib only); this section describes the Node
+entry point.
 
 `okf-runtime mcp --root <bundle>` (or `--root <bundle> mcp`) runs a
 read-only MCP server over stdio: 13 `okf_`-prefixed tools mapping
 the read commands (`compose` excluded to keep the read-only
 guarantee), concepts as `okf://concept/<id>` resources, dual-era
 protocol support (legacy `initialize` and modern 2026-07-28
-stateless). Hand-rolled JSON-RPC, zero dependencies, Node ≥ 18.
+stateless). Hand-rolled JSON-RPC, zero dependencies, Node ≥ 18
+(Python mirror: Python ≥ 3.10, stdlib only).
 See [MCP.md](MCP.md).
 
 ## Known limitations

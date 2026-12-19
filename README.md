@@ -41,8 +41,10 @@ one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questio
 ```
 See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `show`, `links`, `backlinks`, `graph`, `compose`, `trust`, `lint-links`, `verify-sources`, and the v0.3 additions `bundle-info`, `conformance`, `computations`) and the full Python API.
 
-The Node implementation also ships a read-only MCP server
-(`okf-runtime mcp --root <bundle>`, stdio, zero dependencies): the
+Both implementations also ship a read-only MCP server
+(`mcp --root <bundle>`, stdio, zero dependencies — via npm
+`npx -y okf-runtime mcp --root <bundle>`, or from a clone
+`python3 -B -m okf_runtime.cli mcp --root <bundle>`): the
 13 read commands as `okf_`-prefixed tools and every concept as an
 `okf://concept/<id>` resource, with trust tiers surfaced. See
 [docs/MCP.md](docs/MCP.md) for host configuration (Claude Code,

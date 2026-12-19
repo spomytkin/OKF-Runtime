@@ -1,4 +1,4 @@
-// Async stdio MCP server for OKF Runtime (Node-only, zero
+// Async stdio MCP server for OKF Runtime (zero
 // dependencies, Node >= 18). Newline-delimited JSON-RPC 2.0 on
 // stdin/stdout; stdout carries protocol messages only, all logging
 // goes to stderr. No batching. Malformed input gets a parse error

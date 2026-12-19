@@ -1,8 +1,8 @@
 {
   "description": "Python golden outputs (normalized: <REPO>/<OUT>/<CACHE>/<MISSING> placeholders). Regenerate: node run-parity.mjs --golden-only",
-  "caseCount": 122,
+  "caseCount": 125,
   "byCommand": {
-    "(cli)": 2,
+    "(cli)": 5,
     "backlinks": 4,
     "bundle-info": 5,
     "catalog": 16,
@@ -140,6 +140,9 @@
     "error-invalid-format",
     "error-compose-min-trust-invalid",
     "cli-help",
-    "cli-help-compose-narrow"
+    "cli-help-compose-narrow",
+    "cli-help-mcp",
+    "error-mcp-format-yaml",
+    "error-mcp-missing-root"
   ]
 }

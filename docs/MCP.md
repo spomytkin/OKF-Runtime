@@ -1,19 +1,23 @@
 # OKF Runtime MCP server
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io)
-server for one OKF bundle, built into the Node.js implementation
-(zero dependencies, Node ≥ 18). It exposes the runtime's read
-commands as MCP tools and every concept as an MCP resource, so an
-MCP host (Claude Code, Codex, or any other client) can discover,
-query, traverse, and trust-check a bundle without shelling out to
-the CLI.
+server for one OKF bundle, built into both implementations — Python
+(stdlib only, Python ≥ 3.10) and Node.js (zero dependencies,
+Node ≥ 18) — with identical tools, resources, and protocol
+behavior. It exposes the runtime's read commands as MCP tools and
+every concept as an MCP resource, so an MCP host (Claude Code,
+Codex, or any other client) can discover, query, traverse, and
+trust-check a bundle without shelling out to the CLI.
 
-The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.spomytkin/okf-runtime) as `io.github.spomytkin/okf-runtime`.
+The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.spomytkin/okf-runtime) as `io.github.spomytkin/okf-runtime`
+(the listing currently points at the npm package; the Python
+server runs from a clone or a git install until a PyPI package
+exists).
 
-The Python implementation has no MCP server; this is a Node-only
-command. That is deliberate: Node is present in most agent
-environments, and a zero-dependency stdio server needs no install
-step beyond Node itself.
+Use whichever runtime the environment already has — do not install
+one just for this server. Both are hand-rolled JSON-RPC over stdio:
+the official SDKs would break the zero-dependency constraint
+(the Python SDK alone pulls ~30 transitive packages).
 
 ## Launch
 
@@ -21,12 +25,16 @@ Both argument grammars work — global options before the command
 (CLI style) or after it (how MCP hosts are usually configured):
 
 ```sh
-okf-runtime --root <bundle> mcp
-okf-runtime mcp --root <bundle>
-# from a clone:
-node node/bin/okf-runtime.mjs mcp --root <bundle>
-# via npm (published package):
+# Node, via npm (published package, no clone needed):
 npx -y okf-runtime mcp --root <bundle>
+npx -y okf-runtime --root <bundle> mcp
+# Node, from a clone:
+node node/bin/okf-runtime.mjs mcp --root <bundle>
+# Python, from a clone (no install needed):
+python3 -B -m okf_runtime.cli mcp --root <bundle>
+python3 -B -m okf_runtime.cli --root <bundle> mcp
+# Python, after `pip install -e .` from a clone:
+okf mcp --root <bundle>
 ```
 
 `--root` defaults to the current directory and is validated before
@@ -71,6 +79,29 @@ args = ["-y", "okf-runtime", "mcp", "--root", "/path/to/bundle"]
 Generic stdio host (same shape as `.mcp.json` above). From a clone,
 replace the command with `node` and the first arg with the path to
 `node/bin/okf-runtime.mjs`.
+
+Python instead of Node (same shapes; Claude Code shown):
+
+```sh
+claude mcp add okf -- python3 -B -m okf_runtime.cli mcp --root /path/to/bundle
+```
+
+```json
+{
+  "mcpServers": {
+    "okf": {
+      "command": "python3",
+      "args": ["-B", "-m", "okf_runtime.cli", "mcp", "--root", "/path/to/bundle"],
+      "env": { "PYTHONPATH": "/path/to/OKF-Runtime" }
+    }
+  }
+}
+```
+
+The `PYTHONPATH` entry points at the clone; drop it if the package
+is installed (`pip install -e .`), in which case the command can
+also be plain `okf` with args `["mcp", "--root", "/path/to/bundle"]`.
+For Codex, use the same command/args in `[mcp_servers.okf]`.
 
 ## Tools
 
@@ -180,10 +211,6 @@ legacy era and `-32602` in the modern era.
 - One bundle root per process; no `compose`, no prompts, no
   subscriptions or list-changed notifications (the bundle is
   re-scanned per call, so results are always current).
-- Node-only: the Python CLI has no `mcp` command, so Node's
-  `--help`/usage command list intentionally diverges from
-  Python's (the parity harness compares those three cases by exit
-  code only — see `node/test/parity/README.md`).
-- `server.json` at the repo root is prepared for the MCP Registry
-  (with `mcpName` in `node/package.json`) but **not submitted**;
-  submission waits on the npm package being published.
+- The MCP Registry listing (`server.json` at the repo root)
+  currently advertises only the npm package. The Python server is
+  not yet a registry package — that waits on a PyPI publish.

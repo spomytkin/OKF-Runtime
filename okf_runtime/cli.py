@@ -13,6 +13,28 @@ from . import api
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "mcp":
+        if args.format != "json":
+            print(
+                "okf: error: argument --format: mcp speaks JSON-RPC over stdio; "
+                "--format is not supported",
+                file=sys.stderr,
+            )
+            return 2
+        # Stdio MCP server; root validation failures surface as the same
+        # handled errors the other commands report, with exit code 2 and
+        # nothing on stdout. Subcommand --root/--cache-dir win over the
+        # global ones (both grammars work, as in the Node CLI).
+        from .mcp.server import run_mcp_server
+
+        try:
+            return run_mcp_server(
+                root=args.mcp_root if args.mcp_root is not None else args.root,
+                cache_dir=args.mcp_cache_dir if args.mcp_cache_dir is not None else args.cache_dir,
+            )
+        except (FileNotFoundError, KeyError, NotADirectoryError, ValueError) as error:
+            print(str(error), file=sys.stderr)
+            return 2
     try:
         result = run_command(args)
     except (FileNotFoundError, KeyError, NotADirectoryError, ValueError) as error:
@@ -71,6 +93,19 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("bundle-info")
     subparsers.add_parser("conformance")
     subparsers.add_parser("computations")
+
+    # --root/--cache-dir are accepted here as well as in the global
+    # position, so both `okf --root <bundle> mcp` and
+    # `okf mcp --root <bundle>` work (the latter is how MCP hosts are
+    # usually configured); subcommand values win over global ones.
+    mcp_parser = subparsers.add_parser("mcp")
+    mcp_parser.add_argument("--root", dest="mcp_root", metavar="ROOT", help="Bundle root to serve (read-only).")
+    mcp_parser.add_argument(
+        "--cache-dir",
+        dest="mcp_cache_dir",
+        metavar="CACHE_DIR",
+        help="Cache directory (defaults to a per-session temp dir, so the bundle is never written).",
+    )
     return parser
 
 

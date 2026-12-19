@@ -1,0 +1,16 @@
+{
+  "id": "error-mcp-missing-root",
+  "root": "samples",
+  "format": "json",
+  "args": null,
+  "rawArgs": [
+    "mcp",
+    "--root",
+    "{MISSING}"
+  ],
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Bundle root does not exist: <MISSING>\n"
+}
