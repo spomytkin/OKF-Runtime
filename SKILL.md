@@ -1,7 +1,7 @@
 ---
 name: okf-runtime
 description: "Discover, catalog, query, traverse, lint, and compose Open Knowledge Format (OKF) markdown bundles. Use when: retrieving OKF concepts, filtering YAML frontmatter, tracing links, checking trust metadata, validating bundles, or creating context-limited sub-bundles."
-version: 0.3.1
+version: 0.4.0
 authors:
   - spomytkin, OKF-Runtime contributors
 tags:
