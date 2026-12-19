@@ -44,6 +44,7 @@ export const ErrorCode = {
   InvalidParams: -32602,
   InternalError: -32603,
   ResourceNotFoundLegacy: -32002,
+  HeaderMismatch: -32020,
   UnsupportedProtocolVersion: -32022,
 };
 
@@ -77,6 +78,8 @@ export const SERVER_INFO = {
 export const SERVER_CAPABILITIES = {
   tools: { listChanged: false },
   resources: { subscribe: false, listChanged: false },
+  prompts: { listChanged: false },
+  completions: {},
 };
 
 export const SERVER_INSTRUCTIONS =

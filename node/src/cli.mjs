@@ -22,8 +22,10 @@ import {
 } from "./py.mjs";
 
 // The 15 commands shared with the Python CLI, including `mcp`
-// (read-only MCP server over stdio in both implementations; help and
-// usage text match Python's -- see node/test/parity/README.md).
+// (read-only MCP server over stdio in both implementations; the
+// Node implementation additionally serves Streamable HTTP via
+// `mcp --http`, so `mcp --help` intentionally diverges from
+// Python's -- see node/test/parity/README.md).
 const COMMANDS = [
   "discover", "catalog", "query", "show", "links", "backlinks", "graph",
   "compose", "trust", "lint-links", "verify-sources", "bundle-info",
@@ -150,6 +152,30 @@ const SUBPARSERS = {
         metavar: "CACHE_DIR",
         help: "Cache directory (defaults to a per-session temp dir, so the bundle is never written).",
       },
+      {
+        // Node-only: Streamable HTTP transport. Optional value:
+        // bare --http binds 127.0.0.1:8765.
+        long: "--http",
+        dest: "http",
+        metavar: "HOST:PORT",
+        action: "optionalValue",
+        usage: "[--http [HOST:PORT]]",
+        invocation: "--http [HOST:PORT]",
+        help: "Serve Streamable HTTP MCP instead of stdio (Node only; default 127.0.0.1:8765, endpoint POST /mcp, bearer token required).",
+      },
+      {
+        long: "--http-token",
+        dest: "httpToken",
+        metavar: "TOKEN",
+        help: "Bearer token for --http (default: OKF_MCP_TOKEN env, else generated and printed to stderr).",
+      },
+      {
+        long: "--http-allow-host",
+        dest: "httpAllowHosts",
+        metavar: "HOST",
+        action: "append",
+        help: "Extra Host/Origin hostname to allow for --http, e.g. a reverse-proxy name (repeatable).",
+      },
     ],
     positional: null,
   },
@@ -171,6 +197,7 @@ function terminalWidth() {
 }
 
 function optionUsage(option) {
+  if (option.usage) return option.usage;
   if (option.action === "help") return "[-h]";
   if (option.action === "storeTrue") return `[${option.long}]`;
   if (option.action === "booleanOptional") {
@@ -180,6 +207,7 @@ function optionUsage(option) {
 }
 
 function optionInvocation(option) {
+  if (option.invocation) return option.invocation;
   if (option.action === "help") return "-h, --help";
   if (option.action === "storeTrue") return option.long;
   if (option.action === "booleanOptional") {
@@ -446,6 +474,9 @@ function defaults() {
     outputDir: null,
     minTrust: null,
     topic: null,
+    http: null,
+    httpToken: null,
+    httpAllowHosts: [],
   };
 }
 
@@ -617,6 +648,21 @@ function parseSubcommand(args, argv, extras) {
           );
         }
         throw new ArgparseExit(0, subHelp(command), "");
+      }
+      if (option.action === "optionalValue") {
+        let value = explicit;
+        if (value === null) {
+          const next = argv[index + 1];
+          if (next !== undefined && !looksLikeOption(next)) {
+            value = next;
+            index++;
+          } else {
+            value = true;
+          }
+        }
+        args[option.dest] = value;
+        index++;
+        continue;
       }
       if (option.action === "storeTrue" || option.action === "booleanOptional") {
         if (explicit !== null) {
@@ -824,13 +870,39 @@ export function main(argv = process.argv.slice(2)) {
       );
       return 2;
     }
-    // Async stdio server; returns a Promise<number> (see bin entry).
-    // Root validation failures surface as the same handled errors the
-    // other commands report, with exit code 2 and nothing on stdout.
-    return import("./mcp/server.mjs")
-      .then(({ runMcpServer }) =>
-        runMcpServer({ root: args.root, cacheDir: args.cacheDir }),
-      )
+    if (
+      args.http === null &&
+      (args.httpToken !== null || args.httpAllowHosts.length > 0)
+    ) {
+      process.stderr.write(
+        "okf: error: argument --http-token/--http-allow-host: " +
+          "requires --http\n",
+      );
+      return 2;
+    }
+    // Async server (stdio, or Streamable HTTP with --http); returns
+    // a Promise<number> (see bin entry). Root/address/listen
+    // failures surface as handled errors, exit code 2, nothing on
+    // stdout.
+    const run =
+      args.http !== null
+        ? import("./mcp/http.mjs").then(
+            ({ parseHttpAddress, runMcpHttpServer }) => {
+              const { host, port } = parseHttpAddress(args.http);
+              return runMcpHttpServer({
+                root: args.root,
+                cacheDir: args.cacheDir,
+                host,
+                port,
+                token: args.httpToken ?? undefined,
+                allowedHosts: args.httpAllowHosts,
+              });
+            },
+          )
+        : import("./mcp/server.mjs").then(({ runMcpServer }) =>
+            runMcpServer({ root: args.root, cacheDir: args.cacheDir }),
+          );
+    return run
       .catch((error) => {
         if (
           error instanceof PyFileNotFoundError ||

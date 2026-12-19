@@ -158,6 +158,8 @@ class McpServerTests(unittest.TestCase):
             {
                 "tools": {"listChanged": False},
                 "resources": {"subscribe": False, "listChanged": False},
+                "prompts": {"listChanged": False},
+                "completions": {},
             },
         )
         self.assertEqual(response["result"]["protocolVersion"], "2025-06-18")
@@ -193,6 +195,11 @@ class McpServerTests(unittest.TestCase):
             discover["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
             "okf-runtime",
         )
+        # Modern results carry resultType; discover/list/read also
+        # carry cache hints (private scope).
+        self.assertEqual(discover["result"]["resultType"], "complete")
+        self.assertEqual(discover["result"]["ttlMs"], 3600000)
+        self.assertEqual(discover["result"]["cacheScope"], "private")
 
         # No initialize handshake: _meta alone authorizes the request,
         # and missing clientCapabilities is tolerated.
@@ -258,8 +265,133 @@ class McpServerTests(unittest.TestCase):
             self.assertNotIn("outputSchema", tool, tool["name"])
             self.assertGreater(len(tool["description"]), 0, tool["name"])
         prompts = server.request("prompts/list")
-        self.assertEqual(prompts["error"]["code"], -32601, "prompts omitted in v1")
+        self.assertEqual(
+            [prompt["name"] for prompt in prompts["result"]["prompts"]],
+            ["answer-with-citations", "trust-audit", "compare-concepts"],
+        )
         server.close()
+
+    def test_prompts_get_completion_progress_cache_hints(self) -> None:
+        server = self.start(["--root", str(FIXTURES / "samples"), "mcp"])
+        server.initialize()
+
+        answer = server.request(
+            "prompts/get",
+            {
+                "name": "answer-with-citations",
+                "arguments": {
+                    "question": "What is OKF?",
+                    "concept_id": "concepts/okf_runtime",
+                },
+            },
+        )
+        self.assertIn("What is OKF?", answer["result"]["messages"][0]["content"]["text"])
+        self.assertIn("trust_tier", answer["result"]["messages"][0]["content"]["text"])
+        self.assertEqual(answer["result"]["messages"][0]["role"], "user")
+
+        audit = server.request(
+            "prompts/get", {"name": "trust-audit", "arguments": {}}
+        )
+        self.assertIn(
+            "bundle as a whole", audit["result"]["messages"][0]["content"]["text"]
+        )
+
+        compare = server.request(
+            "prompts/get",
+            {
+                "name": "compare-concepts",
+                "arguments": {"concept_a": "concepts/a", "concept_b": "concepts/b"},
+            },
+        )
+        self.assertIn(
+            "concepts/a and concepts/b",
+            compare["result"]["messages"][0]["content"]["text"],
+        )
+
+        missing_arg = server.request(
+            "prompts/get",
+            {"name": "compare-concepts", "arguments": {"concept_a": "concepts/a"}},
+        )
+        self.assertEqual(missing_arg["error"]["code"], -32602)
+        unknown_prompt = server.request(
+            "prompts/get", {"name": "nope", "arguments": {}}
+        )
+        self.assertEqual(unknown_prompt["error"]["code"], -32602)
+
+        completion = server.request(
+            "completion/complete",
+            {
+                "ref": {"type": "ref/prompt", "name": "trust-audit"},
+                "argument": {"name": "concept_id", "value": "okf"},
+            },
+        )
+        self.assertIn(
+            "concepts/okf_runtime", completion["result"]["completion"]["values"]
+        )
+        self.assertIs(completion["result"]["completion"]["hasMore"], False)
+
+        resource_completion = server.request(
+            "completion/complete",
+            {
+                "ref": {"type": "ref/resource", "uri": "okf://concept/{+conceptId}"},
+                "argument": {"name": "conceptId", "value": "concepts/okf"},
+            },
+        )
+        self.assertEqual(
+            resource_completion["result"]["completion"]["values"],
+            ["concepts/okf_runtime", "concepts/okf_spec"],
+        )
+
+        no_completion = server.request(
+            "completion/complete",
+            {
+                "ref": {"type": "ref/prompt", "name": "answer-with-citations"},
+                "argument": {"name": "question", "value": "wh"},
+            },
+        )
+        self.assertEqual(no_completion["result"]["completion"]["values"], [])
+
+        # Progress: a progressToken yields one notifications/progress
+        # line before the tools/call response.
+        server.send_raw(
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 900,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "okf_trust",
+                        "arguments": {},
+                        "_meta": {"progressToken": "tok-1"},
+                    },
+                }
+            )
+        )
+        progress = server.next_response()
+        self.assertEqual(progress["method"], "notifications/progress")
+        self.assertEqual(progress["params"]["progressToken"], "tok-1")
+        self.assertEqual(progress["params"]["progress"], 0)
+        call_response = server.next_response()
+        self.assertEqual(call_response["id"], 900)
+        self.assertIs(call_response["result"]["isError"], False)
+        # Legacy results carry no resultType/cache hints.
+        self.assertNotIn("resultType", call_response["result"])
+
+        server.close()
+
+        # Modern list/read results carry cache hints; tools/call does not.
+        modern = self.start(["mcp", "--root", str(FIXTURES / "samples")])
+        tools = modern.request("tools/list", {"_meta": MODERN_META})
+        self.assertEqual(tools["result"]["resultType"], "complete")
+        self.assertEqual(tools["result"]["ttlMs"], 3600000)
+        self.assertEqual(tools["result"]["cacheScope"], "private")
+        resources = modern.request("resources/list", {"_meta": MODERN_META})
+        self.assertEqual(resources["result"]["ttlMs"], 0)
+        self.assertEqual(resources["result"]["cacheScope"], "private")
+        call = modern.call_tool("okf_trust", {}, MODERN_META)
+        self.assertEqual(call["resultType"], "complete")
+        self.assertNotIn("ttlMs", call)
+        modern.close()
 
     def test_tools_call_all_13_tools_structured_content_shape(self) -> None:
         server = self.start(["--root", str(FIXTURES / "samples"), "mcp"])

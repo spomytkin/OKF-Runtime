@@ -61,12 +61,14 @@ outside-root links reported with `external=false` and compose
 cache behavior. Fixes for those belong in both implementations
 together, not in Node alone.
 
-Parity is verified with a 125-case harness running both CLIs
+Parity is verified with a 126-case harness running both CLIs
 against the repo fixtures (all 14 shared data commands plus the
 `mcp` command's CLI surface — help, `--format` rejection,
 fail-fast root validation — JSON and YAML formats, compose output
 trees, exit codes, stderr, plus a narrow-terminal wrapping case):
-**125/125 identical**, main usage/help text included (see
+**126/126 identical** except the documented Node-only `--http`
+help/error text (exit-code-only cases), main usage/help text
+included (see
 `node/test/parity/README.md`). The MCP wire protocol itself is
 covered by each implementation's MCP test suite
 (`node/test/mcp.test.mjs`, `tests/test_mcp.py`), which mirror each
@@ -85,10 +87,17 @@ entry point.
 `okf-runtime mcp --root <bundle>` (or `--root <bundle> mcp`) runs a
 read-only MCP server over stdio: 13 `okf_`-prefixed tools mapping
 the read commands (`compose` excluded to keep the read-only
-guarantee), concepts as `okf://concept/<id>` resources, dual-era
+guarantee), concepts as `okf://concept/<id>` resources, three
+citation/trust prompts with concept-id completion, dual-era
 protocol support (legacy `initialize` and modern 2026-07-28
 stateless). Hand-rolled JSON-RPC, zero dependencies, Node ≥ 18
 (Python mirror: Python ≥ 3.10, stdlib only).
+
+Node additionally serves Streamable HTTP:
+`okf-runtime mcp --root <bundle> --http [host:port]` (default
+`127.0.0.1:8765`, endpoint `POST /mcp`, bearer token always
+required, Origin/Host validation, legacy sessions + modern
+stateless routing-header validation). Python remains stdio-only.
 See [MCP.md](MCP.md).
 
 ## Known limitations

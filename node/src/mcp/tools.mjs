@@ -642,3 +642,262 @@ export function readResource(ctx, uri, era) {
     ],
   };
 }
+
+// ---------------------------------------------------------------------
+// Prompts: user-invoked templates encoding OKF citation/trust
+// discipline. Transport-agnostic (stdio + HTTP, Node + Python mirror).
+// ---------------------------------------------------------------------
+
+const PROMPTS = [
+  {
+    name: "answer-with-citations",
+    title: "Answer from this bundle, with citations",
+    description:
+      "Answer a question from this OKF bundle only, citing concept " +
+      "ids and surfacing trust tier / staleness for every claim.",
+    arguments: [
+      {
+        name: "question",
+        description: "The question to answer from the bundle.",
+        required: true,
+      },
+      {
+        name: "concept_id",
+        description:
+          "Optional concept id to start from (completion offers ids).",
+        required: false,
+      },
+    ],
+    build: (args) =>
+      "Answer this question using only the OKF bundle served by " +
+      "this MCP server: " +
+      args.question +
+      "\n\n" +
+      (args.concept_id
+        ? `Start from concept ${args.concept_id} (okf_show / ` +
+          "okf_graph), then follow links as needed.\n"
+        : "Find the relevant concepts first (okf_query / " +
+          "okf_catalog), then read them (okf_show).\n") +
+      "Cite every claim with its concept id. For each cited " +
+      "concept, surface its trust_tier (unverified, " +
+      "machine-confirmed, or human-reviewed), status, and " +
+      "is_stale; flag unverified or stale concepts explicitly " +
+      "and do not present them as settled fact. If the bundle " +
+      "does not answer the question, say so plainly and name " +
+      "what is missing instead of filling the gap from general " +
+      "knowledge.",
+  },
+  {
+    name: "trust-audit",
+    title: "Audit trust and staleness",
+    description:
+      "Audit trust tiers, lifecycle status, and staleness -- for " +
+      "one concept, or the whole bundle when no concept is given.",
+    arguments: [
+      {
+        name: "concept_id",
+        description:
+          "Optional concept id to audit (completion offers ids); " +
+          "omit for a bundle-wide audit.",
+        required: false,
+      },
+    ],
+    build: (args) =>
+      (args.concept_id
+        ? `Audit concept ${args.concept_id} in this OKF bundle: ` +
+          "call okf_trust and okf_show for it"
+        : "Audit this OKF bundle as a whole: call okf_trust " +
+          "for the summary and okf_catalog for per-concept " +
+          "records") +
+      ", and report trust_tier (unverified, machine-confirmed, " +
+      "or human-reviewed), status, and is_stale for " +
+      (args.concept_id ? "it" : "every concept") +
+      ". Group findings by tier, call out unverified, stale, " +
+      "draft, and deprecated concepts by id, and finish with " +
+      "the smallest set of re-verifications that would most " +
+      "raise confidence. Do not treat generated.by alone as " +
+      "verification; only verification events earn a tier.",
+  },
+  {
+    name: "compare-concepts",
+    title: "Compare two concepts",
+    description:
+      "Compare two concepts side by side: metadata, trust, " +
+      "links, and where they agree or conflict.",
+    arguments: [
+      {
+        name: "concept_a",
+        description: "First concept id (completion offers ids).",
+        required: true,
+      },
+      {
+        name: "concept_b",
+        description: "Second concept id (completion offers ids).",
+        required: true,
+      },
+    ],
+    build: (args) =>
+      `Compare concepts ${args.concept_a} and ${args.concept_b} ` +
+      "in this OKF bundle. Read both (okf_show with body), " +
+      "check both (okf_trust), and traverse their links " +
+      "(okf_graph / okf_backlinks) for shared neighbours. " +
+      "Report: what each concept claims, where they agree, " +
+      "where they conflict or one supersedes the other, and " +
+      "each one's trust_tier, status, and is_stale. Cite " +
+      "concept ids for every claim and flag any claim that " +
+      "rests on an unverified or stale concept.",
+  },
+];
+
+export const PROMPT_NAMES = PROMPTS.map((prompt) => prompt.name);
+
+export function listPrompts() {
+  return PROMPTS.map(({ name, title, description, arguments: args }) => ({
+    name,
+    title,
+    description,
+    arguments: args.map((arg) => ({ ...arg })),
+  }));
+}
+
+export function getPrompt(name, args) {
+  const prompt = PROMPTS.find((candidate) => candidate.name === name);
+  if (!prompt) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      `Unknown prompt: ${JSON.stringify(name)} ` +
+        `(available: ${PROMPT_NAMES.join(", ")})`,
+    );
+  }
+  if (args === undefined || args === null) args = {};
+  if (typeof args !== "object" || Array.isArray(args)) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      `prompts/get ${name}: arguments must be an object`,
+    );
+  }
+  const allowed = prompt.arguments.map((arg) => arg.name);
+  for (const key of Object.keys(args)) {
+    if (!allowed.includes(key)) {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `prompts/get ${name}: unknown argument ` +
+          `${JSON.stringify(key)} (allowed: ${allowed.join(", ")})`,
+      );
+    }
+  }
+  const values = {};
+  for (const arg of prompt.arguments) {
+    const value = args[arg.name];
+    if (value === undefined || value === null || value === "") {
+      if (arg.required) {
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          `prompts/get ${name}: ${arg.name} is required (string)`,
+        );
+      }
+      continue;
+    }
+    if (typeof value !== "string") {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `prompts/get ${name}: ${arg.name} must be a string`,
+      );
+    }
+    values[arg.name] = value;
+  }
+  return {
+    description: prompt.description,
+    messages: [
+      {
+        role: "user",
+        content: { type: "text", text: prompt.build(values) },
+      },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------
+// Completion: concept-id completion for prompt arguments and the
+// okf://concept/{+conceptId} resource template. Prefix matches
+// first, then substring matches, both sorted by id; at most 100
+// values (the spec cap), with total/hasMore reporting the rest.
+// ---------------------------------------------------------------------
+
+const COMPLETION_LIMIT = 100;
+const COMPLETABLE_PROMPT_ARGUMENTS = {
+  "answer-with-citations": ["concept_id"],
+  "trust-audit": ["concept_id"],
+  "compare-concepts": ["concept_a", "concept_b"],
+};
+
+export function completeArgument(ctx, params) {
+  const ref = params?.ref;
+  const argument = params?.argument;
+  if (
+    !ref ||
+    typeof ref !== "object" ||
+    Array.isArray(ref) ||
+    !argument ||
+    typeof argument !== "object" ||
+    Array.isArray(argument) ||
+    typeof argument.name !== "string" ||
+    typeof argument.value !== "string"
+  ) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      "completion/complete requires params.ref and " +
+        "params.argument { name, value } (strings)",
+    );
+  }
+  let completable = false;
+  if (ref.type === "ref/prompt") {
+    if (!PROMPT_NAMES.includes(ref.name)) {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `Unknown prompt: ${JSON.stringify(ref.name)} ` +
+          `(available: ${PROMPT_NAMES.join(", ")})`,
+      );
+    }
+    completable = (COMPLETABLE_PROMPT_ARGUMENTS[ref.name] ?? []).includes(
+      argument.name,
+    );
+  } else if (ref.type === "ref/resource") {
+    if (ref.uri !== "okf://concept/{+conceptId}") {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `Unknown resource template: ${JSON.stringify(ref.uri)}`,
+      );
+    }
+    completable = argument.name === "conceptId";
+  } else {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      `completion/complete: unknown ref type ${JSON.stringify(ref.type)}`,
+    );
+  }
+  if (!completable) {
+    return { completion: { values: [], total: 0, hasMore: false } };
+  }
+  const needle = argument.value.toLowerCase();
+  // catalog() is sorted by id in both implementations; keep that
+  // order (no re-sort) so completion order matches Python exactly.
+  const ids = api
+    .catalog(ctx.root, { cacheDir: ctx.cacheDir })
+    .map((record) => record.id);
+  const prefix = ids.filter((id) => id.toLowerCase().startsWith(needle));
+  const substring = ids.filter(
+    (id) =>
+      !id.toLowerCase().startsWith(needle) &&
+      id.toLowerCase().includes(needle),
+  );
+  const matches = [...prefix, ...substring];
+  const values = matches.slice(0, COMPLETION_LIMIT);
+  return {
+    completion: {
+      values,
+      total: matches.length,
+      hasMore: matches.length > values.length,
+    },
+  };
+}
