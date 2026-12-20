@@ -1,5 +1,7 @@
 # OKF Runtime
 
+<!-- mcp-name: io.github.spomytkin/okf-runtime -->
+
 [![CI](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml/badge.svg)](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml)
 [![npm](https://img.shields.io/npm/v/okf-runtime.svg)](https://www.npmjs.com/package/okf-runtime)
 [![PyPI](https://img.shields.io/pypi/v/okf-runtime.svg)](https://pypi.org/project/okf-runtime/)

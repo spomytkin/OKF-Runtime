@@ -33,6 +33,7 @@ export function composeBundle(index, topic, options = {}) {
     forwardLinks = null,
     reverseLinks = null,
     warnings = null,
+    cacheDir = null,
   } = options;
   const startId = resolveTopic(index, topic);
   const forward = forwardLinks ?? index.forwardLinks;
@@ -75,7 +76,10 @@ export function composeBundle(index, topic, options = {}) {
   if (outputDir) {
     destination = resolveFsPath(String(outputDir));
   } else {
-    const composeCache = path.join(index.root, ".cache", "compositions");
+    const cacheRoot = cacheDir
+      ? resolveFsPath(String(cacheDir))
+      : path.join(index.root, ".cache");
+    const composeCache = path.join(cacheRoot, "compositions");
     destination = path.join(
       composeCache,
       `okf-compose-${randomUUID().replaceAll("-", "")}`,

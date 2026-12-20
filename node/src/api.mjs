@@ -276,6 +276,7 @@ export function compose(root, topic, options = {}) {
     forwardLinks: forward,
     reverseLinks: reverse,
     warnings,
+    cacheDir,
   });
 }
 

@@ -33,8 +33,10 @@
 //       str() in gh-86357 (backported to 3.12), so the Python side's
 //       quoting depends on the patch version (3.12.3 quoted, CI's
 //       3.12.16 unquoted); the Node CLI matches current CPython.
-//       Only relevant if a future case omits --output-dir (current cases all
-//       pass it, partly because the default writes under <root>/.cache).
+//       compose-samples-default-output-cache-dir omits --output-dir: with
+//       the harness's --cache-dir, default output lands under
+//       <CACHE>/compositions/ in both implementations (#21), so the
+//       fixture root stays untouched.
 // NOT normalized: key order is irrelevant only because JSON is parsed before
 // diffing; array order, stderr wording/quoting, YAML text, is_stale and any
 // other derived field must match exactly. (is_stale depends on the current

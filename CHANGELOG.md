@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-20
 
-### Fixed
-
-- `compose` now writes to the selected cache directory when no explicit
-  output directory is given (#21).
+Closure, projection, and ontology manifest/imports; MCP grows
+13 → 18 tools; OKF → Neo4j export recipe; `compose` cache-directory
+fix. Python remains canonical; versions move in lockstep across the
+Python package, the Node package, and the skill.
 
 ### Added
 
@@ -38,7 +38,6 @@
   matching, external ontologies marked and closure stopping
   there; counts exclude the start ontology. Bundles declaring
   no ontology sources get an empty list plus an explicit note.
-  (Current version remains 0.4.0; no version bump in this change.)
 - OKF → Neo4j export recipe (`examples/neo4j/export_neo4j.py`,
   `docs/NEO4J.md`): derive a disposable Neo4j query index from any OKF
   bundle — bundle stays source of truth in git, graph is re-derivable.
@@ -51,7 +50,6 @@
   frontmatter. Verified on the FIBO bundle (4,245 concepts → 16,269
   edges; FinancialInstrument descendants 615, CommercialLoans import
   closure 71).
-
 - PyPI publishing for the Python package (`okf-runtime`), via
   trusted publishing (`.github/workflows/pypi-publish.yml`, OIDC,
   no API token): the first release (0.4.0, matching npm) was
@@ -63,6 +61,19 @@
 - MCP Registry listing (`server.json`) now advertises the PyPI
   package (`uvx`) alongside the npm package (`npx`), and the
   README gains a PyPI badge next to the npm badge.
+- `mcp-name: io.github.spomytkin/okf-runtime` ownership marker
+  (HTML comment) in the README, required by MCP Registry
+  validation of the PyPI package.
+
+### Fixed
+
+- `compose` without `--output-dir` now writes under the selected
+  cache directory (`<cache-dir>/compositions/okf-compose-<id>`)
+  instead of always writing `<root>/.cache/compositions/` and
+  ignoring `--cache-dir` (#21). Python fix by @rajvveer (#38);
+  the Node port mirrors it, with a parity case covering
+  default-output compose. An explicit `--output-dir` still wins,
+  and the default (no `--cache-dir`) is unchanged.
 
 ## 0.4.0 — 2026-12-19
 

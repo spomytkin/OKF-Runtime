@@ -104,6 +104,29 @@ test("compose writes files and boundary.json, pulling in replacements", (t) => {
   }
 });
 
+test("compose default output honors the configured cache directory", (t) => {
+  const cacheDir = path.join(tempDir(t), "cache");
+  const result = api.compose(fixture("v03-bundle"), "concepts/deprecated", {
+    cacheDir,
+  });
+  assert.equal(
+    path.dirname(result.output_dir),
+    path.join(cacheDir, "compositions"),
+  );
+  assert.match(path.basename(result.output_dir), /^okf-compose-[0-9a-f]{32}$/);
+  assert.ok(fs.existsSync(path.join(result.output_dir, "boundary.json")));
+  for (const file of result.files) {
+    assert.ok(fs.existsSync(path.join(result.output_dir, file)), file);
+  }
+  // An explicit output directory still wins over the cache directory.
+  const outDir = path.join(tempDir(t), "explicit");
+  const explicit = api.compose(fixture("v03-bundle"), "concepts/deprecated", {
+    cacheDir,
+    outputDir: outDir,
+  });
+  assert.equal(explicit.output_dir, outDir);
+});
+
 test("exit codes and stderr shape for known errors", (t) => {
   const samples = fixture("samples");
 
