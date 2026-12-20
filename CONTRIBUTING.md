@@ -41,7 +41,10 @@ python -B -m unittest discover -s tests   # 60 tests, should all pass
 python -m okf_runtime.cli --help          # or: pip install -e .  →  okf --help
 ```
 
-There is no tagged release or PyPI package yet; install from git (see
+Releases are tagged on GitHub; the Node package publishes to npm and
+the Python package to PyPI (`pip install okf-runtime`, first publish
+via the `pypi-publish` workflow dispatch), both by trusted publishing
+on release. For development, install from git (see
 [INSTALL.md](INSTALL.md) for installing the agent skill).
 
 ## Pull requests
@@ -111,11 +114,10 @@ needs a fixture that reproduces it before the fix:
   and nothing in the runtime may come to require it. This is Phase 3 of
   [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md); discuss design
   in an issue first.
-- **Release packaging**: first tagged release and PyPI publication, with
-  release automation. Open design point: the wheel currently would not carry
-  `SKILL.md` and `references/`, so PyPI alone would not deliver the skill —
-  that needs a decision, not just plumbing. Start: `pyproject.toml`,
-  `CHANGELOG.md`, `INSTALL.md`.
+- **Release packaging**: done for npm and PyPI (trusted publishing on
+  GitHub release). Decided: the PyPI wheel does not carry `SKILL.md`
+  and `references/` — the skill installs from this repository via
+  skills tooling, and nothing reads those files from site-packages.
 - **Skill discovery layout**: a `skills/okf-runtime/` layout so
   `gh skill install` finds the skill (it does not discover a root
   `SKILL.md`), and plugin manifests (`.claude-plugin/`). Layout changes

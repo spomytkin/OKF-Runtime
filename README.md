@@ -13,7 +13,7 @@ OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledg
 ![OKF Runtime](docs/OKF-Runtime.png)
 
 ## Quickstart
-Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). With Node, no clone is needed: `npx -y okf-runtime --root <bundle> catalog` (published on npm), or serve a bundle to an MCP host with `npx -y okf-runtime mcp --root <bundle>` (see [docs/MCP.md](docs/MCP.md)). Python installs from git (no PyPI package yet):
+Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). With Node, no clone is needed: `npx -y okf-runtime --root <bundle> catalog` (published on npm), or serve a bundle to an MCP host with `npx -y okf-runtime mcp --root <bundle>` (see [docs/MCP.md](docs/MCP.md)). With Python, no clone is needed either: `uvx okf-runtime --root <bundle> catalog` or `pip install okf-runtime` (PyPI; the first publish lands via the `pypi-publish` workflow dispatch that follows this change — until that dispatch completes, install from git):
 ```bash
 git clone https://github.com/spomytkin/OKF-Runtime.git
 cd OKF-Runtime
@@ -43,7 +43,8 @@ See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `sh
 
 Both implementations also ship a read-only MCP server
 (`mcp --root <bundle>`, stdio, zero dependencies — via npm
-`npx -y okf-runtime mcp --root <bundle>`, or from a clone
+`npx -y okf-runtime mcp --root <bundle>`, via PyPI
+`uvx okf-runtime mcp --root <bundle>`, or from a clone
 `python3 -B -m okf_runtime.cli mcp --root <bundle>`): the
 13 read commands as `okf_`-prefixed tools, every concept as an
 `okf://concept/<id>` resource, and three citation/trust prompts,
