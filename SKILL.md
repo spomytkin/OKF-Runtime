@@ -253,7 +253,7 @@ Chain-walking is `show <id> --body` (the typed relation field and the correspond
 
 - **Frontmatter subset:** The dependency-free parser supports scalars, inline collections, indented mappings, list-of-dicts, and folded scalar continuations. It is not a complete YAML 1.2 implementation.
 - **Comma-Separated Lists:** A scalar `tags` value is ONE tag, never split on commas (e.g., `tags: legacy, posts` is the single tag `legacy, posts`) and will not match list queries like `tags=posts`. Use a YAML list for multiple tags.
-- **Cache Folder:** The tool automatically creates `.cache/` under the root, unless `--cache-dir` selects another directory — **except `compose` without `--output-dir`, which writes under `<root>/.cache/compositions/` and ignores `--cache-dir`** (runtime issue). The cache contains `manifest.json`, `metadata.json`, `links.json`, and `reverse_links.json`; it is safe to delete. To keep a bundle pristine, pass `--output-dir` to a scratch directory when composing (or run against a scratch copy), and add `.cache/` to the bundle repository's `.gitignore`.
+- **Cache Folder:** The runtime writes indexes to `<root>/.cache/` by default. Without `--output-dir`, `compose` also writes its bundles under `compositions/` in that cache. To keep a bundle pristine, set `--cache-dir` to a scratch directory outside the bundle. Use `--output-dir` to keep a composition when clearing the cache.
 
 ## References
 

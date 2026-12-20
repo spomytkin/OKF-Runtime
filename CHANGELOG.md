@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- `compose` now writes to the selected cache directory when no explicit
+  output directory is given (#21).
+
 ### Added
 
 - PyPI publishing for the Python package (`okf-runtime`), via

@@ -79,10 +79,6 @@ Small, well-scoped, and genuinely useful:
   `query title=<CamelCase>` lookups, then fall back to dumping the whole
   catalog. Evidence: docs/TESTING-ON-FIBO.md. Start:
   `okf_runtime/metadata.py`.
-- **`compose` should honor `--cache-dir` for its default output location.**
-  Today composing without `--output-dir` ignores `--cache-dir`, which
-  surprises users and agents alike. Start: `okf_runtime/compose.py`,
-  `okf_runtime/cli.py`.
 - **Worked examples in the docs.** One realistic example per command against
   a small bundle would lower the first-success barrier more than any feature.
   Start: `README.md`, `references/USAGE.md`, `tests/fixtures/`.

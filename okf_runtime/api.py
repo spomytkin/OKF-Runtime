@@ -115,7 +115,7 @@ def compose(
         forward, reverse = add_path_edges(index, forward)
     return compose_bundle(
         index, topic, output_dir=output_dir, depth=depth, min_trust=min_trust,
-        forward_links=forward, reverse_links=reverse, warnings=warnings,
+        forward_links=forward, reverse_links=reverse, warnings=warnings, cache_dir=cache_dir,
     )
 
 
