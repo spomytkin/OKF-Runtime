@@ -2,7 +2,18 @@
 
 ## Unreleased
 
-Nothing yet. Current release: 0.4.0 (below).
+### Added
+
+- PyPI publishing for the Python package (`okf-runtime`), via
+  trusted publishing (`.github/workflows/pypi-publish.yml`, OIDC,
+  no API token): manual dispatch publishes the current version
+  (0.4.0, matching npm) for the first release; GitHub releases
+  publish automatically after that. `uvx okf-runtime mcp --root
+  <bundle>` / `pip install okf-runtime` then work with no clone.
+  The wheel intentionally excludes `SKILL.md` and `references/`
+  (the skill installs from this repository). The MCP Registry
+  listing gains the PyPI package in a follow-up republish once
+  the first publish is live.
 
 ## 0.4.0 — 2026-12-19
 

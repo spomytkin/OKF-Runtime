@@ -10,9 +10,10 @@ Codex, or any other client) can discover, query, traverse, and
 trust-check a bundle without shelling out to the CLI.
 
 The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.spomytkin/okf-runtime) as `io.github.spomytkin/okf-runtime`
-(the listing currently points at the npm package; the Python
-server runs from a clone or a git install until a PyPI package
-exists).
+(the listing currently points at the npm package; a PyPI
+package for the Python server lands with the `pypi-publish`
+workflow dispatch, after which the listing gains it as a second
+package).
 
 Use whichever runtime the environment already has — do not install
 one just for this server. Both are hand-rolled JSON-RPC: stdio in
@@ -36,7 +37,10 @@ node node/bin/okf-runtime.mjs mcp --root <bundle>
 # Python, from a clone (no install needed):
 python3 -B -m okf_runtime.cli mcp --root <bundle>
 python3 -B -m okf_runtime.cli --root <bundle> mcp
-# Python, after `pip install -e .` from a clone:
+# Python, via PyPI (once the first publish dispatch lands):
+uvx okf-runtime mcp --root <bundle>
+pipx run okf-runtime mcp --root <bundle>
+# Python, after `pip install okf-runtime` (or `pip install -e .` from a clone):
 okf mcp --root <bundle>
 ```
 
@@ -102,8 +106,11 @@ claude mcp add okf -- python3 -B -m okf_runtime.cli mcp --root /path/to/bundle
 ```
 
 The `PYTHONPATH` entry points at the clone; drop it if the package
-is installed (`pip install -e .`), in which case the command can
-also be plain `okf` with args `["mcp", "--root", "/path/to/bundle"]`.
+is installed (`pip install okf-runtime`, or `pip install -e .` from
+a clone), in which case the command can also be plain `okf` with
+args `["mcp", "--root", "/path/to/bundle"]` — or use `uvx` with
+args `["okf-runtime", "mcp", "--root", "/path/to/bundle"]` and no
+install at all.
 For Codex, use the same command/args in `[mcp_servers.okf]`.
 
 ## Tools
@@ -357,5 +364,7 @@ legacy era and `-32602` in the modern era.
   sampling / roots / MCP logging (the bundle is re-scanned per
   call, so results are always current).
 - The MCP Registry listing (`server.json` at the repo root)
-  currently advertises only the npm package. The Python server is
-  not yet a registry package — that waits on a PyPI publish.
+  currently advertises only the npm package. The Python (PyPI)
+  package joins the listing in a follow-up republish once the
+  first PyPI publish is live (the registry validates that the
+  package exists).
