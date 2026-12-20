@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml/badge.svg)](https://github.com/spomytkin/OKF-Runtime/actions/workflows/evals.yml)
 [![npm](https://img.shields.io/npm/v/okf-runtime.svg)](https://www.npmjs.com/package/okf-runtime)
+[![PyPI](https://img.shields.io/pypi/v/okf-runtime.svg)](https://pypi.org/project/okf-runtime/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.spomytkin%2Fokf--runtime-6f42c1.svg)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.spomytkin/okf-runtime)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
@@ -13,7 +14,7 @@ OKF Runtime is a lightweight, deterministic consumption engine for Open Knowledg
 ![OKF Runtime](docs/OKF-Runtime.png)
 
 ## Quickstart
-Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). With Node, no clone is needed: `npx -y okf-runtime --root <bundle> catalog` (published on npm), or serve a bundle to an MCP host with `npx -y okf-runtime mcp --root <bundle>` (see [docs/MCP.md](docs/MCP.md)). With Python, no clone is needed either: `uvx okf-runtime --root <bundle> catalog` or `pip install okf-runtime` (PyPI; the first publish lands via the `pypi-publish` workflow dispatch that follows this change — until that dispatch completes, install from git):
+Requires Python 3.10+ or Node.js 18+ and nothing else — zero dependencies either way; the two implementations are interchangeable (see [docs/NODE.md](docs/NODE.md)). With Node, no clone is needed: `npx -y okf-runtime --root <bundle> catalog` (published on npm), or serve a bundle to an MCP host with `npx -y okf-runtime mcp --root <bundle>` (see [docs/MCP.md](docs/MCP.md)). With Python, no clone is needed either: `uvx okf-runtime --root <bundle> catalog` or `pip install okf-runtime` (published on PyPI). From a clone:
 ```bash
 git clone https://github.com/spomytkin/OKF-Runtime.git
 cd OKF-Runtime

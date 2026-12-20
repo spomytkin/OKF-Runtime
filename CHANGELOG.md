@@ -6,14 +6,15 @@
 
 - PyPI publishing for the Python package (`okf-runtime`), via
   trusted publishing (`.github/workflows/pypi-publish.yml`, OIDC,
-  no API token): manual dispatch publishes the current version
-  (0.4.0, matching npm) for the first release; GitHub releases
-  publish automatically after that. `uvx okf-runtime mcp --root
-  <bundle>` / `pip install okf-runtime` then work with no clone.
-  The wheel intentionally excludes `SKILL.md` and `references/`
-  (the skill installs from this repository). The MCP Registry
-  listing gains the PyPI package in a follow-up republish once
-  the first publish is live.
+  no API token): the first release (0.4.0, matching npm) was
+  published by manual dispatch; GitHub releases publish
+  automatically after that. `uvx okf-runtime mcp --root <bundle>`
+  / `pip install okf-runtime` work with no clone. The wheel
+  intentionally excludes `SKILL.md` and `references/` (the skill
+  installs from this repository).
+- MCP Registry listing (`server.json`) now advertises the PyPI
+  package (`uvx`) alongside the npm package (`npx`), and the
+  README gains a PyPI badge next to the npm badge.
 
 ## 0.4.0 — 2026-12-19
 
