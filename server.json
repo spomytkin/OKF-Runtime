@@ -33,6 +33,30 @@
         }
       ],
       "runtimeHint": "npx"
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "okf-runtime",
+      "version": "0.4.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the MCP server (stdio)."
+        },
+        {
+          "type": "named",
+          "name": "--root",
+          "isRequired": true,
+          "description": "Path to the OKF bundle root to serve (read-only).",
+          "format": "filepath",
+          "placeholder": "/path/to/bundle"
+        }
+      ],
+      "runtimeHint": "uvx"
     }
   ]
 }

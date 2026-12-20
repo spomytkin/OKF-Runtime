@@ -42,9 +42,8 @@ python -m okf_runtime.cli --help          # or: pip install -e .  →  okf --hel
 ```
 
 Releases are tagged on GitHub; the Node package publishes to npm and
-the Python package to PyPI (`pip install okf-runtime`, first publish
-via the `pypi-publish` workflow dispatch), both by trusted publishing
-on release. For development, install from git (see
+the Python package to PyPI (`pip install okf-runtime`), both by
+trusted publishing on release. For development, install from git (see
 [INSTALL.md](INSTALL.md) for installing the agent skill).
 
 ## Pull requests

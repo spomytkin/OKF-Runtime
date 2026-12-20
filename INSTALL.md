@@ -11,9 +11,9 @@ uses only the Python standard library, so there is no `pip install` step,
 and **no Node.js is required**.
 
 This page installs the *skill* (this repository, including `SKILL.md`).
-The runtime alone also publishes to PyPI as `okf-runtime`
-(`pip install okf-runtime`, or `uvx okf-runtime ...` with no install;
-first publish lands via the `pypi-publish` workflow dispatch). The
+The runtime alone is also published on PyPI as `okf-runtime`
+(`pip install okf-runtime`, or `uvx okf-runtime ...` with no install).
+The
 PyPI wheel deliberately excludes `SKILL.md` and `references/` — the
 skill installs from this repository, not from site-packages.
 
