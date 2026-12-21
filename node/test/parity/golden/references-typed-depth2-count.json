@@ -1,0 +1,21 @@
+{
+  "id": "references-typed-depth2-count",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "references",
+    "thing",
+    "--depth",
+    "2",
+    "--count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 2,
+    "start": "thing"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

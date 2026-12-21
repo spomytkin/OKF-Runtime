@@ -1,0 +1,42 @@
+{
+  "id": "catalog-typed-fields",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--fields",
+    "id,title,missing"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "animal",
+      "missing": null,
+      "title": "Animal"
+    },
+    {
+      "id": "dog",
+      "missing": null,
+      "title": "Dog"
+    },
+    {
+      "id": "owner",
+      "missing": null,
+      "title": "Owner"
+    },
+    {
+      "id": "puppy",
+      "missing": null,
+      "title": "Puppy"
+    },
+    {
+      "id": "thing",
+      "missing": null,
+      "title": "Thing"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

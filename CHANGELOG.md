@@ -4,6 +4,37 @@
 
 ### Added
 
+- Typed-edge closure commands `ancestors` / `descendants` /
+  `references` (Python + Node + MCP `okf_ancestors` /
+  `okf_descendants` / `okf_references`; 18 MCP tools total): a
+  metadata string exactly equal to another concept's `resource`
+  IRI is an edge via its key path (provenance subtrees excluded),
+  body links are `via=body`, and external IRI parents appear as
+  external nodes. Default parent fields end `subclass-of` /
+  `subproperty-of` or equal `parent`/`parents`/`broader`;
+  `--via` overrides. `references` defines direct referencing
+  concepts (all edge types, deduplicated, depth 1 by default).
+- Output projection: `--fields a,b,c` / `--count` /
+  `--titles-only` on `catalog` and `query`, `--count` /
+  `--titles-only` (plus `--fields` on closure) on
+  `ancestors`/`descendants`/`references`/`imports`, and
+  `fields`/`count`/`titles_only` MCP arguments. Precedence:
+  count > titles-only > fields > `--short`.
+- In-process index memoization for long-lived consumers (the MCP
+  server, library callers): the loaded index and derived
+  typed-edge/ontology views are reused across calls, validated
+  against the cache manifest and source mtimes on every call;
+  cache-freshness scanning no longer resolves every file path.
+- Ontology `manifest` and `imports` commands (+ MCP
+  `okf_manifest` / `okf_imports`, with `fields`/`count`/
+  `titles_only` projection): ontologies derived from
+  concepts' `sources[].resource` grouping, imports from
+  `*-imports` / `imports` metadata, trailing-slash-insensitive
+  matching, external ontologies marked and closure stopping
+  there; counts exclude the start ontology. Bundles declaring
+  no ontology sources get an empty list plus an explicit note.
+  (Current version remains 0.4.0; no version bump in this change.)
+
 - PyPI publishing for the Python package (`okf-runtime`), via
   trusted publishing (`.github/workflows/pypi-publish.yml`, OIDC,
   no API token): the first release (0.4.0, matching npm) was

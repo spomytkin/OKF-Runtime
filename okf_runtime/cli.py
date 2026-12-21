@@ -44,6 +44,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _add_projection(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--fields", help="Comma-separated fields to project.")
+    parser.add_argument("--count", action="store_true", help="Only report the count.")
+    parser.add_argument("--titles-only", action="store_true", help="Only list titles.")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="okf", description="Deterministic runtime for OKF bundles.")
     parser.add_argument("--root", default=".", help="Bundle root or scan root.")
@@ -56,9 +62,11 @@ def build_parser() -> argparse.ArgumentParser:
     catalog_parser = subparsers.add_parser("catalog")
     catalog_parser.add_argument("--verbose", action="store_true", help="Include links and backlinks.")
     catalog_parser.add_argument("--short", action="store_true", help="Only include id, path, type, and title.")
+    _add_projection(catalog_parser)
 
     query_parser = subparsers.add_parser("query")
     query_parser.add_argument("filters", nargs="*", help="Metadata filters as key=value.")
+    _add_projection(query_parser)
 
     show_parser = subparsers.add_parser("show")
     show_parser.add_argument("concept_id")
@@ -77,6 +85,19 @@ def build_parser() -> argparse.ArgumentParser:
     graph_parser.add_argument("--via", action="append", default=[], help="Traverse edges with this source key path (repeatable).")
     graph_parser.add_argument("--path-edges", action=argparse.BooleanOptionalAction, default=None)
 
+    for name in ("ancestors", "descendants", "references"):
+        closure_parser = subparsers.add_parser(name)
+        closure_parser.add_argument("concept_id")
+        closure_parser.add_argument(
+            "--depth", type=int, default=1 if name == "references" else None,
+            help="Max distance (default: 1 for references, unlimited otherwise).",
+        )
+        closure_parser.add_argument(
+            "--via", action="append", default=[],
+            help="Only traverse edges via this key path or suffix (repeatable).",
+        )
+        _add_projection(closure_parser)
+
     compose_parser = subparsers.add_parser("compose")
     compose_parser.add_argument("topic")
     compose_parser.add_argument("--output-dir")
@@ -91,6 +112,14 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("lint-links")
     subparsers.add_parser("verify-sources")
     subparsers.add_parser("bundle-info")
+    manifest_parser = subparsers.add_parser("manifest")
+    _add_projection(manifest_parser)
+    imports_parser = subparsers.add_parser("imports")
+    imports_parser.add_argument("selector", nargs="?", help="Ontology resource or unique substring.")
+    imports_parser.add_argument("--closure", action="store_true", help="Transitive import closure.")
+    imports_parser.add_argument("--count", action="store_true", help="Only report the count.")
+    imports_parser.add_argument("--titles-only", action="store_true", help="Only list ontology resources.")
+    imports_parser.add_argument("--fields", help="Comma-separated fields to project.")
     subparsers.add_parser("conformance")
     subparsers.add_parser("computations")
 
@@ -113,10 +142,18 @@ def run_command(args: argparse.Namespace) -> Any:
     if args.command == "discover":
         return api.discover(args.root)
     if args.command == "catalog":
-        records = api.catalog(args.root, include_links=args.verbose, cache_dir=args.cache_dir)
+        records = api.catalog(
+            args.root, include_links=args.verbose, cache_dir=args.cache_dir,
+            fields=args.fields, count=args.count, titles_only=args.titles_only,
+        )
+        if args.count or args.titles_only or args.fields:
+            return records
         return short_catalog(records) if args.short else records
     if args.command == "query":
-        return api.query(args.root, cache_dir=args.cache_dir, **parse_filters(args.filters))
+        return api.query(
+            args.root, parse_filters(args.filters), cache_dir=args.cache_dir,
+            fields=args.fields, count=args.count, titles_only=args.titles_only,
+        )
     if args.command == "show":
         return api.show(args.root, args.concept_id, include_body=args.body, cache_dir=args.cache_dir)
     if args.command == "links":
@@ -125,6 +162,12 @@ def run_command(args: argparse.Namespace) -> Any:
         return api.backlinks(args.root, args.concept_id, cache_dir=args.cache_dir)
     if args.command == "graph":
         return api.graph(args.root, args.concept_id, depth=args.depth, resolve_resources=args.resolve_resources, cache_dir=args.cache_dir, via=args.via or None, path_edges=args.path_edges)
+    if args.command in ("ancestors", "descendants", "references"):
+        return getattr(api, args.command)(
+            args.root, args.concept_id, depth=args.depth,
+            via=args.via or None, fields=args.fields, count=args.count,
+            titles_only=args.titles_only, cache_dir=args.cache_dir,
+        )
     if args.command == "compose":
         return api.compose(args.root, args.topic, output_dir=args.output_dir, depth=args.depth, min_trust=args.min_trust, resolve_resources=args.resolve_resources, cache_dir=args.cache_dir, path_edges=args.path_edges)
     if args.command == "trust":
@@ -135,6 +178,17 @@ def run_command(args: argparse.Namespace) -> Any:
         return api.verify_sources(args.root, cache_dir=args.cache_dir)
     if args.command == "bundle-info":
         return api.bundle_info(args.root, cache_dir=args.cache_dir)
+    if args.command == "manifest":
+        return api.manifest(
+            args.root, cache_dir=args.cache_dir, fields=args.fields,
+            count=args.count, titles_only=args.titles_only,
+        )
+    if args.command == "imports":
+        return api.imports(
+            args.root, args.selector, closure=args.closure,
+            count=args.count, titles_only=args.titles_only,
+            fields=args.fields, cache_dir=args.cache_dir,
+        )
     if args.command == "conformance":
         return api.conformance(args.root, cache_dir=args.cache_dir)
     if args.command == "computations":

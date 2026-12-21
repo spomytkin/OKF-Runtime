@@ -1,0 +1,38 @@
+{
+  "id": "query-typed-fields",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "type=Class",
+    "--fields",
+    "id,metadata.resource"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    {
+      "id": "animal",
+      "metadata.resource": "https://example.org/onto/core/Animal"
+    },
+    {
+      "id": "dog",
+      "metadata.resource": "https://example.org/onto/animals/Dog"
+    },
+    {
+      "id": "owner",
+      "metadata.resource": "https://example.org/onto/animals/Owner"
+    },
+    {
+      "id": "puppy",
+      "metadata.resource": "https://example.org/onto/animals/Puppy"
+    },
+    {
+      "id": "thing",
+      "metadata.resource": "https://example.org/onto/core/Thing"
+    }
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

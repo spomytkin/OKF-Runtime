@@ -1,0 +1,25 @@
+{
+  "id": "ancestors-typed-titles",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "ancestors",
+    "puppy",
+    "--titles-only"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 4,
+    "start": "puppy",
+    "titles": [
+      "Dog",
+      "Animal",
+      "Thing",
+      "https://example.org/external/Root"
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

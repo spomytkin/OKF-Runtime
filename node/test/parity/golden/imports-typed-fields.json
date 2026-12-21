@@ -1,0 +1,29 @@
+{
+  "id": "imports-typed-fields",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "--fields",
+    "resource,concept_count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "closure": false,
+    "count": 2,
+    "ontologies": [
+      {
+        "concept_count": 3,
+        "resource": "https://example.org/onto/animals"
+      },
+      {
+        "concept_count": 2,
+        "resource": "https://example.org/onto/core"
+      }
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

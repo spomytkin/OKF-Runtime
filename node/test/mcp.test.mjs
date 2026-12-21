@@ -1,5 +1,5 @@
 // MCP server tests: golden transcripts for both protocol eras
-// (legacy initialize, modern 2026-07-28 stateless), the 13-tool
+// (legacy initialize, modern 2026-07-28 stateless), the 18-tool
 // read-only surface, resources, error semantics, and entry grammar.
 // Each test spawns the real bin over stdio against repo fixtures.
 import assert from "node:assert/strict";
@@ -232,7 +232,7 @@ test("modern era: bare discover + stateless _meta transcript", async (t) => {
   await server.close();
 });
 
-test("tools/list: exactly the 13 read-only tools, no compose", async (t) => {
+test("tools/list: exactly the 18 read-only tools, no compose", async (t) => {
   const server = startServer(t, ["--root", fixture("samples"), "mcp"]);
   await server.initialize();
   const { result } = await server.request("tools/list");
@@ -246,10 +246,15 @@ test("tools/list: exactly the 13 read-only tools, no compose", async (t) => {
       "okf_links",
       "okf_backlinks",
       "okf_graph",
+      "okf_ancestors",
+      "okf_descendants",
+      "okf_references",
       "okf_trust",
       "okf_lint_links",
       "okf_verify_sources",
       "okf_bundle_info",
+      "okf_manifest",
+      "okf_imports",
       "okf_conformance",
       "okf_computations",
     ],
@@ -371,7 +376,7 @@ test("prompts/get, completion/complete, progress, cache hints", async (t) => {
   await modern.close();
 });
 
-test("tools/call: all 13 tools against fixtures, structuredContent shape", async (t) => {
+test("tools/call: all 18 tools against fixtures, structuredContent shape", async (t) => {
   const server = startServer(t, ["--root", fixture("samples"), "mcp"]);
   await server.initialize();
 
@@ -445,6 +450,33 @@ test("tools/call: all 13 tools against fixtures, structuredContent shape", async
   assert.equal(info.structuredContent.okf_version, "0.2");
   const conformance = await server.callTool("okf_conformance", {});
   assert.equal(typeof conformance.structuredContent.conformant, "boolean");
+
+  for (const name of ["okf_ancestors", "okf_descendants", "okf_references"]) {
+    const result = await server.callTool(name, {
+      concept_id: "concepts/okf_runtime",
+      count: true,
+    });
+    assert.equal(result.isError, false, name);
+    assert.equal(result.structuredContent.start, "concepts/okf_runtime", name);
+    assert.equal(typeof result.structuredContent.count, "number", name);
+  }
+  const manifest = await server.callTool("okf_manifest", {});
+  assert.ok("ontologies" in manifest.structuredContent);
+  assert.ok("totals" in manifest.structuredContent);
+  const imports = await server.callTool("okf_imports", { count: true });
+  assert.equal(typeof imports.structuredContent.count, "number");
+  const projected = await server.callTool("okf_catalog", { count: true });
+  assert.ok(projected.structuredContent.count > 0);
+  const queried = await server.callTool("okf_query", {
+    filters: { type: "Metric" },
+    fields: ["id", "title"],
+  });
+  assert.ok(
+    queried.structuredContent.results.every(
+      (record) =>
+        Object.keys(record).sort().join(",") === "id,title",
+    ),
+  );
 
   await server.close();
 });
@@ -620,7 +652,7 @@ test("malformed input, batching, notifications, pre-initialize", async (t) => {
 
   await server.initialize();
   const tools = await server.request("tools/list");
-  assert.equal(tools.result.tools.length, 13);
+  assert.equal(tools.result.tools.length, 18);
   assert.equal(await server.close(), 0);
 });
 

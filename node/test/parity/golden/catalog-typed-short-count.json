@@ -1,0 +1,18 @@
+{
+  "id": "catalog-typed-short-count",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--short",
+    "--count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 5
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

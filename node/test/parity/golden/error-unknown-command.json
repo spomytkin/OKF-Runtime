@@ -14,5 +14,5 @@
   "exitCode": 2,
   "stdout": "",
   "stdoutIsJson": false,
-  "stderr": "usage: okf [-h] [--root ROOT] [--cache-dir CACHE_DIR] [--format {json,yaml}]\n           {discover,catalog,query,show,links,backlinks,graph,compose,trust,lint-links,verify-sources,bundle-info,conformance,computations,mcp}\n           ...\nokf: error: argument command: invalid choice: 'frobnicate' (choose from discover, catalog, query, show, links, backlinks, graph, compose, trust, lint-links, verify-sources, bundle-info, conformance, computations, mcp)\n"
+  "stderr": "usage: okf [-h] [--root ROOT] [--cache-dir CACHE_DIR] [--format {json,yaml}]\n           {discover,catalog,query,show,links,backlinks,graph,ancestors,descendants,references,compose,trust,lint-links,verify-sources,bundle-info,manifest,imports,conformance,computations,mcp}\n           ...\nokf: error: argument command: invalid choice: 'frobnicate' (choose from discover, catalog, query, show, links, backlinks, graph, ancestors, descendants, references, compose, trust, lint-links, verify-sources, bundle-info, manifest, imports, conformance, computations, mcp)\n"
 }

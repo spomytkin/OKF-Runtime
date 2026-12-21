@@ -32,15 +32,32 @@ export const LINKS_FILE = "links.json";
 export const REVERSE_LINKS_FILE = "reverse_links.json";
 export const CACHE_SCHEMA_VERSION = 4;
 
+// In-process memo of the last loaded index per (root, cache dir),
+// mirroring okf_runtime/cache.py: long-lived consumers (the MCP
+// server) would otherwise re-parse the whole JSON cache per call.
+// Validated on every call -- the on-disk cache must still be fresh
+// and its manifest unchanged since the index was loaded. Callers
+// must treat the returned index as read-only.
+const INDEX_MEMO = new Map();
+
 export function loadOrRebuild(root, cacheDir = null) {
   const rootPath = scanner.normalizeRoot(root);
   const selectedCache = cacheDir
     ? resolveFsPath(String(cacheDir))
     : path.join(rootPath, CACHE_DIR_NAME);
+  const key = `${rootPath}\0${selectedCache}`;
   if (isCacheFresh(rootPath, selectedCache)) {
-    return loadCache(rootPath, false, selectedCache);
+    const manifestText = readTextUtf8(path.join(selectedCache, MANIFEST_FILE));
+    const memo = INDEX_MEMO.get(key);
+    if (memo && memo.manifestText === manifestText) return memo.index;
+    const index = loadCache(rootPath, false, selectedCache);
+    INDEX_MEMO.set(key, { manifestText, index });
+    return index;
   }
-  return rebuildCache(rootPath, selectedCache);
+  const index = rebuildCache(rootPath, selectedCache);
+  const manifestText = readTextUtf8(path.join(selectedCache, MANIFEST_FILE));
+  INDEX_MEMO.set(key, { manifestText, index });
+  return index;
 }
 
 export function isCacheFresh(root, cacheDir = null) {
