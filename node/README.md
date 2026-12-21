@@ -1,5 +1,7 @@
 # OKF Runtime (Node.js)
 
+<!-- mcp-name: io.github.spomytkin/okf-runtime -->
+
 Zero-dependency Node.js (≥ 18) implementation of the OKF Runtime,
 behaviorally matching the Python implementation in
 [spomytkin/OKF-Runtime](https://github.com/spomytkin/OKF-Runtime):

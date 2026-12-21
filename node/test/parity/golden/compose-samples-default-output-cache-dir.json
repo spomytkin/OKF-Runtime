@@ -1,0 +1,38 @@
+{
+  "id": "compose-samples-default-output-cache-dir",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "compose",
+    "posts_questions"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "boundary_links": [
+      {
+        "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/authentication.md",
+        "from": "bundles/acme_retail/payments/payment-processing.md",
+        "missing_target": "authentication.md"
+      },
+      {
+        "absolute_source": "<REPO>/tests/fixtures/samples/bundles/acme_retail/payments/payment-risk.md",
+        "from": "bundles/acme_retail/payments/payment-processing.md",
+        "missing_target": "payment-risk.md"
+      }
+    ],
+    "composed_topic": "posts_questions",
+    "depth": 1,
+    "files": [
+      "bundles/acme_retail/payments/payment-processing.md",
+      "bundles/stackoverflow/tables/posts_questions.md"
+    ],
+    "min_trust": null,
+    "output_dir": "<CACHE>/compositions/okf-compose-<UUID>",
+    "source_bundle_root": "<REPO>/tests/fixtures/samples",
+    "start_id": "bundles/stackoverflow/tables/posts_questions"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}
