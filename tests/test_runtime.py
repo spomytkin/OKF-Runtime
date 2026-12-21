@@ -79,6 +79,22 @@ Customer rows.
         issues = api.lint_links(self.root)
         self.assertTrue(any(issue["type"] == "broken_link" for issue in issues))
 
+    def test_compose_output_location(self) -> None:
+        cache = self.workspace_tmp / "shared-cache"
+        explicit = self.workspace_tmp / "explicit"
+        for cache_dir, output_dir in ((cache, None), (None, None), (cache, explicit)):
+            with self.subTest(cache_dir=cache_dir, output_dir=output_dir):
+                result = api.compose(self.root, "orders", cache_dir=cache_dir, output_dir=output_dir)
+                destination = Path(result["output_dir"])
+                if output_dir is None:
+                    base = cache_dir or self.root / ".cache"
+                    self.assertEqual(destination.parent, base.resolve() / "compositions")
+                    self.assertTrue(destination.name.startswith("okf-compose-"))
+                else:
+                    self.assertEqual(destination, explicit.resolve())
+                self.assertTrue((destination / "tables" / "orders.md").is_file())
+                self.assertTrue((destination / "boundary.json").is_file())
+
     def test_show_body_and_compose(self) -> None:
         shown = api.show(self.root, "tables/orders", include_body=True)
         self.assertIn("# Schema", shown["body"])

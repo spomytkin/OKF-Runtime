@@ -25,6 +25,7 @@ def compose_bundle(
     forward_links: dict[str, list[dict[str, Any]]] | None = None,
     reverse_links: dict[str, list[dict[str, Any]]] | None = None,
     warnings: list[dict[str, Any]] | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     start_id = resolve_topic(index, topic)
     forward = forward_links if forward_links is not None else index.forward_links
@@ -63,8 +64,8 @@ def compose_bundle(
     if output_dir:
         destination = Path(output_dir).expanduser().resolve()
     else:
-        compose_cache = index.root / ".cache" / "compositions"
-        destination = compose_cache / f"okf-compose-{uuid.uuid4().hex}"
+        cache_root = Path(cache_dir).expanduser().resolve() if cache_dir else index.root / ".cache"
+        destination = cache_root / "compositions" / f"okf-compose-{uuid.uuid4().hex}"
     destination.mkdir(parents=True, exist_ok=True)
 
     copied: list[str] = []

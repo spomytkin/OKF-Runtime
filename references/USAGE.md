@@ -217,7 +217,7 @@ With an explicit output directory:
 python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questions --output-dir .cache\demo-compose
 ```
 
-Compose copies selected source markdown files unchanged and writes `boundary.json` describing selected files and links that point outside the composed set. Without `--output-dir`, the composed bundle is written to a new `okf-compose-<id>` directory under `<root>/.cache/compositions/`; `--cache-dir` selects the index cache only and does not move compose output.
+Compose copies selected source markdown files unchanged and writes `boundary.json` describing selected files and links that point outside the composed set. Without `--output-dir`, the composed bundle is written to `<cache-dir>/compositions/okf-compose-<id>`. The cache directory defaults to `<root>/.cache`. An explicit `--output-dir` always takes precedence.
 
 Require a minimum derived trust tier when composing:
 
@@ -362,7 +362,7 @@ The runtime writes derived files under `.cache/` inside the root, or under the d
 - `links.json`
 - `reverse_links.json`
 
-Default `compose` output additionally goes under `<root>/.cache/compositions/` regardless of `--cache-dir` (see the `compose` section).
+Default `compose` output also goes under the selected cache directory, in `compositions/` (see the `compose` section).
 
 The cache is disposable. Deleting `.cache/` does not delete source knowledge. The next retrieval command rebuilds it automatically.
 
