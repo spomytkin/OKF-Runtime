@@ -1,0 +1,17 @@
+{
+  "id": "ancestors-typed-depth-negative",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "ancestors",
+    "puppy",
+    "--depth",
+    "-1"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "depth must be >= 0\n"
+}

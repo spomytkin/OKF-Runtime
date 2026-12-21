@@ -1,0 +1,53 @@
+{
+  "id": "descendants-typed",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "descendants",
+    "thing"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 3,
+    "nodes": [
+      {
+        "distance": 1,
+        "external": false,
+        "id": "animal",
+        "resource": "https://example.org/onto/core/Animal",
+        "title": "Animal",
+        "type": "Class",
+        "via": [
+          "x-acme-subclass-of"
+        ]
+      },
+      {
+        "distance": 2,
+        "external": false,
+        "id": "dog",
+        "resource": "https://example.org/onto/animals/Dog",
+        "title": "Dog",
+        "type": "Class",
+        "via": [
+          "x-acme-subclass-of"
+        ]
+      },
+      {
+        "distance": 3,
+        "external": false,
+        "id": "puppy",
+        "resource": "https://example.org/onto/animals/Puppy",
+        "title": "Puppy",
+        "type": "Class",
+        "via": [
+          "parent"
+        ]
+      }
+    ],
+    "start": "thing"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

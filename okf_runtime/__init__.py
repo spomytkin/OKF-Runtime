@@ -1,33 +1,43 @@
 """Public API for OKF Runtime."""
 
 from .api import (
+    ancestors,
     backlinks,
     bundle_info,
     catalog,
     compose,
     computations,
     conformance,
+    descendants,
     discover,
     graph,
+    imports,
     lint_links,
     links,
+    manifest,
     query,
+    references,
     show,
     trust,
 )
 
 __all__ = [
+    "ancestors",
     "backlinks",
     "bundle_info",
     "catalog",
     "compose",
     "computations",
     "conformance",
+    "descendants",
     "discover",
     "graph",
+    "imports",
     "lint_links",
     "links",
+    "manifest",
     "query",
+    "references",
     "show",
     "trust",
 ]

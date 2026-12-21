@@ -1,0 +1,22 @@
+{
+  "id": "imports-typed-external",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "external/vocab"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "closure": false,
+    "count": 0,
+    "external": true,
+    "note": "external ontology: its imports are not defined in this bundle",
+    "ontologies": [],
+    "selector": "https://example.org/external/vocab/"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

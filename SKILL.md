@@ -51,7 +51,7 @@ The Node implementation is published on npm as `okf-runtime`, so `npx -y okf-run
 
 Command examples below use the Python invocation; substitute the Node entry point verbatim — the arguments are identical.
 
-MCP extra: if the host speaks MCP, either entry point can serve the bundle directly — `npx -y okf-runtime mcp --root <bundle>` (Node), `uvx okf-runtime mcp --root <bundle>` (Python via PyPI), `node node/bin/okf-runtime.mjs mcp --root <bundle>` (Node from a clone), or `python -B -m okf_runtime.cli mcp --root <bundle>` (Python from a clone) is a read-only MCP server (13 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, citation/trust prompts, trust tiers surfaced; no `compose`). Node can also serve Streamable HTTP: `npx -y okf-runtime mcp --root <bundle> --http` (loopback `127.0.0.1:8765`, endpoint `POST /mcp`, bearer token generated/printed to stderr unless `--http-token`/`OKF_MCP_TOKEN` is set). Prefer it when the host is already MCP-configured; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
+MCP extra: if the host speaks MCP, either entry point can serve the bundle directly — `npx -y okf-runtime mcp --root <bundle>` (Node), `uvx okf-runtime mcp --root <bundle>` (Python via PyPI), `node node/bin/okf-runtime.mjs mcp --root <bundle>` (Node from a clone), or `python -B -m okf_runtime.cli mcp --root <bundle>` (Python from a clone) is a read-only MCP server (18 `okf_` tools mapping the read commands, concepts as `okf://concept/<id>` resources, citation/trust prompts, trust tiers surfaced; no `compose`). Node can also serve Streamable HTTP: `npx -y okf-runtime mcp --root <bundle> --http` (loopback `127.0.0.1:8765`, endpoint `POST /mcp`, bearer token generated/printed to stderr unless `--http-token`/`OKF_MCP_TOKEN` is set). Prefer it when the host is already MCP-configured — it is warm (the loaded index is memoized in-process, validated against source mtimes per call), while each CLI call is a fresh process that re-reads the cache, which dominates latency on large bundles; otherwise the CLI commands below are equivalent. See `docs/MCP.md`.
 
 ### Global Flags
 - `--root <path>`: Directory containing OKF bundles. Defaults to `.`.
@@ -79,6 +79,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml catalog
 - **Flags**:
   - `--short`: Minimize tokens by listing only `id`, `path`, `type`, and `title` (plus `okf_version` when the bundle declares one).
   - `--verbose`: Includes forward links and backlinks in each record.
+  - `--fields a,b,c` / `--count` / `--titles-only`: project the output (also on `query` and the closure commands). `--fields` picks top-level record keys, `metadata.<key>`, or bare metadata keys (unknown → `null`). Precedence: `--count` > `--titles-only` > `--fields` > `--short`. Prefer `--count` for "how many" and `--fields id,title` over dumping full records.
 
 ### 3. `query`
 Filter concepts without loading markdown bodies. Matches are exact `key=value`. For lists (e.g., `tags`), matches succeed if the value is contained within the list.
@@ -115,7 +116,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples links bundles/stackov
 python -B -m okf_runtime.cli --root tests/fixtures/samples backlinks bundles/stackoverflow/tables/posts_questions
 ```
 
-The concept ID is optional: without it, each command returns the full forward/reverse link map for the bundle — large on big bundles, so prefer the per-concept form. Note `backlinks` sees body markdown links; references carried only in typed frontmatter fields need a `query` on that field (see the reverse-lookup recipe in Workflow C).
+The concept ID is optional: without it, each command returns the full forward/reverse link map for the bundle — large on big bundles, so prefer the per-concept form. Note `backlinks` sees body markdown links only; for references carried in typed frontmatter fields too, use `references` (section 7).
 
 ### 6. `graph`
 Build a deterministic neighborhood around a concept node. `--depth` defaults to `1`.
@@ -125,7 +126,19 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples graph bundles/stackov
 - Add `--resolve-resources` to opt in to edges when a frontmatter string exactly matches another concept's `resource` value.
 - Add `--path-edges` / `--no-path-edges` to include or exclude path-field edges (`resource`, `sources[].resource`, `computation`, `executor.resource`, `attester.resource`, `superseded_by` resolving to in-bundle concepts). Path edges default ON for v0.3 bundles and OFF for v0.2/unversioned bundles.
 
-### 7. `compose`
+### 7. `ancestors`, `descendants`, `references` (typed-edge closure)
+Transitive closure over typed frontmatter edges in one call — prefer these over walking parents hop by hop with `show`/`query`, and over `graph` for hierarchy questions.
+```powershell
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle ancestors puppy
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle descendants thing --titles-only
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle references animal --count
+```
+- An edge exists when a metadata string exactly equals another concept's `resource` IRI; `via` is its key path (e.g. `x-acme-subclass-of`). Own `resource` and the `sources`/`generated`/`verified` subtrees never create edges. Body links are `via=body`.
+- `ancestors`/`descendants` follow parent edges by default: key paths whose last segment ends `subclass-of`/`subproperty-of` or equals `parent`/`parents`/`broader`. `--via <key-or-suffix>` (repeatable) overrides; `--depth N` bounds (default unlimited). External IRI parents are included as `{id: null, resource, external: true}` nodes, so chain tops outside the bundle are visible, not silently cut.
+- `references` lists distinct concepts referencing the target through any typed edge or body link, deduplicated with sorted `via` lists; `--depth` defaults to 1 (direct references). This is the defined answer to "how many concepts reference X".
+- Nodes are `{id, title, type, resource, external, distance, via}` sorted by `(distance, id)`, in a `{start, count, nodes}` envelope. `--count` / `--titles-only` / `--fields` project it.
+
+### 8. `compose`
 Generate a temporary sub-bundle composed of relevant files centered on a topic or start concept, using radial graph pruning to respect token/context limits. `--depth` defaults to `1`.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questions --output-dir .cache\composed-output --depth 2
@@ -136,7 +149,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples compose posts_questio
 - Copies matched markdown files into the output directory.
 - Generates `boundary.json` at the root of the composed folder to identify dangling/external links mapping to their original source bundle locations.
 
-### 8. `trust`
+### 9. `trust`
 Summarize trust tiers, lifecycle status, stale concepts, and detected `okf_version`; pass a concept ID for its complete trust surface.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml trust
@@ -145,7 +158,7 @@ python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml trust b
 
 The per-concept trust surface includes `verified_current` and `verified_history` (events split by whether `verified[].at >= generated.at`), `stale_after_malformed` (an unparseable `stale_after` is never fresh), and `superseded_by_id` (the resolved concept id of the `superseded_by` path field, or `null`). An event missing `by` or `at` is ignored, with a warning. A `generated` entry without `at` means all events are current (documented choice).
 
-### 9. `lint-links`
+### 10. `lint-links`
 Check for broken internal links, anchor issues, parser errors, or unreachable orphan documents.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples lint-links
@@ -162,7 +175,7 @@ Run `lint-links` against the **full bundle root, never a slice** of it. On a sli
 
 On v0.2 bundles with bundle-root-absolute links, `graph` can also yield duplicate node ids (the root-prefixed path alongside the real concept id) — deduplicate by stripping the bundle-root prefix.
 
-### 10. `verify-sources`
+### 11. `verify-sources`
 Check each in-bundle `sources[].resource` path and compare `x-sha256` when present. Output includes checked, missing, and mismatched counts plus problem details.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/feature-bundle verify-sources
@@ -170,19 +183,28 @@ python -B -m okf_runtime.cli --root tests/fixtures/feature-bundle verify-sources
 
 On v0.3 bundles, a `sources[].resource` that resolves to no file may be a scope descriptor and is not flagged missing unless it starts with `/`, `./`, or `../` or ends in a file extension. On v0.2/unversioned bundles the previous counts are kept, including the bundle-root retry for bare paths.
 
-### 11. `bundle-info`
+### 12. `bundle-info`
 Report the bundle-root `index.md` metadata: `okf_version`, `title`, `description`, `license`, and any other root keys. When `license` is a path (rather than an SPDX expression), `license_path` gives the bundle-relative path.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples bundle-info
 ```
 
-### 12. `conformance`
+### 13. `manifest` and `imports`
+Ontology view derived from the bundle itself: ontologies are concepts' `sources[].resource` values, imports are the union of `*-imports`/`imports` metadata values.
+```powershell
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle manifest
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle imports animals --closure --count
+```
+- `manifest` returns `{bundle_info, ontologies: [{resource, concept_count, type_counts, imports, external_imports}], totals}`; on large bundles project it (`manifest --fields resource,type_counts`, `--count`, `--titles-only`) instead of dumping every import list. A bundle declaring no ontology sources gets `ontologies: []` plus an explicit `note` — report that gap, do not invent ontologies.
+- `imports` with no selector lists every ontology with its direct imports; with a selector (exact resource or unique substring; ambiguous selectors error listing candidates) it lists direct imports, or the transitive closure with `--closure`. Import IRIs match defined ontologies ignoring a trailing slash; unmatched imports are external ontologies (marked `external`), closure stops there, and counts exclude the start ontology. `--count` / `--titles-only` project.
+
+### 14. `conformance`
 Check the bundle against the §11.1 conformance rules and report `{conformant, errors, warnings}`. On v0.3 only the two §11.1 rules apply (frontmatter blocks parse as mappings; reserved files follow §8/§9); on v0.2/unversioned bundles the v0.2 "type required" error is added. A `.md` file with no frontmatter or no `type` does not break conformance.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples conformance
 ```
 
-### 13. `computations`
+### 15. `computations`
 List Attested Computation concepts with their `runtime`, validated `parameters` (`name`/`type` required, `required` defaults to `false`), `computation_source` (an object whose `kind` is `file` / `inline` / `missing` per the §10.3 locator, with `path` for files and `language`/`code` for inline sources), `attestable`, and `attestation_display`: `attested` only when `runtime`, `attester` and a resolvable computation source are all present, `not attested` when attestable but no attester, `not attestable` when the runtime is missing or the source is missing (no runs happen here). Each record also carries a `verdict` object (`{ok, reason}`): `ok` is true only for `attested`, and `reason` states why — read it before reporting a computation's attestation status.
 ```powershell
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
@@ -222,7 +244,7 @@ When a user asks a factual question answerable from a bundle (e.g., "what does X
    - Report every count with its scope: "30 tables tagged `billing` in this bundle" / "78 concepts in this bundle, which covers 9 of 15 source systems". Never report a bundle count as a total for the subject area.
    - When the question's scope exceeds the bundle (e.g. "across all source systems" for a 9-of-15 bundle), say so plainly, name the missing parts, and mark the question unanswerable from this bundle — unless you have a wider source at hand, in which case answer from it and say which source you used.
    - When counting distinct things rather than concept files, deduplicate by `resource`: the same entity can be described in more than one file. Count unique `resource` values, not files.
-1. `discover` to confirm the bundle root, then prefer `query` over `catalog` (full) for any lookup or count, and `catalog --short` only to enumerate concept IDs. Never read bodies to count.
+1. `discover` to confirm the bundle root, then prefer `query --fields id,title` / `query --count` over `catalog` (full) for any lookup or count, and `catalog --short` only to enumerate concept IDs. For hierarchy/import questions use `ancestors`/`descendants`/`references`/`imports --closure` directly instead of hop-by-hop walks. Never read bodies to count.
 2. `show <id>` for the concept's metadata and trust tier; add `--body` only for the one or two files you actually need.
 3. `graph <id> --depth N` to see what it links to, with N at least the expected chain length; `trust <id>` to report its tier, status, and freshness.
 4. Report per concept: trust tier, status, freshness (`is_stale` / `stale_after`), and attestation display when it is an Attested Computation. Cite the concept ID and the bundle version.
@@ -233,8 +255,8 @@ When a user asks a factual question answerable from a bundle (e.g., "what does X
    - Scope counts by tier and type whenever the bundle mixes them and the distinction could change the answer: "N concepts of type T in this bundle, of which M are machine-confirmed and K unverified" — not a bare total. Use `query trust_tier=unverified` (and `type=<type>`) to get the split; never present a mixed-tier count as a count of verified knowledge.
 
 Named recipes for lookups (prefer these over dumping `catalog` and filtering client-side):
-- **Reverse lookup** (which concepts point at X): bundles often carry typed relation fields in frontmatter (extension fields, commonly `x-` prefixed). Learn the field names from a concept's frontmatter (`show <id> --body`), then `query '<relation-field>=<target>'` returns the concepts that reference the target. Cross-check against the bundle's excluded coverage: references from excluded parts will not appear.
-- **Count by group**: `query tags=<group-tag>`, not a body grep.
+- **Reverse lookup** (which concepts point at X): `references <id>` (add `--count` for just the number, `--via <field>` for one relation kind). It covers typed frontmatter edges and body links, deduplicated. Cross-check against the bundle's excluded coverage: references from excluded parts will not appear.
+- **Count by group**: `query tags=<group-tag> --count`, not a body grep and not a full-record dump. Likewise `descendants <id> --count` for transitive subclass counts and `imports <ontology> --closure --count` for import closures.
 - **Resource to concept**: `query resource=<value>` — exactly one record when the concept is in the bundle, `[]` when it is not.
 - **Typed fields over raw dumps**: read typed relation/extension fields from frontmatter (`show <id> --body`) rather than filtering raw link lists, which mix relation kinds together.
 
@@ -245,7 +267,7 @@ References routinely point outside the bundle (a parent concept in another bundl
 3. Look for where the missing piece lives: `bundle-info` (title and description), a provenance file when present (source location + revision), and the concept's `sources[].resource`. If you have that source — a wider bundle or the source repository checkout — continue the walk there and say which source you used.
 4. Otherwise stop and state the boundary: "the chain ends at <reference>, which is outside this bundle". Never invent ancestors, dependents, or relations beyond the boundary.
 
-Chain-walking is `show <id> --body` (the typed relation field and the corresponding body section) followed by `query resource=<parent value>`, repeated hop by hop. Use `graph --depth N` only to corroborate the in-bundle edges, with N at least the expected chain length.
+Chain-walking is `ancestors <id>` in one call (external chain tops included as external nodes); use `show <id> --body` only to inspect a single hop's typed fields, and `graph --depth N` to corroborate mixed link neighborhoods.
 
 ---
 

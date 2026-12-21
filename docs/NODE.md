@@ -48,10 +48,12 @@ guide — it applies unchanged, because the surface is identical.
 
 ## Parity with the Python implementation
 
-The port aims for behavioral parity, not improvement: same 14
-commands (`discover`, `bundle-info`, `catalog`, `query`, `show`,
-`links`, `backlinks`, `graph`, `compose`, `lint-links`, `trust`,
-`conformance`, `verify-sources`, `computations`), same flags, same
+The port aims for behavioral parity, not improvement: same 19
+data commands (`discover`, `bundle-info`, `catalog`, `query`,
+`show`, `links`, `backlinks`, `graph`, `ancestors`,
+`descendants`, `references`, `compose`, `lint-links`, `trust`,
+`manifest`, `imports`, `conformance`, `verify-sources`,
+`computations`), same flags, same
 JSON/YAML output shapes, same exit codes and stderr messages, and
 the same on-disk cache schema (schema_version 4) — a cache written
 by either implementation can be read by the other.
@@ -61,12 +63,12 @@ outside-root links reported with `external=false` and compose
 cache behavior. Fixes for those belong in both implementations
 together, not in Node alone.
 
-Parity is verified with a 126-case harness running both CLIs
-against the repo fixtures (all 14 shared data commands plus the
+Parity is verified with a 158-case harness running both CLIs
+against the repo fixtures (all 19 shared data commands plus the
 `mcp` command's CLI surface — help, `--format` rejection,
 fail-fast root validation — JSON and YAML formats, compose output
 trees, exit codes, stderr, plus a narrow-terminal wrapping case):
-**126/126 identical** except the documented Node-only `--http`
+**158/158 identical** except the documented Node-only `--http`
 help/error text (exit-code-only cases), main usage/help text
 included (see
 `node/test/parity/README.md`). The MCP wire protocol itself is
@@ -85,7 +87,7 @@ Both implementations ship the same server (Python:
 entry point.
 
 `okf-runtime mcp --root <bundle>` (or `--root <bundle> mcp`) runs a
-read-only MCP server over stdio: 13 `okf_`-prefixed tools mapping
+read-only MCP server over stdio: 18 `okf_`-prefixed tools mapping
 the read commands (`compose` excluded to keep the read-only
 guarantee), concepts as `okf://concept/<id>` resources, three
 citation/trust prompts with concept-id completion, dual-era

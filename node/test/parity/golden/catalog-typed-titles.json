@@ -1,0 +1,21 @@
+{
+  "id": "catalog-typed-titles",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "catalog",
+    "--titles-only"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": [
+    "Animal",
+    "Dog",
+    "Owner",
+    "Puppy",
+    "Thing"
+  ],
+  "stdoutIsJson": true,
+  "stderr": ""
+}

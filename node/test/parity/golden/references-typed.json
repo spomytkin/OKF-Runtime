@@ -1,0 +1,33 @@
+{
+  "id": "references-typed",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "references",
+    "animal"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 1,
+    "nodes": [
+      {
+        "distance": 1,
+        "external": false,
+        "id": "dog",
+        "resource": "https://example.org/onto/animals/Dog",
+        "title": "Dog",
+        "type": "Class",
+        "via": [
+          "body",
+          "x-acme-filler-iris",
+          "x-acme-subclass-of"
+        ]
+      }
+    ],
+    "start": "animal"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

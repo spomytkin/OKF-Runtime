@@ -1,0 +1,21 @@
+{
+  "id": "references-typed-via-body",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "references",
+    "dog",
+    "--via",
+    "body"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 0,
+    "nodes": [],
+    "start": "dog"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

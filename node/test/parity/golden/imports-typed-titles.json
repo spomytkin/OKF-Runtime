@@ -1,0 +1,22 @@
+{
+  "id": "imports-typed-titles",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "--titles-only"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "closure": false,
+    "count": 2,
+    "titles": [
+      "https://example.org/onto/animals",
+      "https://example.org/onto/core"
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

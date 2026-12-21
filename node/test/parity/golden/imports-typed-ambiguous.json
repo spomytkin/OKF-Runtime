@@ -1,0 +1,15 @@
+{
+  "id": "imports-typed-ambiguous",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "example.org/onto"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Ambiguous ontology selector 'example.org/onto': matches https://example.org/onto/animals, https://example.org/onto/core\n"
+}

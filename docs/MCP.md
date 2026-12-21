@@ -113,7 +113,15 @@ For Codex, use the same command/args in `[mcp_servers.okf]`.
 
 ## Tools
 
-13 read-only tools, `okf_`-prefixed, mapping the CLI read commands.
+18 read-only tools, `okf_`-prefixed, mapping the CLI read commands.
+The server is warm: the loaded bundle index (and derived
+typed-edge/ontology views) is memoized in-process and validated
+against the cache manifest and source mtimes on every call, so
+prefer it over spawning a CLI process per query on large bundles
+(each CLI process re-reads the JSON cache). Prefer closure tools (`okf_ancestors` /
+`okf_descendants` / `okf_references` / `okf_imports`) and
+projection (`count` / `titles_only` / `fields`) over dumping
+full catalogs or walking parents hop by hop.
 Arguments use the CLI's snake_case names; results carry the same
 fields as the CLI's JSON output, including `trust_tier`
 (`unverified` / `machine-confirmed` / `human-reviewed`), `status`,
@@ -123,16 +131,21 @@ relying on a concept, and surface it when citing one.
 | Tool | CLI equivalent | Arguments |
 |---|---|---|
 | `okf_discover` | `discover` | — |
-| `okf_catalog` | `catalog [--short] [--verbose]` | `short?`, `verbose?` |
-| `okf_query` | `query key=value …` | `filters?` (object of string values; dotted/selector keys allowed) |
+| `okf_catalog` | `catalog [--short] [--verbose]` | `short?`, `verbose?`, `fields?`, `count?`, `titles_only?` |
+| `okf_query` | `query key=value …` | `filters?` (object of string values; dotted/selector keys allowed), `fields?`, `count?`, `titles_only?` |
 | `okf_show` | `show <id> [--body]` | `concept_id`, `include_body?` |
 | `okf_links` | `links [<id>]` | `concept_id?` |
 | `okf_backlinks` | `backlinks [<id>]` | `concept_id?` |
 | `okf_graph` | `graph <id> [--depth N] …` | `concept_id`, `depth?`, `resolve_resources?`, `via?`, `path_edges?` |
+| `okf_ancestors` | `ancestors <id>` | `concept_id`, `depth?` (omit = unlimited), `via?`, `fields?`, `count?`, `titles_only?` |
+| `okf_descendants` | `descendants <id>` | `concept_id`, `depth?` (omit = unlimited), `via?`, `fields?`, `count?`, `titles_only?` |
+| `okf_references` | `references <id>` | `concept_id`, `depth?` (default 1), `via?`, `fields?`, `count?`, `titles_only?` |
 | `okf_trust` | `trust [<id>]` | `concept_id?` |
 | `okf_lint_links` | `lint-links` | — |
 | `okf_verify_sources` | `verify-sources` | — |
 | `okf_bundle_info` | `bundle-info` | — |
+| `okf_manifest` | `manifest` | `fields?`, `count?`, `titles_only?` |
+| `okf_imports` | `imports [<selector>] [--closure]` | `selector?`, `closure?`, `count?`, `titles_only?`, `fields?` |
 | `okf_conformance` | `conformance` | — |
 | `okf_computations` | `computations` | — |
 

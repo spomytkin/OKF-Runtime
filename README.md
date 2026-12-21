@@ -40,14 +40,14 @@ from okf_runtime import query, show
 records = query("tests/fixtures/samples", type="BigQuery Table", tags="posts")
 one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questions")
 ```
-See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `show`, `links`, `backlinks`, `graph`, `compose`, `trust`, `lint-links`, `verify-sources`, and the v0.3 additions `bundle-info`, `conformance`, `computations`) and the full Python API.
+See `references/USAGE.md` for every command (`discover`, `catalog`, `query`, `show`, `links`, `backlinks`, `graph`, `ancestors`, `descendants`, `references`, `compose`, `trust`, `lint-links`, `verify-sources`, `bundle-info`, `manifest`, `imports`, `conformance`, `computations`) and the full Python API. Closure commands walk typed frontmatter edges transitively in one call, and `--fields` / `--count` / `--titles-only` project `catalog`/`query`/closure output instead of dumping full records — on large bundles prefer those (or the warm MCP server) over per-call CLI processes.
 
 Both implementations also ship a read-only MCP server
 (`mcp --root <bundle>`, stdio, zero dependencies — via npm
 `npx -y okf-runtime mcp --root <bundle>`, via PyPI
 `uvx okf-runtime mcp --root <bundle>`, or from a clone
 `python3 -B -m okf_runtime.cli mcp --root <bundle>`): the
-13 read commands as `okf_`-prefixed tools, every concept as an
+18 read commands as `okf_`-prefixed tools, every concept as an
 `okf://concept/<id>` resource, and three citation/trust prompts,
 with trust tiers surfaced. The Node implementation can also serve
 Streamable HTTP (`mcp --root <bundle> --http`, loopback by
@@ -134,6 +134,7 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 - graph construction for forward and reverse links
 - v0.3 nested frontmatter, provenance, and `okf_version` support: trust tiers (`unverified` / `machine-confirmed` / `human-reviewed`) computed only from current verification events, freshness from `stale_after`, and the `draft` / `stable` / `deprecated` lifecycle with `superseded_by` replacements
 - `bundle-info`, `conformance`, and `computations` commands for v0.3 bundle self-description, conformance checks, and attested-computation discovery
+- typed-edge closure (`ancestors` / `descendants` / `references`), output projection (`--fields` / `--count` / `--titles-only`), and ontology `manifest` / `imports` (with transitive import closure) derived from `sources[].resource` and `*-imports` metadata
 - lightweight CLI commands for discovery, catalog, query, graph, compose, trust, source verification, and linting
 
 ## Repository structure

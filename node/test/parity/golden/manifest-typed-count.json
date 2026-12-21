@@ -1,0 +1,23 @@
+{
+  "id": "manifest-typed-count",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "manifest",
+    "--count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 2,
+    "totals": {
+      "concept_count": 5,
+      "external_import_count": 1,
+      "import_count": 3,
+      "ontology_count": 2
+    }
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

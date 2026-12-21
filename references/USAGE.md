@@ -99,6 +99,8 @@ Short output lists only `id`, `path`, `type`, and `title` per record (plus `okf_
 python -B -m okf_runtime.cli --root tests/fixtures/samples --format yaml catalog --short
 ```
 
+Projection flags (also on `query`): `--fields a,b,c` picks top-level record keys, `metadata.<key>`, or bare metadata keys (unknown fields project to `null`); `--count` returns `{"count": N}`; `--titles-only` returns just titles. Precedence: `--count` > `--titles-only` > `--fields` > `--short`. Prefer these over full-record dumps on large bundles.
+
 Verbose output includes forward links and backlinks:
 
 ```powershell
@@ -189,6 +191,18 @@ The result contains:
 - `nodes`
 - `edges`
 
+### `ancestors` / `descendants` / `references`
+
+Transitive closure over typed frontmatter edges: a metadata string exactly equal to another concept's `resource` IRI is an edge whose `via` is its key path (own `resource` and the `sources`/`generated`/`verified` subtrees excluded); body links are `via=body`; external IRI targets become `{id: null, resource, external: true}` nodes.
+
+```powershell
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle ancestors puppy
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle descendants thing --count
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle references animal
+```
+
+`ancestors`/`descendants` follow parent edges by default (last key segment ending `subclass-of`/`subproperty-of`, or `parent`/`parents`/`broader`); repeatable `--via <key-or-suffix>` overrides, `--depth N` bounds (default unlimited). `references` is incoming edges of all types, deduplicated, `--depth` default 1. Output is `{start, count, nodes}` with nodes `{id, title, type, resource, external, distance, via}` sorted by `(distance, id)`; `--count` / `--titles-only` / `--fields` project it.
+
 ### `compose`
 
 Create a temporary composed bundle around a topic or concept. `--depth` defaults to `1`.
@@ -258,6 +272,17 @@ Report the bundle-root `index.md` metadata: `okf_version`, `title`, `description
 python -B -m okf_runtime.cli --root tests/fixtures/samples bundle-info
 ```
 
+### `manifest` / `imports`
+
+Ontologies derived from concepts' `sources[].resource` grouping; imports are the union of metadata values under keys ending `-imports` (or exactly `imports`), matched to defined ontologies ignoring a trailing slash.
+
+```powershell
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle manifest
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle imports animals --closure
+```
+
+`manifest` returns `{bundle_info, ontologies: [{resource, concept_count, type_counts, imports, external_imports}], totals}`; no declared ontology sources means `ontologies: []` plus an explicit `note`. `imports` without a selector lists all ontologies with direct imports; a selector (exact resource or unique substring, ambiguous selectors error listing candidates) lists direct imports or, with `--closure`, the transitive closure. External ontologies are marked `external`, closure stops there, and counts exclude the start ontology. `--count` / `--titles-only` project.
+
 ### `conformance`
 
 Check the bundle against the §11.1 conformance rules and report `{conformant, errors, warnings}`. On v0.3 only the two §11.1 rules apply (frontmatter blocks parse as mappings; reserved files follow §8/§9); on v0.2/unversioned bundles the v0.2 "type required" error is added. A `.md` file with no frontmatter or no `type` does not break conformance.
@@ -280,12 +305,17 @@ The CLI maps directly to the public API:
 
 ```python
 from okf_runtime import (
+    ancestors,
     bundle_info,
     catalog,
     computations,
     conformance,
+    descendants,
     discover,
+    imports,
+    manifest,
     query,
+    references,
     show,
     links,
     backlinks,
@@ -304,12 +334,17 @@ one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questio
 Available API functions:
 
 - `discover(root=".")`
-- `catalog(root=".", include_links=False, cache_dir=None)`
-- `query(root=".", cache_dir=None, **filters)`
+- `catalog(root=".", include_links=False, cache_dir=None, fields=None, count=False, titles_only=False)`
+- `query(root=".", filters=None, cache_dir=None, fields=None, count=False, titles_only=False, **filter_kwargs)`
 - `show(root, concept_id, include_body=False, cache_dir=None)`
 - `links(root=".", concept_id=None, cache_dir=None)`
 - `backlinks(root=".", concept_id=None, cache_dir=None)`
 - `graph(root, concept_id, depth=1, resolve_resources=False, cache_dir=None, via=None, path_edges=None)`
+- `ancestors(root, concept_id, depth=None, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
+- `descendants(root, concept_id, depth=None, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
+- `references(root, concept_id, depth=1, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
+- `manifest(root=".", cache_dir=None, fields=None, count=False, titles_only=False)`
+- `imports(root=".", selector=None, closure=False, count=False, titles_only=False, fields=None, cache_dir=None)`
 - `compose(root, topic, output_dir=None, depth=1, min_trust=None, resolve_resources=False, cache_dir=None, path_edges=None)`
 - `trust(root=".", concept_id=None, cache_dir=None)`
 - `lint_links(root=".", cache_dir=None)`
@@ -351,6 +386,7 @@ Implemented:
 - v0.3 provenance, trust tier, lifecycle, and `okf_version` support (v0.2/unversioned bundles via fallbacks)
 - Trust-aware query filters and composition
 - `bundle-info`, `conformance`, `computations`, and `verify-sources` checks
+- Typed-edge closure (`ancestors`/`descendants`/`references`), output projection (`--fields`/`--count`/`--titles-only`), and ontology `manifest`/`imports`
 
 Not implemented yet:
 
