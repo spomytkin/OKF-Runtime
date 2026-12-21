@@ -34,6 +34,18 @@
   there; counts exclude the start ontology. Bundles declaring
   no ontology sources get an empty list plus an explicit note.
   (Current version remains 0.4.0; no version bump in this change.)
+- OKF → Neo4j export recipe (`examples/neo4j/export_neo4j.py`,
+  `docs/NEO4J.md`): derive a disposable Neo4j query index from any OKF
+  bundle — bundle stays source of truth in git, graph is re-derivable.
+  Stdlib-only Python, parameterized HTTP load (`--load-url`) or
+  generated Cypher file for `cypher-shell` (no Bolt driver, no n10s),
+  idempotent re-import with optional `--prune` exact-mirror refresh.
+  Trust tier / status / stale_after / provenance carried as node
+  properties; external IRI targets preserved as `External` nodes;
+  ontology `IMPORTS`/`DEFINED_IN` derived from sources/imports
+  frontmatter. Verified on the FIBO bundle (4,245 concepts → 16,269
+  edges; FinancialInstrument descendants 615, CommercialLoans import
+  closure 71).
 
 - PyPI publishing for the Python package (`okf-runtime`), via
   trusted publishing (`.github/workflows/pypi-publish.yml`, OIDC,

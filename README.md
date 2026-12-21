@@ -145,6 +145,7 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 - `scripts/` - thin agent-facing entry point
 - `references/` - agent-facing usage and specification material
 - `docs/` - architecture, decisions, contribution guidance, plans, and evaluation notes
+- `examples/` - worked recipes built on bundles (e.g. `examples/neo4j/`)
 - `evals/` / `prompts/` - evaluation case data and evaluator prompts
 - `tests/` - runtime tests and fixtures
 
@@ -159,6 +160,7 @@ The implemented surface (Phases 1 and 1.5, plus OKF v0.3 consumer support) inclu
 - `docs/IMPLEMENTATION_PLAN.md` - phased roadmap and acceptance criteria
 - `docs/EVALS.md` - cross-framework evaluation harness and Langfuse integration
 - `docs/TESTING-ON-FIBO.md` - how the runtime was evaluated, fixed, and re-tested on FIBO bundles
+- `docs/NEO4J.md` – deriving a Neo4j query index from an OKF bundle (bundle = source of truth)
 - `CHANGELOG.md` - release history, including the v0.3 consumer support in 0.3.0
 - `references/OKF-Version-0.3-min.md` – distilled OKF v0.3 specification (default reference)
 - `references/OKF-SPEC-Version-0.3.md` – full OKF v0.3 specification
