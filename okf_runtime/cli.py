@@ -112,12 +112,14 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("lint-links")
     subparsers.add_parser("verify-sources")
     subparsers.add_parser("bundle-info")
-    subparsers.add_parser("manifest")
+    manifest_parser = subparsers.add_parser("manifest")
+    _add_projection(manifest_parser)
     imports_parser = subparsers.add_parser("imports")
     imports_parser.add_argument("selector", nargs="?", help="Ontology resource or unique substring.")
     imports_parser.add_argument("--closure", action="store_true", help="Transitive import closure.")
     imports_parser.add_argument("--count", action="store_true", help="Only report the count.")
     imports_parser.add_argument("--titles-only", action="store_true", help="Only list ontology resources.")
+    imports_parser.add_argument("--fields", help="Comma-separated fields to project.")
     subparsers.add_parser("conformance")
     subparsers.add_parser("computations")
 
@@ -177,12 +179,15 @@ def run_command(args: argparse.Namespace) -> Any:
     if args.command == "bundle-info":
         return api.bundle_info(args.root, cache_dir=args.cache_dir)
     if args.command == "manifest":
-        return api.manifest(args.root, cache_dir=args.cache_dir)
+        return api.manifest(
+            args.root, cache_dir=args.cache_dir, fields=args.fields,
+            count=args.count, titles_only=args.titles_only,
+        )
     if args.command == "imports":
         return api.imports(
             args.root, args.selector, closure=args.closure,
             count=args.count, titles_only=args.titles_only,
-            cache_dir=args.cache_dir,
+            fields=args.fields, cache_dir=args.cache_dir,
         )
     if args.command == "conformance":
         return api.conformance(args.root, cache_dir=args.cache_dir)

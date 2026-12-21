@@ -51,8 +51,16 @@ function* metadataStrings(value, keyPath = "") {
   }
 }
 
+// Edge/ontology results memoized per index object (WeakMap): a
+// warm (MCP/library) process reuses them across calls; a rebuilt
+// index is a new object and recomputes.
+const EDGES_MEMO = new WeakMap();
+const ONTOLOGIES_MEMO = new WeakMap();
+
 // Node keys are strings: "id:<conceptId>" or "ext:<resourceIri>".
 export function buildTypedEdges(index) {
+  const cached = EDGES_MEMO.get(index);
+  if (cached) return cached;
   const owners = new Map();
   for (const conceptId of pySorted([...index.documents.keys()])) {
     const document = index.documents.get(conceptId);
@@ -101,6 +109,7 @@ export function buildTypedEdges(index) {
     (a, b) =>
       pyCompare(a[0], b[0]) || pyCompare(a[1], b[1]) || pyCompare(a[2], b[2]),
   );
+  EDGES_MEMO.set(index, edges);
   return edges;
 }
 
@@ -300,6 +309,8 @@ function importValues(metadata) {
 }
 
 export function deriveOntologies(index) {
+  const cachedOntologies = ONTOLOGIES_MEMO.get(index);
+  if (cachedOntologies) return cachedOntologies;
   const conceptCounts = new Map();
   const typeCounts = new Map();
   const importsByResource = new Map();
@@ -335,7 +346,7 @@ export function deriveOntologies(index) {
   }
 
   const definedNorms = new Set([...conceptCounts.keys()].map(norm));
-  return pySorted([...conceptCounts.keys()]).map((resource) => {
+  const entries = pySorted([...conceptCounts.keys()]).map((resource) => {
     const declared = pySorted([...(importsByResource.get(resource) ?? [])]);
     const entry = dict();
     entry.resource = resource;
@@ -351,9 +362,11 @@ export function deriveOntologies(index) {
     );
     return entry;
   });
+  ONTOLOGIES_MEMO.set(index, entries);
+  return entries;
 }
 
-export function manifest(index, bundleInfo) {
+export function manifest(index, bundleInfo, { fields = null, count = false, titlesOnly = false } = {}) {
   const ontologies = deriveOntologies(index);
   const external = new Set();
   for (const entry of ontologies) {
@@ -375,6 +388,21 @@ export function manifest(index, bundleInfo) {
     out.note =
       "no ontologies derived: no concept declares a " +
       "sources[].resource ontology IRI";
+  }
+  if (count) {
+    const shaped = dict();
+    shaped.count = ontologies.length;
+    shaped.totals = totals;
+    return shaped;
+  }
+  if (titlesOnly) {
+    const shaped = dict();
+    shaped.count = ontologies.length;
+    shaped.titles = ontologies.map((entry) => entry.resource);
+    return shaped;
+  }
+  if (fields) {
+    out.ontologies = ontologies.map((entry) => projectRecord(entry, fields));
   }
   return out;
 }
@@ -434,7 +462,7 @@ function importClosureNodes(graph, startResource, transitive) {
   return nodes;
 }
 
-function shapeImports(result, count, titlesOnly) {
+function shapeImports(result, count, titlesOnly, fields = null) {
   if (count) {
     const out = dict();
     for (const [key, value] of Object.entries(result)) {
@@ -450,13 +478,23 @@ function shapeImports(result, count, titlesOnly) {
     out.titles = result.ontologies.map((entry) => entry.resource);
     return out;
   }
+  if (fields) {
+    const out = dict();
+    for (const [key, value] of Object.entries(result)) {
+      out[key] =
+        key === "ontologies"
+          ? value.map((entry) => projectRecord(entry, fields))
+          : value;
+    }
+    return out;
+  }
   return result;
 }
 
 export function imports(
   index,
   selector = null,
-  { transitive = false, count = false, titlesOnly = false } = {},
+  { transitive = false, count = false, titlesOnly = false, fields = null } = {},
 ) {
   const ontologies = deriveOntologies(index);
   const graph = importGraph(ontologies);
@@ -481,7 +519,7 @@ export function imports(
     result.closure = transitive;
     result.count = entries.length;
     result.ontologies = entries;
-    return shapeImports(result, count, titlesOnly);
+    return shapeImports(result, count, titlesOnly, fields);
   }
 
   const defined = new Map(
@@ -531,7 +569,7 @@ export function imports(
     result.ontologies = [];
     result.note =
       "external ontology: its imports are not defined in this bundle";
-    return shapeImports(result, count, titlesOnly);
+    return shapeImports(result, count, titlesOnly, fields);
   }
 
   const nodes = importClosureNodes(graph, selected, transitive);
@@ -541,5 +579,5 @@ export function imports(
   result.closure = transitive;
   result.count = nodes.length;
   result.ontologies = nodes;
-  return shapeImports(result, count, titlesOnly);
+  return shapeImports(result, count, titlesOnly, fields);
 }

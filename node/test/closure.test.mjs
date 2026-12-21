@@ -179,6 +179,50 @@ test("manifest derives ontologies with totals", (t) => {
   assert.ok(!("note" in result));
 });
 
+test("manifest/imports projection", (t) => {
+  const cache = cacheDir(t);
+  const projected = toPlain(
+    api.manifest(typed, { fields: "resource,type_counts", cacheDir: cache }),
+  );
+  assert.deepEqual(projected.ontologies[0], {
+    resource: "https://example.org/onto/animals",
+    type_counts: { Class: 3 },
+  });
+  assert.equal(api.manifest(typed, { count: true, cacheDir: cache }).count, 2);
+  const titles = toPlain(
+    api.manifest(typed, { titlesOnly: true, cacheDir: cache }),
+  );
+  assert.equal(titles.titles.length, 2);
+  const imported = toPlain(
+    api.imports(typed, null, { fields: "resource,concept_count", cacheDir: cache }),
+  );
+  assert.deepEqual(imported.ontologies[0], {
+    resource: "https://example.org/onto/animals",
+    concept_count: 3,
+  });
+});
+
+test("index memo reused and invalidated on edit", async (t) => {
+  const { loadOrRebuild } = await import("../src/cache.mjs");
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "okf-memo-test-"));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const bundle = path.join(work, "bundle");
+  fs.cpSync(typed, bundle, { recursive: true });
+  const cache = path.join(work, "cache");
+  const first = loadOrRebuild(bundle, cache);
+  assert.equal(loadOrRebuild(bundle, cache), first);
+  const dog = path.join(bundle, "dog.md");
+  fs.writeFileSync(
+    dog,
+    fs.readFileSync(dog, "utf-8").replace("title: Dog", "title: Hound"),
+  );
+  const future = new Date(Date.now() + 5000);
+  fs.utimesSync(dog, future, future);
+  const third = loadOrRebuild(bundle, cache);
+  assert.notEqual(third, first);
+  assert.equal(third.documents.get("dog").title, "Hound");
+});
+
 test("imports: selector, closure, external, errors", (t) => {
   const cache = cacheDir(t);
   const direct = toPlain(api.imports(typed, "animals", { cacheDir: cache }));

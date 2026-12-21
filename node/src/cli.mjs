@@ -174,7 +174,7 @@ const SUBPARSERS = {
   "lint-links": { options: [HELP_OPTION], positional: null },
   "verify-sources": { options: [HELP_OPTION], positional: null },
   "bundle-info": { options: [HELP_OPTION], positional: null },
-  manifest: { options: [HELP_OPTION], positional: null },
+  manifest: { options: [HELP_OPTION, ...PROJECTION_OPTIONS], positional: null },
   imports: {
     options: [
       HELP_OPTION,
@@ -189,6 +189,10 @@ const SUBPARSERS = {
       {
         long: "--titles-only", dest: "titlesOnly", action: "storeTrue",
         help: "Only list ontology resources.",
+      },
+      {
+        long: "--fields", dest: "fields", metavar: "FIELDS",
+        help: "Comma-separated fields to project.",
       },
     ],
     positional: {
@@ -859,12 +863,18 @@ export function runCommand(args) {
     case "bundle-info":
       return api.bundleInfo(args.root, { cacheDir: args.cacheDir });
     case "manifest":
-      return api.manifest(args.root, { cacheDir: args.cacheDir });
+      return api.manifest(args.root, {
+        cacheDir: args.cacheDir,
+        fields: args.fields,
+        count: args.count,
+        titlesOnly: args.titlesOnly,
+      });
     case "imports":
       return api.imports(args.root, args.selector, {
         closure: args.closure,
         count: args.count,
         titlesOnly: args.titlesOnly,
+        fields: args.fields,
         cacheDir: args.cacheDir,
       });
     case "conformance":

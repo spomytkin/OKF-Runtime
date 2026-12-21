@@ -20,8 +20,14 @@
   `ancestors`/`descendants`/`references`/`imports`, and
   `fields`/`count`/`titles_only` MCP arguments. Precedence:
   count > titles-only > fields > `--short`.
+- In-process index memoization for long-lived consumers (the MCP
+  server, library callers): the loaded index and derived
+  typed-edge/ontology views are reused across calls, validated
+  against the cache manifest and source mtimes on every call;
+  cache-freshness scanning no longer resolves every file path.
 - Ontology `manifest` and `imports` commands (+ MCP
-  `okf_manifest` / `okf_imports`): ontologies derived from
+  `okf_manifest` / `okf_imports`, with `fields`/`count`/
+  `titles_only` projection): ontologies derived from
   concepts' `sources[].resource` grouping, imports from
   `*-imports` / `imports` metadata, trailing-slash-insensitive
   matching, external ontologies marked and closure stopping

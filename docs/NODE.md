@@ -63,12 +63,12 @@ outside-root links reported with `external=false` and compose
 cache behavior. Fixes for those belong in both implementations
 together, not in Node alone.
 
-Parity is verified with a 155-case harness running both CLIs
+Parity is verified with a 158-case harness running both CLIs
 against the repo fixtures (all 19 shared data commands plus the
 `mcp` command's CLI surface — help, `--format` rejection,
 fail-fast root validation — JSON and YAML formats, compose output
 trees, exit codes, stderr, plus a narrow-terminal wrapping case):
-**155/155 identical** except the documented Node-only `--http`
+**158/158 identical** except the documented Node-only `--http`
 help/error text (exit-code-only cases), main usage/help text
 included (see
 `node/test/parity/README.md`). The MCP wire protocol itself is

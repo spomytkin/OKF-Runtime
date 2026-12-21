@@ -82,8 +82,48 @@ export function scanMarkdown(root) {
 }
 
 export function maxMarkdownMtime(root) {
-  const files = scanMarkdown(root);
-  return files.reduce((max, item) => Math.max(max, item.mtime), 0.0);
+  // Newest markdown mtime below root, for cache freshness. A
+  // readdir walk with excluded/hidden dirs pruned -- much cheaper
+  // than scanMarkdown (which resolves every path) on large
+  // bundles, where this runs on every loadOrRebuild call.
+  // Symlinked dirs are not descended; symlinked files are stat'ed.
+  const base = normalizeRoot(root);
+  if (!existsFs(base)) {
+    throw new PyFileNotFoundError(`Bundle root does not exist: ${base}`);
+  }
+  if (!isDirFs(base)) {
+    throw new PyNotADirectoryError(`Bundle root is not a directory: ${base}`);
+  }
+  let newest = 0.0;
+  const stack = [base];
+  while (stack.length > 0) {
+    const directory = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(directory, { withFileTypes: true });
+    } catch (error) {
+      throw pyOSError(error, directory);
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (!EXCLUDED_DIRS.has(entry.name) && !entry.name.startsWith(".")) {
+          stack.push(path.join(directory, entry.name));
+        }
+      } else if (entry.name.endsWith(".md")) {
+        let stat;
+        try {
+          stat = fs.statSync(path.join(directory, entry.name), { bigint: true });
+        } catch (error) {
+          throw pyOSError(error, path.join(directory, entry.name));
+        }
+        const mtime =
+          Number(stat.mtimeNs / 1000000000n) +
+          Number(stat.mtimeNs % 1000000000n) * 1e-9;
+        if (mtime > newest) newest = mtime;
+      }
+    }
+  }
+  return newest;
 }
 
 export function discoverBundles(root) {

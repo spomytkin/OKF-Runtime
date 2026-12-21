@@ -343,8 +343,8 @@ Available API functions:
 - `ancestors(root, concept_id, depth=None, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
 - `descendants(root, concept_id, depth=None, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
 - `references(root, concept_id, depth=1, via=None, fields=None, count=False, titles_only=False, cache_dir=None)`
-- `manifest(root=".", cache_dir=None)`
-- `imports(root=".", selector=None, closure=False, count=False, titles_only=False, cache_dir=None)`
+- `manifest(root=".", cache_dir=None, fields=None, count=False, titles_only=False)`
+- `imports(root=".", selector=None, closure=False, count=False, titles_only=False, fields=None, cache_dir=None)`
 - `compose(root, topic, output_dir=None, depth=1, min_trust=None, resolve_resources=False, cache_dir=None, path_edges=None)`
 - `trust(root=".", concept_id=None, cache_dir=None)`
 - `lint_links(root=".", cache_dir=None)`

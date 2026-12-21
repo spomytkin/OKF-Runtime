@@ -114,9 +114,11 @@ For Codex, use the same command/args in `[mcp_servers.okf]`.
 ## Tools
 
 18 read-only tools, `okf_`-prefixed, mapping the CLI read commands.
-The server is warm: it loads the bundle index once and answers
-from memory, so prefer it over spawning a CLI process per query
-on large bundles. Prefer closure tools (`okf_ancestors` /
+The server is warm: the loaded bundle index (and derived
+typed-edge/ontology views) is memoized in-process and validated
+against the cache manifest and source mtimes on every call, so
+prefer it over spawning a CLI process per query on large bundles
+(each CLI process re-reads the JSON cache). Prefer closure tools (`okf_ancestors` /
 `okf_descendants` / `okf_references` / `okf_imports`) and
 projection (`count` / `titles_only` / `fields`) over dumping
 full catalogs or walking parents hop by hop.
@@ -142,8 +144,8 @@ relying on a concept, and surface it when citing one.
 | `okf_lint_links` | `lint-links` | — |
 | `okf_verify_sources` | `verify-sources` | — |
 | `okf_bundle_info` | `bundle-info` | — |
-| `okf_manifest` | `manifest` | — |
-| `okf_imports` | `imports [<selector>] [--closure]` | `selector?`, `closure?`, `count?`, `titles_only?` |
+| `okf_manifest` | `manifest` | `fields?`, `count?`, `titles_only?` |
+| `okf_imports` | `imports [<selector>] [--closure]` | `selector?`, `closure?`, `count?`, `titles_only?`, `fields?` |
 | `okf_conformance` | `conformance` | — |
 | `okf_computations` | `computations` | — |
 

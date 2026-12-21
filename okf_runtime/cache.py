@@ -20,12 +20,33 @@ REVERSE_LINKS_FILE = "reverse_links.json"
 CACHE_SCHEMA_VERSION = 4
 
 
+# In-process memo of the last loaded index per (root, cache dir).
+# Long-lived consumers (the MCP server, library callers) would
+# otherwise re-parse the whole JSON cache on every call -- tens of
+# MB on large bundles. The memo is validated on every call: the
+# on-disk cache must still be fresh (source mtimes + okf_version,
+# as is_cache_fresh checks) and its manifest unchanged since the
+# index was loaded; otherwise the index is reloaded/rebuilt.
+# Callers must treat the returned index as read-only.
+_INDEX_MEMO: dict[tuple[str, str], tuple[str, RuntimeIndex]] = {}
+
+
 def load_or_rebuild(root: str | Path, cache_dir: str | Path | None = None) -> RuntimeIndex:
     root_path = scanner.normalize_root(root)
     selected_cache = Path(cache_dir).expanduser().resolve() if cache_dir else root_path / CACHE_DIR_NAME
+    key = (str(root_path), str(selected_cache))
     if is_cache_fresh(root_path, selected_cache):
-        return load_cache(root_path, stale_rebuilt=False, cache_dir=selected_cache)
-    return rebuild_cache(root_path, selected_cache)
+        manifest_text = (selected_cache / MANIFEST_FILE).read_text(encoding="utf-8")
+        memo = _INDEX_MEMO.get(key)
+        if memo is not None and memo[0] == manifest_text:
+            return memo[1]
+        index = load_cache(root_path, stale_rebuilt=False, cache_dir=selected_cache)
+        _INDEX_MEMO[key] = (manifest_text, index)
+        return index
+    index = rebuild_cache(root_path, selected_cache)
+    manifest_text = (selected_cache / MANIFEST_FILE).read_text(encoding="utf-8")
+    _INDEX_MEMO[key] = (manifest_text, index)
+    return index
 
 
 def is_cache_fresh(root: Path, cache_dir: Path | None = None) -> bool:

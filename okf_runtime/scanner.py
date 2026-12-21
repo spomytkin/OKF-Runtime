@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from .models import MarkdownFile
@@ -47,8 +48,30 @@ def scan_markdown(root: str | Path) -> list[MarkdownFile]:
 
 
 def max_markdown_mtime(root: str | Path) -> float:
-    files = scan_markdown(root)
-    return max((item.mtime for item in files), default=0.0)
+    """Newest markdown mtime below root, for cache freshness.
+
+    A scandir walk with excluded/hidden dirs pruned -- much cheaper
+    than scan_markdown (which resolves every path) on large
+    bundles, where this runs on every load_or_rebuild call.
+    Symlinked dirs are not descended; symlinked files are stat'ed
+    (a link escaping the root can only make freshness stricter)."""
+    base = normalize_root(root)
+    if not base.exists():
+        raise FileNotFoundError(f"Bundle root does not exist: {base}")
+    if not base.is_dir():
+        raise NotADirectoryError(f"Bundle root is not a directory: {base}")
+    newest = 0.0
+    stack = [base]
+    while stack:
+        directory = stack.pop()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):
+                    if entry.name not in EXCLUDED_DIRS and not entry.name.startswith("."):
+                        stack.append(Path(entry.path))
+                elif entry.name.endswith(".md"):
+                    newest = max(newest, entry.stat().st_mtime)
+    return newest
 
 
 def discover_bundles(root: str | Path) -> list[dict[str, object]]:

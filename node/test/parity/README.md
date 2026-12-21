@@ -1,7 +1,7 @@
 # OKF Runtime Python-vs-Node parity harness
 
 Zero-dependency Node script (`run-parity.mjs`, Node ≥ 18) + case list
-(`cases.json`, 155 cases) comparing the Python CLI
+(`cases.json`, 158 cases) comparing the Python CLI
 (`python3 -B -m okf_runtime.cli`) against the Node port
 (`node node/bin/okf-runtime.mjs`) on the repo's own fixtures
 (`tests/fixtures/`). Nothing here edits the checkout; both CLIs run from
@@ -99,12 +99,12 @@ a signal to re-capture, not a Node bug. No timestamps are stripped: if an
 implementation starts emitting run-time timestamps, the harness will (and
 should) flag it.
 
-## Case coverage (155 cases)
+## Case coverage (158 cases)
 
 By command: discover 4, catalog 19, query 22, show 11, links 5,
 backlinks 4, graph 15, ancestors 8, descendants 2, references 3,
 compose 10, trust 10, lint-links 3, verify-sources 7, bundle-info 5,
-manifest 2, imports 8, conformance 5, computations 4, plus 8 raw-CLI
+manifest 4, imports 9, conformance 5, computations 4, plus 8 raw-CLI
 cases (`--help`, invalid `--format`, unknown command, the `mcp` CLI
 surface — help, `--format` rejection, fail-fast root, Node-only
 `--http` invalid address — and one narrow-terminal case,
@@ -114,7 +114,7 @@ shared commands covered at the CLI level;
 the MCP wire protocol is covered by `node/test/mcp.test.mjs` and
 `tests/test_mcp.py`.
 
-By root: `samples` 56, `typed-bundle` 28, `feature-bundle` 18,
+By root: `samples` 56, `typed-bundle` 31, `feature-bundle` 18,
 `v03-bundle` 22, `v03-legacy-bundle` 8, `v03-unversioned-bundle` 5,
 `v02-income-statement` 8, `source-digest-cache` 3, `golden-v02` 3
 (JSON-only dir: empty catalog/discover), fixtures parent dir 1

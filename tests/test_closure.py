@@ -8,8 +8,11 @@ and two derived ontologies with an external import.
 
 from __future__ import annotations
 
+import os
+import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -203,6 +206,49 @@ class ClosureTest(unittest.TestCase):
         self.assertIs(external["external"], True)
         self.assertEqual(external["count"], 0)
         self.assertIn("note", external)
+
+    def test_manifest_projection(self) -> None:
+        projected = api.manifest(
+            TYPED, fields="resource,type_counts", cache_dir=self.cache_dir
+        )
+        self.assertEqual(
+            projected["ontologies"][0],
+            {"resource": "https://example.org/onto/animals",
+             "type_counts": {"Class": 3}},
+        )
+        self.assertEqual(
+            api.manifest(TYPED, count=True, cache_dir=self.cache_dir)["count"], 2
+        )
+        titles = api.manifest(TYPED, titles_only=True, cache_dir=self.cache_dir)
+        self.assertEqual(len(titles["titles"]), 2)
+        imported = api.imports(
+            TYPED, fields="resource,concept_count", cache_dir=self.cache_dir
+        )
+        self.assertEqual(
+            imported["ontologies"][0],
+            {"resource": "https://example.org/onto/animals", "concept_count": 3},
+        )
+
+    def test_index_memo_reused_and_invalidated_on_edit(self) -> None:
+        from okf_runtime import cache as cache_module
+
+        work = Path(tempfile.mkdtemp(prefix="okf-memo-test-"))
+        bundle = work / "bundle"
+        shutil.copytree(TYPED, bundle)
+        cache_dir = work / "cache"
+        first = cache_module.load_or_rebuild(bundle, cache_dir)
+        second = cache_module.load_or_rebuild(bundle, cache_dir)
+        self.assertIs(first, second)
+        dog = bundle / "dog.md"
+        dog.write_text(
+            dog.read_text(encoding="utf-8").replace("title: Dog", "title: Hound"),
+            encoding="utf-8",
+        )
+        future = time.time() + 5
+        os.utime(dog, (future, future))
+        third = cache_module.load_or_rebuild(bundle, cache_dir)
+        self.assertIsNot(first, third)
+        self.assertEqual(third.documents["dog"].title, "Hound")
 
     def test_imports_no_selector_and_errors(self) -> None:
         all_ontologies = api.imports(TYPED, cache_dir=self.cache_dir)

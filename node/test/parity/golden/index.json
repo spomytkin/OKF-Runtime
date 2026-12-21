@@ -1,9 +1,9 @@
 {
   "description": "Python golden outputs (normalized: <REPO>/<OUT>/<CACHE>/<MISSING> placeholders). Regenerate: node run-parity.mjs --golden-only",
-  "caseCount": 10,
+  "caseCount": 13,
   "byCommand": {
-    "imports": 8,
-    "manifest": 2
+    "imports": 9,
+    "manifest": 4
   },
   "cases": [
     "manifest-typed",
@@ -15,6 +15,9 @@
     "imports-typed-titles",
     "imports-typed-external",
     "imports-typed-ambiguous",
-    "imports-typed-unknown"
+    "imports-typed-unknown",
+    "manifest-typed-fields",
+    "manifest-typed-count",
+    "imports-typed-fields"
   ]
 }

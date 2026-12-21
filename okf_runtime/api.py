@@ -181,9 +181,19 @@ def references(
     return _closure(root, concept_id, "references", depth, via, fields, count, titles_only, cache_dir)
 
 
-def manifest(root: str | Path = ".", cache_dir: str | Path | None = None) -> dict[str, Any]:
+def manifest(
+    root: str | Path = ".",
+    cache_dir: str | Path | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+) -> dict[str, Any]:
     index = cache.load_or_rebuild(root, cache_dir)
-    return closure_module.manifest(index, _bundle_info(index))
+    return closure_module.manifest(
+        index, _bundle_info(index),
+        fields=closure_module.parse_fields(fields),
+        count=count, titles_only=titles_only,
+    )
 
 
 def imports(
@@ -192,11 +202,13 @@ def imports(
     closure: bool = False,
     count: bool = False,
     titles_only: bool = False,
+    fields: str | list[str] | None = None,
     cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     index = cache.load_or_rebuild(root, cache_dir)
     return closure_module.imports(
-        index, selector, transitive=closure, count=count, titles_only=titles_only
+        index, selector, transitive=closure, count=count,
+        titles_only=titles_only, fields=closure_module.parse_fields(fields),
     )
 
 

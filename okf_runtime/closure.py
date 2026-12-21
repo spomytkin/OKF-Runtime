@@ -92,8 +92,13 @@ def build_typed_edges(index: Any) -> list[tuple[str, tuple[str, str], str]]:
 
     target_key is ("id", concept_id) for in-bundle concepts or
     ("ext", resource_iri) for external IRI targets. Deduplicated
-    and sorted for determinism.
+    and sorted for determinism. Memoized on the index object: a
+    warm (MCP/library) process reuses the edge list across calls;
+    a rebuilt index is a new object and recomputes.
     """
+    cached = getattr(index, "_typed_edges_cache", None)
+    if cached is not None:
+        return cached
     owners: dict[str, list[str]] = {}
     for concept_id in sorted(index.documents):
         document = index.documents[concept_id]
@@ -123,7 +128,9 @@ def build_typed_edges(index: Any) -> list[tuple[str, tuple[str, str], str]]:
             target_id = link.get("resolved_id")
             if target_id and str(target_id) != concept_id:
                 edges.add((concept_id, ("id", str(target_id)), "body"))
-    return sorted(edges)
+    result = sorted(edges)
+    index._typed_edges_cache = result
+    return result
 
 
 def _node(index: Any, key: tuple[str, str], distance: int, via: list[str]) -> dict[str, Any]:
@@ -331,7 +338,11 @@ def _import_values(metadata: dict[str, Any]) -> set[str]:
 
 
 def derive_ontologies(index: Any) -> list[dict[str, Any]]:
-    """Ontology entries derived from sources[].resource grouping."""
+    """Ontology entries derived from sources[].resource grouping.
+    Memoized on the index object, like build_typed_edges."""
+    cached = getattr(index, "_ontologies_cache", None)
+    if cached is not None:
+        return cached
     concept_counts: dict[str, set[str]] = {}
     type_counts: dict[str, dict[str, int]] = {}
     imports: dict[str, set[str]] = {}
@@ -375,10 +386,17 @@ def derive_ontologies(index: Any) -> list[dict[str, Any]]:
                 ],
             }
         )
+    index._ontologies_cache = entries
     return entries
 
 
-def manifest(index: Any, bundle_info: dict[str, Any]) -> dict[str, Any]:
+def manifest(
+    index: Any,
+    bundle_info: dict[str, Any],
+    fields: list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+) -> dict[str, Any]:
     ontologies = derive_ontologies(index)
     external = {
         _norm(item) for entry in ontologies for item in entry["external_imports"]
@@ -398,6 +416,15 @@ def manifest(index: Any, bundle_info: dict[str, Any]) -> dict[str, Any]:
             "no ontologies derived: no concept declares a "
             "sources[].resource ontology IRI"
         )
+    if count:
+        return {"count": len(ontologies), "totals": result["totals"]}
+    if titles_only:
+        return {
+            "count": len(ontologies),
+            "titles": [entry["resource"] for entry in ontologies],
+        }
+    if fields:
+        result = {**result, "ontologies": [project_record(e, fields) for e in ontologies]}
     return result
 
 
@@ -457,6 +484,7 @@ def imports(
     transitive: bool = False,
     count: bool = False,
     titles_only: bool = False,
+    fields: list[str] | None = None,
 ) -> dict[str, Any]:
     ontologies = derive_ontologies(index)
     graph = _import_graph(ontologies)
@@ -482,7 +510,7 @@ def imports(
             "count": len(entries),
             "ontologies": entries,
         }
-        return _shape_imports(result, count, titles_only)
+        return _shape_imports(result, count, titles_only, fields)
 
     # Selector resolution: exact (trailing slash ignored) wins, else
     # unique substring match over defined + external ontologies.
@@ -524,7 +552,7 @@ def imports(
             "ontologies": [],
             "note": "external ontology: its imports are not defined in this bundle",
         }
-        return _shape_imports(result, count, titles_only)
+        return _shape_imports(result, count, titles_only, fields)
 
     nodes = _import_closure_nodes(graph, selected, transitive)
     result = {
@@ -534,11 +562,14 @@ def imports(
         "count": len(nodes),
         "ontologies": nodes,
     }
-    return _shape_imports(result, count, titles_only)
+    return _shape_imports(result, count, titles_only, fields)
 
 
 def _shape_imports(
-    result: dict[str, Any], count: bool, titles_only: bool
+    result: dict[str, Any],
+    count: bool,
+    titles_only: bool,
+    fields: list[str] | None = None,
 ) -> dict[str, Any]:
     if count:
         return {key: value for key, value in result.items() if key != "ontologies"}
@@ -546,4 +577,9 @@ def _shape_imports(
         shaped = {key: value for key, value in result.items() if key != "ontologies"}
         shaped["titles"] = [entry["resource"] for entry in result["ontologies"]]
         return shaped
+    if fields:
+        return {
+            **result,
+            "ontologies": [project_record(e, fields) for e in result["ontologies"]],
+        }
     return result

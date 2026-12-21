@@ -285,7 +285,9 @@ def _closure_tool(name: str, fn: Callable[..., Any], default_depth: int | None):
 
 def _run_imports(ctx: dict[str, Any], args: Any) -> Any:
     args = _check_args(
-        "okf_imports", args, ["selector", "closure", "count", "titles_only"]
+        "okf_imports",
+        args,
+        ["selector", "closure", "count", "titles_only", "fields"],
     )
     return api.imports(
         ctx["root"],
@@ -293,7 +295,17 @@ def _run_imports(ctx: dict[str, Any], args: Any) -> Any:
         closure=_bool_arg("okf_imports", args, "closure"),
         count=_bool_arg("okf_imports", args, "count"),
         titles_only=_bool_arg("okf_imports", args, "titles_only"),
+        fields=_string_list_arg("okf_imports", args, "fields"),
         cache_dir=ctx["cache_dir"],
+    )
+
+
+def _run_manifest(ctx: dict[str, Any], args: Any) -> Any:
+    args = _check_args("okf_manifest", args, ["fields", "count", "titles_only"])
+    return api.manifest(
+        ctx["root"],
+        cache_dir=ctx["cache_dir"],
+        **_projection_args("okf_manifest", args),
     )
 
 
@@ -574,10 +586,11 @@ _TOOLS: list[dict[str, Any]] = [
             "type_counts, "
             "declared imports, and external imports, plus totals. "
             "Bundles declaring no ontology sources get an empty "
-            "ontologies list and an explicit note."
+            "ontologies list and an explicit note. Prefer "
+            "fields/count/titles_only projection on large bundles."
         ),
-        "inputSchema": _schema(),
-        "run": _no_arg_tool("okf_manifest", api.manifest),
+        "inputSchema": _schema({**_PROJECTION_SCHEMA}),
+        "run": _run_manifest,
     },
     {
         "name": "okf_imports",
@@ -606,6 +619,7 @@ _TOOLS: list[dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Only list ontology resources.",
                 },
+                "fields": _PROJECTION_SCHEMA["fields"],
             }
         ),
         "run": _run_imports,

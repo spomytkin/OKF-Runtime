@@ -506,11 +506,15 @@ const TOOLS = [
       "type_counts, " +
       "declared imports, and external imports, plus totals. " +
       "Bundles declaring no ontology sources get an empty " +
-      "ontologies list and an explicit note.",
-    inputSchema: schema(),
+      "ontologies list and an explicit note. Prefer " +
+      "fields/count/titles_only projection on large bundles.",
+    inputSchema: schema({ ...PROJECTION_SCHEMA }),
     run: (ctx, args) => {
-      checkArgs("okf_manifest", args, []);
-      return api.manifest(ctx.root, { cacheDir: ctx.cacheDir });
+      args = checkArgs("okf_manifest", args, ["fields", "count", "titles_only"]);
+      return api.manifest(ctx.root, {
+        cacheDir: ctx.cacheDir,
+        ...projectionArgs("okf_manifest", args),
+      });
     },
   },
   {
@@ -538,6 +542,7 @@ const TOOLS = [
         type: "boolean",
         description: "Only list ontology resources.",
       },
+      fields: PROJECTION_SCHEMA.fields,
     }),
     run: (ctx, args) => {
       args = checkArgs("okf_imports", args, [
@@ -545,11 +550,13 @@ const TOOLS = [
         "closure",
         "count",
         "titles_only",
+        "fields",
       ]);
       return api.imports(ctx.root, stringArg("okf_imports", args, "selector"), {
         closure: boolArg("okf_imports", args, "closure"),
         count: boolArg("okf_imports", args, "count"),
         titlesOnly: boolArg("okf_imports", args, "titles_only"),
+        fields: stringListArg("okf_imports", args, "fields"),
         cacheDir: ctx.cacheDir,
       });
     },

@@ -216,9 +216,18 @@ export function references(root, conceptId, options = {}) {
 }
 
 export function manifest(root = ".", options = {}) {
-  const { cacheDir = null } = options;
+  const {
+    cacheDir = null,
+    fields = null,
+    count = false,
+    titlesOnly = false,
+  } = options;
   const index = cache.loadOrRebuild(root, cacheDir);
-  return closureModule.manifest(index, bundleInfoFromIndex(index));
+  return closureModule.manifest(index, bundleInfoFromIndex(index), {
+    fields: closureModule.parseFields(fields),
+    count,
+    titlesOnly,
+  });
 }
 
 export function imports(root = ".", selector = null, options = {}) {
@@ -226,6 +235,7 @@ export function imports(root = ".", selector = null, options = {}) {
     closure: transitive = false,
     count = false,
     titlesOnly = false,
+    fields = null,
     cacheDir = null,
   } = options;
   const index = cache.loadOrRebuild(root, cacheDir);
@@ -233,6 +243,7 @@ export function imports(root = ".", selector = null, options = {}) {
     transitive,
     count,
     titlesOnly,
+    fields: closureModule.parseFields(fields),
   });
 }
 
