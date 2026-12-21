@@ -1,0 +1,44 @@
+{
+  "id": "ancestors-typed-depth2",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "ancestors",
+    "puppy",
+    "--depth",
+    "2"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 2,
+    "nodes": [
+      {
+        "distance": 1,
+        "external": false,
+        "id": "dog",
+        "resource": "https://example.org/onto/animals/Dog",
+        "title": "Dog",
+        "type": "Class",
+        "via": [
+          "parent"
+        ]
+      },
+      {
+        "distance": 2,
+        "external": false,
+        "id": "animal",
+        "resource": "https://example.org/onto/core/Animal",
+        "title": "Animal",
+        "type": "Class",
+        "via": [
+          "x-acme-subclass-of"
+        ]
+      }
+    ],
+    "start": "puppy"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

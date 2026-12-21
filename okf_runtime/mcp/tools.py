@@ -1,4 +1,4 @@
-"""MCP tool + resource surface for OKF Runtime: 13 read-only tools
+"""MCP tool + resource surface for OKF Runtime: 18 read-only tools
 (okf_-prefixed) mapping the CLI read commands, plus concept
 resources. ``compose`` is deliberately excluded in v1 -- it writes a
 sub-bundle to disk, and this server's guarantee is read-only: no
@@ -120,6 +120,37 @@ def _int_arg(tool: str, args: dict[str, Any], name: str, fallback: int) -> int:
     return value
 
 
+def _string_list_arg(tool: str, args: dict[str, Any], name: str) -> list[str] | None:
+    value = args.get(name)
+    if value is None:
+        return None
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        raise ToolArgumentError(f"{tool}: {name} must be an array of strings")
+    return value if len(value) > 0 else None
+
+
+def _projection_args(tool: str, args: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "fields": _string_list_arg(tool, args, "fields"),
+        "count": _bool_arg(tool, args, "count"),
+        "titles_only": _bool_arg(tool, args, "titles_only"),
+    }
+
+
+_PROJECTION_SCHEMA = {
+    "fields": {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": (
+            "Project only these fields (top-level keys, metadata.<key>, "
+            "or bare metadata keys; unknown fields are null)."
+        ),
+    },
+    "count": {"type": "boolean", "description": "Only report the count."},
+    "titles_only": {"type": "boolean", "description": "Only list titles."},
+}
+
+
 def _short_catalog(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     # Same shaping as cli.short_catalog / Node api.shortCatalog.
     return [
@@ -143,17 +174,23 @@ def _run_discover(ctx: dict[str, Any], args: Any) -> Any:
 
 
 def _run_catalog(ctx: dict[str, Any], args: Any) -> Any:
-    args = _check_args("okf_catalog", args, ["short", "verbose"])
+    args = _check_args(
+        "okf_catalog", args, ["short", "verbose", "fields", "count", "titles_only"]
+    )
+    projection = _projection_args("okf_catalog", args)
     records = api.catalog(
         ctx["root"],
         include_links=_bool_arg("okf_catalog", args, "verbose"),
         cache_dir=ctx["cache_dir"],
+        **projection,
     )
+    if projection["count"] or projection["titles_only"] or projection["fields"]:
+        return records
     return _short_catalog(records) if _bool_arg("okf_catalog", args, "short") else records
 
 
 def _run_query(ctx: dict[str, Any], args: Any) -> Any:
-    args = _check_args("okf_query", args, ["filters"])
+    args = _check_args("okf_query", args, ["filters", "fields", "count", "titles_only"])
     filters = args.get("filters")
     if filters is None:
         filters = {}
@@ -164,7 +201,10 @@ def _run_query(ctx: dict[str, Any], args: Any) -> Any:
             raise ToolArgumentError(
                 f"okf_query: filter {js_stringify(key)} must be a string"
             )
-    return api.query(ctx["root"], cache_dir=ctx["cache_dir"], **filters)
+    return api.query(
+        ctx["root"], filters, cache_dir=ctx["cache_dir"],
+        **_projection_args("okf_query", args),
+    )
 
 
 def _run_show(ctx: dict[str, Any], args: Any) -> Any:
@@ -223,6 +263,40 @@ def _run_graph(ctx: dict[str, Any], args: Any) -> Any:
     )
 
 
+def _closure_tool(name: str, fn: Callable[..., Any], default_depth: int | None):
+    def run(ctx: dict[str, Any], args: Any) -> Any:
+        args = _check_args(
+            name,
+            args,
+            ["concept_id", "depth", "via", "fields", "count", "titles_only"],
+        )
+        depth = args.get("depth")
+        return fn(
+            ctx["root"],
+            _string_arg(name, args, "concept_id", required=True),
+            depth=default_depth if depth is None else _int_arg(name, args, "depth", 0),
+            via=_string_list_arg(name, args, "via"),
+            cache_dir=ctx["cache_dir"],
+            **_projection_args(name, args),
+        )
+
+    return run
+
+
+def _run_imports(ctx: dict[str, Any], args: Any) -> Any:
+    args = _check_args(
+        "okf_imports", args, ["selector", "closure", "count", "titles_only"]
+    )
+    return api.imports(
+        ctx["root"],
+        _string_arg("okf_imports", args, "selector"),
+        closure=_bool_arg("okf_imports", args, "closure"),
+        count=_bool_arg("okf_imports", args, "count"),
+        titles_only=_bool_arg("okf_imports", args, "titles_only"),
+        cache_dir=ctx["cache_dir"],
+    )
+
+
 def _run_trust(ctx: dict[str, Any], args: Any) -> Any:
     args = _check_args("okf_trust", args, ["concept_id"])
     return api.trust(
@@ -259,7 +333,8 @@ _TOOLS: list[dict[str, Any]] = [
             "List every concept in the bundle with metadata, trust_tier, "
             "status, and is_stale. short=true returns only id/path/type/"
             "title; verbose=true adds links and backlinks (short wins if "
-            "both, matching the CLI)."
+            "both, matching the CLI). Prefer count/titles_only/fields "
+            "projection over dumping full records."
         ),
         "inputSchema": _schema(
             {
@@ -268,6 +343,7 @@ _TOOLS: list[dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Include links and backlinks per concept.",
                 },
+                **_PROJECTION_SCHEMA,
             }
         ),
         "run": _run_catalog,
@@ -281,7 +357,8 @@ _TOOLS: list[dict[str, Any]] = [
             "or selector paths like relations[kind=depends_on].target. "
             "Unknown keys/values match nothing (empty result, not an "
             "error). No filters returns every concept. Records carry "
-            "trust_tier/status/is_stale."
+            "trust_tier/status/is_stale. Prefer count/titles_only/fields "
+            "projection when full records are not needed."
         ),
         "inputSchema": _schema(
             {
@@ -289,7 +366,8 @@ _TOOLS: list[dict[str, Any]] = [
                     "type": "object",
                     "description": "Metadata filters as key -> string value.",
                     "additionalProperties": {"type": "string"},
-                }
+                },
+                **_PROJECTION_SCHEMA,
             }
         ),
         "run": _run_query,
@@ -367,6 +445,83 @@ _TOOLS: list[dict[str, Any]] = [
         "run": _run_graph,
     },
     {
+        "name": "okf_ancestors",
+        "title": "Ancestor closure",
+        "description": (
+            "Transitive parent closure over typed metadata edges "
+            "(default parent fields: key paths ending subclass-of/"
+            "subproperty-of, or parent/parents/broader; via overrides). "
+            "Nodes carry distance and via, sorted by (distance, id); "
+            "external IRI ancestors are included marked external. "
+            "depth omitted means unlimited. Prefer this over walking "
+            "parents hop by hop; count/titles_only/fields project the "
+            "result. Unknown concept is an error."
+        ),
+        "inputSchema": _schema(
+            {
+                "concept_id": _CONCEPT_ID,
+                "depth": {"type": "integer", "description": "Max distance (>= 0); omit for unlimited."},
+                "via": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Only traverse edges via these key paths or suffixes.",
+                },
+                **_PROJECTION_SCHEMA,
+            },
+            ["concept_id"],
+        ),
+        "run": _closure_tool("okf_ancestors", api.ancestors, None),
+    },
+    {
+        "name": "okf_descendants",
+        "title": "Descendant closure",
+        "description": (
+            "Transitive reverse parent closure (concepts below this "
+            "one in the typed-edge hierarchy), same node shape, via, "
+            "depth, and projection options as okf_ancestors. Unknown "
+            "concept is an error."
+        ),
+        "inputSchema": _schema(
+            {
+                "concept_id": _CONCEPT_ID,
+                "depth": {"type": "integer", "description": "Max distance (>= 0); omit for unlimited."},
+                "via": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Only traverse edges via these key paths or suffixes.",
+                },
+                **_PROJECTION_SCHEMA,
+            },
+            ["concept_id"],
+        ),
+        "run": _closure_tool("okf_descendants", api.descendants, None),
+    },
+    {
+        "name": "okf_references",
+        "title": "Referencing concepts",
+        "description": (
+            "Distinct concepts that reference this concept through "
+            "any typed metadata edge or body link, deduplicated, each "
+            "with its sorted via list. depth defaults to 1 (direct "
+            "references); via filters edge types; count/titles_only/"
+            "fields project the result. Unknown concept is an error."
+        ),
+        "inputSchema": _schema(
+            {
+                "concept_id": _CONCEPT_ID,
+                "depth": {"type": "integer", "description": "Max distance (>= 0); default 1."},
+                "via": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Only traverse edges via these key paths or suffixes.",
+                },
+                **_PROJECTION_SCHEMA,
+            },
+            ["concept_id"],
+        ),
+        "run": _closure_tool("okf_references", api.references, 1),
+    },
+    {
         "name": "okf_trust",
         "title": "Trust signals",
         "description": (
@@ -409,6 +564,51 @@ _TOOLS: list[dict[str, Any]] = [
         ),
         "inputSchema": _schema(),
         "run": _no_arg_tool("okf_bundle_info", api.bundle_info),
+    },
+    {
+        "name": "okf_manifest",
+        "title": "Bundle manifest",
+        "description": (
+            "Bundle info plus ontologies derived from concepts' "
+            "sources[].resource grouping, each with concept_count, "
+            "type_counts, "
+            "declared imports, and external imports, plus totals. "
+            "Bundles declaring no ontology sources get an empty "
+            "ontologies list and an explicit note."
+        ),
+        "inputSchema": _schema(),
+        "run": _no_arg_tool("okf_manifest", api.manifest),
+    },
+    {
+        "name": "okf_imports",
+        "title": "Ontology imports",
+        "description": (
+            "Without selector: every derived ontology with its direct "
+            "imports. With selector (exact ontology resource or unique "
+            "substring): its direct imports, or the transitive closure "
+            "with closure=true. External ontologies are marked "
+            "external and closure stops there; counts exclude the "
+            "start ontology. Ambiguous selectors error listing "
+            "candidates."
+        ),
+        "inputSchema": _schema(
+            {
+                "selector": {
+                    "type": "string",
+                    "description": "Ontology resource or unique substring.",
+                },
+                "closure": {
+                    "type": "boolean",
+                    "description": "Transitive import closure.",
+                },
+                "count": {"type": "boolean", "description": "Only report the count."},
+                "titles_only": {
+                    "type": "boolean",
+                    "description": "Only list ontology resources.",
+                },
+            }
+        ),
+        "run": _run_imports,
     },
     {
         "name": "okf_conformance",

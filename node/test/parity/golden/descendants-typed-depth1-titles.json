@@ -1,0 +1,24 @@
+{
+  "id": "descendants-typed-depth1-titles",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "descendants",
+    "animal",
+    "--depth",
+    "1",
+    "--titles-only"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 1,
+    "start": "animal",
+    "titles": [
+      "Dog"
+    ]
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

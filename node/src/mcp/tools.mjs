@@ -1,4 +1,4 @@
-// MCP tool + resource surface for OKF Runtime: 13 read-only tools
+// MCP tool + resource surface for OKF Runtime: 18 read-only tools
 // (okf_-prefixed) mapping the CLI read commands, plus concept
 // resources. `compose` is deliberately excluded in v1 -- it writes a
 // sub-bundle to disk, and this server's guarantee is read-only: no
@@ -105,6 +105,78 @@ function intArg(tool, args, name, fallback) {
   return value;
 }
 
+function stringListArg(tool, args, name) {
+  const value = args[name];
+  if (value === undefined || value === null) return null;
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+    throw new ToolArgumentError(`${tool}: ${name} must be an array of strings`);
+  }
+  return value.length > 0 ? value : null;
+}
+
+function projectionArgs(tool, args) {
+  return {
+    fields: stringListArg(tool, args, "fields"),
+    count: boolArg(tool, args, "count"),
+    titlesOnly: boolArg(tool, args, "titles_only"),
+  };
+}
+
+const PROJECTION_SCHEMA = {
+  fields: {
+    type: "array",
+    items: { type: "string" },
+    description:
+      "Project only these fields (top-level keys, metadata.<key>, " +
+      "or bare metadata keys; unknown fields are null).",
+  },
+  count: { type: "boolean", description: "Only report the count." },
+  titles_only: { type: "boolean", description: "Only list titles." },
+};
+
+function closureTool(name, fn, defaultDepth) {
+  return (ctx, args) => {
+    args = checkArgs(name, args, [
+      "concept_id",
+      "depth",
+      "via",
+      "fields",
+      "count",
+      "titles_only",
+    ]);
+    const depth = args.depth;
+    return fn(
+      ctx.root,
+      stringArg(name, args, "concept_id", { required: true }),
+      {
+        depth:
+          depth === undefined || depth === null
+            ? defaultDepth
+            : intArg(name, args, "depth", 0),
+        via: stringListArg(name, args, "via"),
+        cacheDir: ctx.cacheDir,
+        ...projectionArgs(name, args),
+      },
+    );
+  };
+}
+
+function closureSchema(depthDescription) {
+  return schema(
+    {
+      concept_id: CONCEPT_ID,
+      depth: { type: "integer", description: depthDescription },
+      via: {
+        type: "array",
+        items: { type: "string" },
+        description: "Only traverse edges via these key paths or suffixes.",
+      },
+      ...PROJECTION_SCHEMA,
+    },
+    ["concept_id"],
+  );
+}
+
 // Each tool: definition (as advertised by tools/list) + run(ctx, args)
 // returning the raw CLI-equivalent value. ctx is { root, cacheDir }.
 const TOOLS = [
@@ -128,20 +200,33 @@ const TOOLS = [
       "List every concept in the bundle with metadata, trust_tier, " +
       "status, and is_stale. short=true returns only id/path/type/" +
       "title; verbose=true adds links and backlinks (short wins if " +
-      "both, matching the CLI).",
+      "both, matching the CLI). Prefer count/titles_only/fields " +
+      "projection over dumping full records.",
     inputSchema: schema({
       short: { type: "boolean", description: "Only id, path, type, title." },
       verbose: {
         type: "boolean",
         description: "Include links and backlinks per concept.",
       },
+      ...PROJECTION_SCHEMA,
     }),
     run: (ctx, args) => {
-      args = checkArgs("okf_catalog", args, ["short", "verbose"]);
+      args = checkArgs("okf_catalog", args, [
+        "short",
+        "verbose",
+        "fields",
+        "count",
+        "titles_only",
+      ]);
+      const projection = projectionArgs("okf_catalog", args);
       const records = api.catalog(ctx.root, {
         includeLinks: boolArg("okf_catalog", args, "verbose"),
         cacheDir: ctx.cacheDir,
+        ...projection,
       });
+      if (projection.count || projection.titlesOnly || projection.fields) {
+        return records;
+      }
       return boolArg("okf_catalog", args, "short")
         ? api.shortCatalog(records)
         : records;
@@ -156,16 +241,23 @@ const TOOLS = [
       "or selector paths like relations[kind=depends_on].target. " +
       "Unknown keys/values match nothing (empty result, not an " +
       "error). No filters returns every concept. Records carry " +
-      "trust_tier/status/is_stale.",
+      "trust_tier/status/is_stale. Prefer count/titles_only/fields " +
+      "projection when full records are not needed.",
     inputSchema: schema({
       filters: {
         type: "object",
         description: "Metadata filters as key -> string value.",
         additionalProperties: { type: "string" },
       },
+      ...PROJECTION_SCHEMA,
     }),
     run: (ctx, args) => {
-      args = checkArgs("okf_query", args, ["filters"]);
+      args = checkArgs("okf_query", args, [
+        "filters",
+        "fields",
+        "count",
+        "titles_only",
+      ]);
       const filters = args.filters ?? {};
       if (
         typeof filters !== "object" ||
@@ -183,7 +275,10 @@ const TOOLS = [
           );
         }
       }
-      return api.query(ctx.root, filters, { cacheDir: ctx.cacheDir });
+      return api.query(ctx.root, filters, {
+        cacheDir: ctx.cacheDir,
+        ...projectionArgs("okf_query", args),
+      });
     },
   },
   {
@@ -311,6 +406,44 @@ const TOOLS = [
     },
   },
   {
+    name: "okf_ancestors",
+    title: "Ancestor closure",
+    description:
+      "Transitive parent closure over typed metadata edges " +
+      "(default parent fields: key paths ending subclass-of/" +
+      "subproperty-of, or parent/parents/broader; via overrides). " +
+      "Nodes carry distance and via, sorted by (distance, id); " +
+      "external IRI ancestors are included marked external. " +
+      "depth omitted means unlimited. Prefer this over walking " +
+      "parents hop by hop; count/titles_only/fields project the " +
+      "result. Unknown concept is an error.",
+    inputSchema: closureSchema("Max distance (>= 0); omit for unlimited."),
+    run: closureTool("okf_ancestors", api.ancestors, null),
+  },
+  {
+    name: "okf_descendants",
+    title: "Descendant closure",
+    description:
+      "Transitive reverse parent closure (concepts below this " +
+      "one in the typed-edge hierarchy), same node shape, via, " +
+      "depth, and projection options as okf_ancestors. Unknown " +
+      "concept is an error.",
+    inputSchema: closureSchema("Max distance (>= 0); omit for unlimited."),
+    run: closureTool("okf_descendants", api.descendants, null),
+  },
+  {
+    name: "okf_references",
+    title: "Referencing concepts",
+    description:
+      "Distinct concepts that reference this concept through " +
+      "any typed metadata edge or body link, deduplicated, each " +
+      "with its sorted via list. depth defaults to 1 (direct " +
+      "references); via filters edge types; count/titles_only/" +
+      "fields project the result. Unknown concept is an error.",
+    inputSchema: closureSchema("Max distance (>= 0); default 1."),
+    run: closureTool("okf_references", api.references, 1),
+  },
+  {
     name: "okf_trust",
     title: "Trust signals",
     description:
@@ -362,6 +495,63 @@ const TOOLS = [
     run: (ctx, args) => {
       checkArgs("okf_bundle_info", args, []);
       return api.bundleInfo(ctx.root, { cacheDir: ctx.cacheDir });
+    },
+  },
+  {
+    name: "okf_manifest",
+    title: "Bundle manifest",
+    description:
+      "Bundle info plus ontologies derived from concepts' " +
+      "sources[].resource grouping, each with concept_count, " +
+      "type_counts, " +
+      "declared imports, and external imports, plus totals. " +
+      "Bundles declaring no ontology sources get an empty " +
+      "ontologies list and an explicit note.",
+    inputSchema: schema(),
+    run: (ctx, args) => {
+      checkArgs("okf_manifest", args, []);
+      return api.manifest(ctx.root, { cacheDir: ctx.cacheDir });
+    },
+  },
+  {
+    name: "okf_imports",
+    title: "Ontology imports",
+    description:
+      "Without selector: every derived ontology with its direct " +
+      "imports. With selector (exact ontology resource or unique " +
+      "substring): its direct imports, or the transitive closure " +
+      "with closure=true. External ontologies are marked " +
+      "external and closure stops there; counts exclude the " +
+      "start ontology. Ambiguous selectors error listing " +
+      "candidates.",
+    inputSchema: schema({
+      selector: {
+        type: "string",
+        description: "Ontology resource or unique substring.",
+      },
+      closure: {
+        type: "boolean",
+        description: "Transitive import closure.",
+      },
+      count: { type: "boolean", description: "Only report the count." },
+      titles_only: {
+        type: "boolean",
+        description: "Only list ontology resources.",
+      },
+    }),
+    run: (ctx, args) => {
+      args = checkArgs("okf_imports", args, [
+        "selector",
+        "closure",
+        "count",
+        "titles_only",
+      ]);
+      return api.imports(ctx.root, stringArg("okf_imports", args, "selector"), {
+        closure: boolArg("okf_imports", args, "closure"),
+        count: boolArg("okf_imports", args, "count"),
+        titlesOnly: boolArg("okf_imports", args, "titles_only"),
+        cacheDir: ctx.cacheDir,
+      });
     },
   },
   {

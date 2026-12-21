@@ -13,7 +13,7 @@
 // Comparison: exit code (vs the case's expectExit and vs each other), stderr
 // text, and stdout -- parsed + deep-diffed when both sides emit JSON.
 // Cases marked "compare": "exit-code-only" compare exit codes only
-// (no current case needs it: both CLIs expose the same 15 commands,
+// (no current case needs it: both CLIs expose the same 20 commands,
 // `mcp` included, so usage/help text matches). See README.md.
 // exact text otherwise (YAML output and error cases). For compose cases the
 // output tree is also compared: relative file list, .md contents verbatim,
@@ -62,7 +62,8 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMMANDS = ["discover", "catalog", "query", "show", "links", "backlinks", "graph",
-  "compose", "trust", "lint-links", "verify-sources", "bundle-info", "conformance", "computations"];
+  "ancestors", "descendants", "references", "compose", "trust", "lint-links",
+  "verify-sources", "bundle-info", "manifest", "imports", "conformance", "computations"];
 
 function parseArgs(argv) {
   const opts = {

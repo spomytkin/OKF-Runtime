@@ -137,7 +137,7 @@ test("modern era: discover, tools, resources, prompts over HTTP", async (t) => {
 
   const tools = await modernCall(url, "tools/list");
   const toolsBody = await tools.json();
-  assert.equal(toolsBody.result.tools.length, 13);
+  assert.equal(toolsBody.result.tools.length, 18);
   assert.equal(toolsBody.result.ttlMs, 3600000);
   assert.ok(
     toolsBody.result.tools.every((tool) => tool.annotations.readOnlyHint),
@@ -333,7 +333,7 @@ test("legacy era: session lifecycle, notifications, DELETE, GET 405", async (t) 
   const tools = await post(url, rpc("tools/list", {}), sessionHeaders);
   assert.equal(tools.status, 200);
   const toolsBody = await tools.json();
-  assert.equal(toolsBody.result.tools.length, 13);
+  assert.equal(toolsBody.result.tools.length, 18);
   assert.ok(!("resultType" in toolsBody.result), "legacy shape unchanged");
 
   const call = await post(

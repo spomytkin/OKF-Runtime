@@ -1,0 +1,54 @@
+{
+  "id": "manifest-typed",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "manifest"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "bundle_info": {
+      "okf_version": "0.3",
+      "title": "Typed-edge fixture bundle"
+    },
+    "ontologies": [
+      {
+        "concept_count": 3,
+        "external_imports": [
+          "https://example.org/external/vocab/"
+        ],
+        "imports": [
+          "https://example.org/external/vocab/",
+          "https://example.org/onto/core/"
+        ],
+        "resource": "https://example.org/onto/animals",
+        "type_counts": {
+          "Class": 3
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [
+          "https://example.org/external/vocab/"
+        ],
+        "imports": [
+          "https://example.org/external/vocab/"
+        ],
+        "resource": "https://example.org/onto/core",
+        "type_counts": {
+          "Class": 2
+        }
+      }
+    ],
+    "totals": {
+      "concept_count": 5,
+      "external_import_count": 1,
+      "import_count": 3,
+      "ontology_count": 2
+    }
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

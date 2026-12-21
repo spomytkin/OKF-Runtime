@@ -1,0 +1,15 @@
+{
+  "id": "ancestors-typed-unknown",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "ancestors",
+    "nope"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "'Unknown concept: nope'\n"
+}

@@ -3,7 +3,7 @@
 Zero-dependency Node.js (≥ 18) implementation of the OKF Runtime,
 behaviorally matching the Python implementation in
 [spomytkin/OKF-Runtime](https://github.com/spomytkin/OKF-Runtime):
-same 15 commands (including `mcp`, a read-only MCP server over
+same 20 commands (including `mcp`, a read-only MCP server over
 stdio, plus Node-only Streamable HTTP via `mcp --http`), flags, JSON/YAML output shapes, exit codes, stderr
 messages, and on-disk cache schema (a cache written by either
 implementation can be read by the other) (see
@@ -38,8 +38,9 @@ okf-runtime --root <bundle> catalog
 
 Global options come before the command: `--root`, `--cache-dir`,
 `--format json|yaml`. Commands: `discover`, `catalog`, `query`,
-`show`, `links`, `backlinks`, `graph`, `compose`, `trust`,
-`lint-links`, `verify-sources`, `bundle-info`, `conformance`,
+`show`, `links`, `backlinks`, `graph`, `ancestors`, `descendants`,
+`references`, `compose`, `trust`, `lint-links`, `verify-sources`,
+`bundle-info`, `manifest`, `imports`, `conformance`,
 `computations`, and `mcp` (read-only MCP server;
 `--root` may also come after it, as MCP hosts are usually
 configured: `okf-runtime mcp --root <bundle>`; add `--http

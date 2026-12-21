@@ -1,0 +1,22 @@
+{
+  "id": "imports-typed-animals-closure-count",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "animals",
+    "--closure",
+    "--count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "closure": true,
+    "count": 2,
+    "external": false,
+    "selector": "https://example.org/onto/animals"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

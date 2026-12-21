@@ -1,0 +1,32 @@
+{
+  "id": "imports-typed-animals",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "animals"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "closure": false,
+    "count": 2,
+    "external": false,
+    "ontologies": [
+      {
+        "distance": 1,
+        "external": true,
+        "resource": "https://example.org/external/vocab/"
+      },
+      {
+        "distance": 1,
+        "external": false,
+        "resource": "https://example.org/onto/core"
+      }
+    ],
+    "selector": "https://example.org/onto/animals"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import * as cache from "./cache.mjs";
+import * as closureModule from "./closure.mjs";
 import { composeBundle } from "./compose.mjs";
 import { pyOSError } from "./fsutil.mjs";
 import { neighborhood } from "./graph.mjs";
@@ -41,7 +42,13 @@ export function discover(root = ".") {
 }
 
 export function catalog(root = ".", options = {}) {
-  const { includeLinks = false, cacheDir = null } = options;
+  const {
+    includeLinks = false,
+    cacheDir = null,
+    fields = null,
+    count = false,
+    titlesOnly = false,
+  } = options;
   const index = cache.loadOrRebuild(root, cacheDir);
   const records = Object.values(index.metadataIndex).map((record) => {
     const out = compatRecord(record, index.okfVersion);
@@ -57,7 +64,12 @@ export function catalog(root = ".", options = {}) {
       record.backlinks = index.reverseLinks[conceptId] ?? [];
     }
   }
-  return pySorted(records, (item) => pyStr(item.id));
+  return closureModule.projectRecords(
+    pySorted(records, (item) => pyStr(item.id)),
+    closureModule.parseFields(fields),
+    count,
+    titlesOnly,
+  );
 }
 
 /** Short catalog records (id, path, type, title[, okf_version]).
@@ -80,11 +92,22 @@ export function shortCatalog(records) {
 }
 
 export function query(root = ".", filters = {}, options = {}) {
-  const { cacheDir = null } = options;
+  const {
+    cacheDir = null,
+    fields = null,
+    count = false,
+    titlesOnly = false,
+  } = options;
   const index = cache.loadOrRebuild(root, cacheDir);
-  return metadataModule
+  const records = metadataModule
     .queryMetadata(index.metadataIndex, filters)
     .map((record) => compatRecord(record, index.okfVersion));
+  return closureModule.projectRecords(
+    records,
+    closureModule.parseFields(fields),
+    count,
+    titlesOnly,
+  );
 }
 
 export function show(root, conceptId, options = {}) {
@@ -149,6 +172,68 @@ export function graph(root, conceptId, options = {}) {
   );
   if (warnings.length > 0) result.warnings = warnings;
   return result;
+}
+
+function closureCall(root, conceptId, direction, options) {
+  const {
+    depth = direction === "references" ? 1 : null,
+    via = null,
+    fields = null,
+    count = false,
+    titlesOnly = false,
+    cacheDir = null,
+  } = options;
+  const index = cache.loadOrRebuild(root, cacheDir);
+  const normalized = removeSuffix(conceptId, ".md");
+  if (!Object.hasOwn(index.metadataIndex, normalized)) {
+    throw new PyKeyError(`Unknown concept: ${conceptId}`);
+  }
+  const result = closureModule.closure(index, normalized, direction, {
+    depth,
+    via: via && via.length > 0 ? via : null,
+  });
+  return closureModule.shapeClosure(
+    result,
+    closureModule.parseFields(fields),
+    count,
+    titlesOnly,
+  );
+}
+
+/** Transitive parent closure (default parent fields; via overrides). */
+export function ancestors(root, conceptId, options = {}) {
+  return closureCall(root, conceptId, "ancestors", options);
+}
+
+/** Transitive reverse parent closure (default parent fields). */
+export function descendants(root, conceptId, options = {}) {
+  return closureCall(root, conceptId, "descendants", options);
+}
+
+/** Incoming edges of all types (typed + body); depth 1 by default. */
+export function references(root, conceptId, options = {}) {
+  return closureCall(root, conceptId, "references", options);
+}
+
+export function manifest(root = ".", options = {}) {
+  const { cacheDir = null } = options;
+  const index = cache.loadOrRebuild(root, cacheDir);
+  return closureModule.manifest(index, bundleInfoFromIndex(index));
+}
+
+export function imports(root = ".", selector = null, options = {}) {
+  const {
+    closure: transitive = false,
+    count = false,
+    titlesOnly = false,
+    cacheDir = null,
+  } = options;
+  const index = cache.loadOrRebuild(root, cacheDir);
+  return closureModule.imports(index, selector, {
+    transitive,
+    count,
+    titlesOnly,
+  });
 }
 
 export function compose(root, topic, options = {}) {
@@ -253,6 +338,10 @@ export function lintLinks(root = ".", options = {}) {
 export function bundleInfo(root = ".", options = {}) {
   const { cacheDir = null } = options;
   const index = cache.loadOrRebuild(root, cacheDir);
+  return bundleInfoFromIndex(index);
+}
+
+function bundleInfoFromIndex(index) {
   const document = index.documents.get("index");
   const metadata = document && isDict(document.metadata)
     ? dict(Object.entries(document.metadata))

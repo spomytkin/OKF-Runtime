@@ -10,7 +10,7 @@
   "exitCode": 0,
   "stdout": [
     {
-      "markdown_files": 93,
+      "markdown_files": 99,
       "root": "<REPO>/tests/fixtures"
     },
     {
@@ -24,6 +24,10 @@
     {
       "markdown_files": 3,
       "root": "<REPO>/tests/fixtures/source-digest-cache"
+    },
+    {
+      "markdown_files": 6,
+      "root": "<REPO>/tests/fixtures/typed-bundle"
     },
     {
       "markdown_files": 4,

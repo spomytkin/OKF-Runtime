@@ -1,0 +1,205 @@
+{
+  "id": "manifest-samples",
+  "root": "samples",
+  "format": "json",
+  "args": [
+    "manifest"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "bundle_info": {
+      "description": "Small semantically dense corpus for deterministic OKF Runtime retrieval, graph, trust, validation, and composition tests.",
+      "generated": {
+        "at": "2026-09-13T00:00:00Z",
+        "by": "human:spomytkin"
+      },
+      "okf_version": "0.2",
+      "status": "stable",
+      "title": "OKF Runtime Canonical Sample Corpus"
+    },
+    "ontologies": [
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "../../stackoverflow/tables/posts_questions.md",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "../concepts/okf_runtime.md",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "../policies/margin-standard.md",
+        "type_counts": {
+          "Metric": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "../policies/revenue-recognition.md",
+        "type_counts": {
+          "Metric": 1
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [],
+        "imports": [],
+        "resource": "authentication.md",
+        "type_counts": {
+          "Concept": 2
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "https://agentskills.io/specification",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [],
+        "imports": [],
+        "resource": "https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md",
+        "type_counts": {
+          "Attested Computation": 1,
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "https://github.com/spomytkin/OKF-Runtime",
+        "type_counts": {
+          "Architecture": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "okf_runtime.md",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "okf_spec.md",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [],
+        "imports": [],
+        "resource": "payment-processing.md",
+        "type_counts": {
+          "Concept": 2
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [],
+        "imports": [],
+        "resource": "payment-risk.md",
+        "type_counts": {
+          "Concept": 2
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "policies/margin-source.md",
+        "type_counts": {
+          "Policy": 1
+        }
+      },
+      {
+        "concept_count": 3,
+        "external_imports": [],
+        "imports": [],
+        "resource": "policies/revenue-source.md",
+        "type_counts": {
+          "Policy": 3
+        }
+      },
+      {
+        "concept_count": 2,
+        "external_imports": [],
+        "imports": [],
+        "resource": "posts_answers.md",
+        "type_counts": {
+          "BigQuery Table": 2
+        }
+      },
+      {
+        "concept_count": 3,
+        "external_imports": [],
+        "imports": [],
+        "resource": "posts_questions.md",
+        "type_counts": {
+          "BigQuery Table": 3
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "progressive_loading.md",
+        "type_counts": {
+          "Concept": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "revenue.md",
+        "type_counts": {
+          "Metric": 1
+        }
+      },
+      {
+        "concept_count": 1,
+        "external_imports": [],
+        "imports": [],
+        "resource": "votes.md",
+        "type_counts": {
+          "BigQuery Table": 1
+        }
+      }
+    ],
+    "totals": {
+      "concept_count": 25,
+      "external_import_count": 0,
+      "import_count": 0,
+      "ontology_count": 19
+    }
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

@@ -1,0 +1,15 @@
+{
+  "id": "imports-typed-unknown",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "imports",
+    "no-such-ontology"
+  ],
+  "rawArgs": null,
+  "expectExit": 2,
+  "exitCode": 2,
+  "stdout": "",
+  "stdoutIsJson": false,
+  "stderr": "Unknown ontology: no-such-ontology\n"
+}

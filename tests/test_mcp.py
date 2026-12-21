@@ -1,5 +1,5 @@
 """MCP server tests: golden transcripts for both protocol eras
-(legacy initialize, modern 2026-07-28 stateless), the 13-tool
+(legacy initialize, modern 2026-07-28 stateless), the 18-tool
 read-only surface, resources, error semantics, and entry grammar.
 
 Mirror of node/test/mcp.test.mjs -- the Python server must answer
@@ -236,7 +236,7 @@ class McpServerTests(unittest.TestCase):
 
         server.close()
 
-    def test_tools_list_exactly_13_read_only_tools_no_compose(self) -> None:
+    def test_tools_list_exactly_18_read_only_tools_no_compose(self) -> None:
         server = self.start(["--root", str(FIXTURES / "samples"), "mcp"])
         server.initialize()
         result = server.request("tools/list")["result"]
@@ -250,10 +250,15 @@ class McpServerTests(unittest.TestCase):
                 "okf_links",
                 "okf_backlinks",
                 "okf_graph",
+                "okf_ancestors",
+                "okf_descendants",
+                "okf_references",
                 "okf_trust",
                 "okf_lint_links",
                 "okf_verify_sources",
                 "okf_bundle_info",
+                "okf_manifest",
+                "okf_imports",
                 "okf_conformance",
                 "okf_computations",
             ],
@@ -393,7 +398,7 @@ class McpServerTests(unittest.TestCase):
         self.assertNotIn("ttlMs", call)
         modern.close()
 
-    def test_tools_call_all_13_tools_structured_content_shape(self) -> None:
+    def test_tools_call_all_18_tools_structured_content_shape(self) -> None:
         server = self.start(["--root", str(FIXTURES / "samples"), "mcp"])
         server.initialize()
 
@@ -460,6 +465,33 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual(info["structuredContent"]["okf_version"], "0.2")
         conformance = server.call_tool("okf_conformance", {})
         self.assertIsInstance(conformance["structuredContent"]["conformant"], bool)
+
+        for name in ("okf_ancestors", "okf_descendants", "okf_references"):
+            result = server.call_tool(
+                name, {"concept_id": "concepts/okf_runtime", "count": True}
+            )
+            self.assertIs(result["isError"], False, name)
+            self.assertEqual(
+                result["structuredContent"]["start"], "concepts/okf_runtime", name
+            )
+            self.assertIsInstance(result["structuredContent"]["count"], int, name)
+        manifest = server.call_tool("okf_manifest", {})
+        self.assertIn("ontologies", manifest["structuredContent"])
+        self.assertIn("totals", manifest["structuredContent"])
+        imports = server.call_tool("okf_imports", {"count": True})
+        self.assertIsInstance(imports["structuredContent"]["count"], int)
+        projected = server.call_tool("okf_catalog", {"count": True})
+        self.assertGreater(projected["structuredContent"]["count"], 0)
+        queried = server.call_tool(
+            "okf_query",
+            {"filters": {"type": "Metric"}, "fields": ["id", "title"]},
+        )
+        self.assertTrue(
+            all(
+                set(record) == {"id", "title"}
+                for record in queried["structuredContent"]["results"]
+            )
+        )
 
         server.close()
 
@@ -634,7 +666,7 @@ class McpServerTests(unittest.TestCase):
 
         server.initialize()
         tools = server.request("tools/list")
-        self.assertEqual(len(tools["result"]["tools"]), 13)
+        self.assertEqual(len(tools["result"]["tools"]), 18)
         self.assertEqual(server.close(), 0)
 
     def test_entry_grammar_both_root_positions_fail_fast_help(self) -> None:

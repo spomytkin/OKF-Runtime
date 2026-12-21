@@ -21,16 +21,50 @@ import {
   pyStr,
 } from "./py.mjs";
 
-// The 15 commands shared with the Python CLI, including `mcp`
+// The 20 commands shared with the Python CLI, including `mcp`
 // (read-only MCP server over stdio in both implementations; the
 // Node implementation additionally serves Streamable HTTP via
 // `mcp --http`, so `mcp --help` intentionally diverges from
 // Python's -- see node/test/parity/README.md).
 const COMMANDS = [
   "discover", "catalog", "query", "show", "links", "backlinks", "graph",
-  "compose", "trust", "lint-links", "verify-sources", "bundle-info",
+  "ancestors", "descendants", "references", "compose", "trust",
+  "lint-links", "verify-sources", "bundle-info", "manifest", "imports",
   "conformance", "computations", "mcp",
 ];
+
+const PROJECTION_OPTIONS = [
+  {
+    long: "--fields", dest: "fields", metavar: "FIELDS",
+    help: "Comma-separated fields to project.",
+  },
+  {
+    long: "--count", dest: "count", action: "storeTrue",
+    help: "Only report the count.",
+  },
+  {
+    long: "--titles-only", dest: "titlesOnly", action: "storeTrue",
+    help: "Only list titles.",
+  },
+];
+
+function closureSubparser() {
+  return {
+    options: [
+      HELP_OPTION,
+      {
+        long: "--depth", dest: "depth", metavar: "DEPTH", type: "int",
+        help: "Max distance (default: 1 for references, unlimited otherwise).",
+      },
+      {
+        long: "--via", dest: "via", metavar: "VIA", action: "append",
+        help: "Only traverse edges via this key path or suffix (repeatable).",
+      },
+      ...PROJECTION_OPTIONS,
+    ],
+    positional: { dest: "conceptId", name: "concept_id", required: true },
+  };
+}
 
 const HELP_OPTION = {
   long: "--help",
@@ -65,11 +99,12 @@ const SUBPARSERS = {
       HELP_OPTION,
       { long: "--verbose", dest: "verbose", action: "storeTrue", help: "Include links and backlinks." },
       { long: "--short", dest: "short", action: "storeTrue", help: "Only include id, path, type, and title." },
+      ...PROJECTION_OPTIONS,
     ],
     positional: null,
   },
   query: {
-    options: [HELP_OPTION],
+    options: [HELP_OPTION, ...PROJECTION_OPTIONS],
     positional: { dest: "filters", nargs: "*", help: "Metadata filters as key=value." },
   },
   show: {
@@ -108,6 +143,9 @@ const SUBPARSERS = {
     ],
     positional: { dest: "conceptId", name: "concept_id", required: true },
   },
+  ancestors: closureSubparser(),
+  descendants: closureSubparser(),
+  references: closureSubparser(),
   compose: {
     options: [
       HELP_OPTION,
@@ -136,6 +174,28 @@ const SUBPARSERS = {
   "lint-links": { options: [HELP_OPTION], positional: null },
   "verify-sources": { options: [HELP_OPTION], positional: null },
   "bundle-info": { options: [HELP_OPTION], positional: null },
+  manifest: { options: [HELP_OPTION], positional: null },
+  imports: {
+    options: [
+      HELP_OPTION,
+      {
+        long: "--closure", dest: "closure", action: "storeTrue",
+        help: "Transitive import closure.",
+      },
+      {
+        long: "--count", dest: "count", action: "storeTrue",
+        help: "Only report the count.",
+      },
+      {
+        long: "--titles-only", dest: "titlesOnly", action: "storeTrue",
+        help: "Only list ontology resources.",
+      },
+    ],
+    positional: {
+      dest: "selector", name: "selector", required: false,
+      help: "Ontology resource or unique substring.",
+    },
+  },
   conformance: { options: [HELP_OPTION], positional: null },
   computations: { options: [HELP_OPTION], positional: null },
   // --root/--cache-dir are accepted here as well as in the
@@ -467,7 +527,12 @@ function defaults() {
     filters: [],
     conceptId: null,
     body: false,
-    depth: 1,
+    depth: null,
+    fields: null,
+    count: false,
+    titlesOnly: false,
+    closure: false,
+    selector: null,
     resolveResources: false,
     via: [],
     pathEdges: null,
@@ -734,12 +799,19 @@ export function runCommand(args) {
       const records = api.catalog(args.root, {
         includeLinks: args.verbose,
         cacheDir: args.cacheDir,
+        fields: args.fields,
+        count: args.count,
+        titlesOnly: args.titlesOnly,
       });
+      if (args.count || args.titlesOnly || args.fields) return records;
       return args.short ? api.shortCatalog(records) : records;
     }
     case "query":
       return api.query(args.root, parseFilters(args.filters), {
         cacheDir: args.cacheDir,
+        fields: args.fields,
+        count: args.count,
+        titlesOnly: args.titlesOnly,
       });
     case "show":
       return api.show(args.root, args.conceptId, {
@@ -752,16 +824,27 @@ export function runCommand(args) {
       return api.backlinks(args.root, args.conceptId, { cacheDir: args.cacheDir });
     case "graph":
       return api.graph(args.root, args.conceptId, {
-        depth: args.depth,
+        depth: args.depth ?? 1,
         resolveResources: args.resolveResources,
         cacheDir: args.cacheDir,
         via: args.via.length > 0 ? args.via : null,
         pathEdges: args.pathEdges,
       });
+    case "ancestors":
+    case "descendants":
+    case "references":
+      return api[args.command](args.root, args.conceptId, {
+        depth: args.depth ?? (args.command === "references" ? 1 : null),
+        via: args.via.length > 0 ? args.via : null,
+        fields: args.fields,
+        count: args.count,
+        titlesOnly: args.titlesOnly,
+        cacheDir: args.cacheDir,
+      });
     case "compose":
       return api.compose(args.root, args.topic, {
         outputDir: args.outputDir,
-        depth: args.depth,
+        depth: args.depth ?? 1,
         minTrust: args.minTrust,
         resolveResources: args.resolveResources,
         cacheDir: args.cacheDir,
@@ -775,6 +858,15 @@ export function runCommand(args) {
       return api.verifySources(args.root, { cacheDir: args.cacheDir });
     case "bundle-info":
       return api.bundleInfo(args.root, { cacheDir: args.cacheDir });
+    case "manifest":
+      return api.manifest(args.root, { cacheDir: args.cacheDir });
+    case "imports":
+      return api.imports(args.root, args.selector, {
+        closure: args.closure,
+        count: args.count,
+        titlesOnly: args.titlesOnly,
+        cacheDir: args.cacheDir,
+      });
     case "conformance":
       return api.conformance(args.root, { cacheDir: args.cacheDir });
     case "computations":

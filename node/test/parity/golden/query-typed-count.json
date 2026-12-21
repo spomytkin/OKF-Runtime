@@ -1,0 +1,18 @@
+{
+  "id": "query-typed-count",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "query",
+    "type=Class",
+    "--count"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 5
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}

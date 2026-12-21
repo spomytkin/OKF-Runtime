@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from . import cache, metadata as metadata_module, scanner
+from . import cache, closure as closure_module, metadata as metadata_module, scanner
 from .compose import compose_bundle
 from .graph import neighborhood
 from .links import lint_links as lint_link_index
@@ -21,7 +21,14 @@ def discover(root: str | Path = ".") -> list[dict[str, object]]:
     return scanner.discover_bundles(root)
 
 
-def catalog(root: str | Path = ".", include_links: bool = False, cache_dir: str | Path | None = None) -> list[dict[str, Any]]:
+def catalog(
+    root: str | Path = ".",
+    include_links: bool = False,
+    cache_dir: str | Path | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+) -> Any:
     index = cache.load_or_rebuild(root, cache_dir)
     records = [
         {**_compat_record(record, index.okf_version), **({"okf_version": index.okf_version} if index.okf_version is not None else {})}
@@ -32,12 +39,30 @@ def catalog(root: str | Path = ".", include_links: bool = False, cache_dir: str 
             concept_id = str(record["id"])
             record["links"] = index.forward_links.get(concept_id, [])
             record["backlinks"] = index.reverse_links.get(concept_id, [])
-    return sorted(records, key=lambda item: str(item["id"]))
+    records = sorted(records, key=lambda item: str(item["id"]))
+    return closure_module.project_records(
+        records, closure_module.parse_fields(fields), count, titles_only
+    )
 
 
-def query(root: str | Path = ".", cache_dir: str | Path | None = None, **filters: str) -> list[dict[str, Any]]:
+def query(
+    root: str | Path = ".",
+    filters: dict[str, str] | None = None,
+    cache_dir: str | Path | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+    **filter_kwargs: str,
+) -> Any:
     index = cache.load_or_rebuild(root, cache_dir)
-    return [_compat_record(record, index.okf_version) for record in metadata_module.query_metadata(index.metadata_index, filters)]
+    merged = {**(filters or {}), **filter_kwargs}
+    records = [
+        _compat_record(record, index.okf_version)
+        for record in metadata_module.query_metadata(index.metadata_index, merged)
+    ]
+    return closure_module.project_records(
+        records, closure_module.parse_fields(fields), count, titles_only
+    )
 
 
 def show(root: str | Path, concept_id: str, include_body: bool = False, cache_dir: str | Path | None = None) -> dict[str, Any]:
@@ -92,6 +117,87 @@ def graph(
     if warnings:
         result["warnings"] = warnings
     return result
+
+def _closure(
+    root: str | Path,
+    concept_id: str,
+    direction: str,
+    depth: int | None,
+    via: list[str] | None,
+    fields: str | list[str] | None,
+    count: bool,
+    titles_only: bool,
+    cache_dir: str | Path | None,
+) -> dict[str, Any]:
+    index = cache.load_or_rebuild(root, cache_dir)
+    normalized = concept_id.removesuffix(".md")
+    if normalized not in index.metadata_index:
+        raise KeyError(f"Unknown concept: {concept_id}")
+    result = closure_module.closure(index, normalized, direction, depth=depth, via=via)
+    return closure_module.shape_closure(
+        result, closure_module.parse_fields(fields), count, titles_only
+    )
+
+
+def ancestors(
+    root: str | Path,
+    concept_id: str,
+    depth: int | None = None,
+    via: list[str] | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+    cache_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Transitive parent closure (default parent fields; via overrides)."""
+    return _closure(root, concept_id, "ancestors", depth, via, fields, count, titles_only, cache_dir)
+
+
+def descendants(
+    root: str | Path,
+    concept_id: str,
+    depth: int | None = None,
+    via: list[str] | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+    cache_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Transitive reverse parent closure (default parent fields)."""
+    return _closure(root, concept_id, "descendants", depth, via, fields, count, titles_only, cache_dir)
+
+
+def references(
+    root: str | Path,
+    concept_id: str,
+    depth: int | None = 1,
+    via: list[str] | None = None,
+    fields: str | list[str] | None = None,
+    count: bool = False,
+    titles_only: bool = False,
+    cache_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Incoming edges of all types (typed + body); depth 1 by default."""
+    return _closure(root, concept_id, "references", depth, via, fields, count, titles_only, cache_dir)
+
+
+def manifest(root: str | Path = ".", cache_dir: str | Path | None = None) -> dict[str, Any]:
+    index = cache.load_or_rebuild(root, cache_dir)
+    return closure_module.manifest(index, _bundle_info(index))
+
+
+def imports(
+    root: str | Path = ".",
+    selector: str | None = None,
+    closure: bool = False,
+    count: bool = False,
+    titles_only: bool = False,
+    cache_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    index = cache.load_or_rebuild(root, cache_dir)
+    return closure_module.imports(
+        index, selector, transitive=closure, count=count, titles_only=titles_only
+    )
 
 
 def compose(
@@ -167,6 +273,10 @@ def lint_links(root: str | Path = ".", cache_dir: str | Path | None = None) -> l
 
 def bundle_info(root: str | Path = ".", cache_dir: str | Path | None = None) -> dict[str, Any]:
     index = cache.load_or_rebuild(root, cache_dir)
+    return _bundle_info(index)
+
+
+def _bundle_info(index: Any) -> dict[str, Any]:
     document = index.documents.get("index")
     metadata = dict(document.metadata) if document else {}
     result = {"okf_version": index.okf_version, **metadata}

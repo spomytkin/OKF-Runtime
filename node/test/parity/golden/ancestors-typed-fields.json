@@ -1,0 +1,38 @@
+{
+  "id": "ancestors-typed-fields",
+  "root": "typed-bundle",
+  "format": "json",
+  "args": [
+    "ancestors",
+    "puppy",
+    "--fields",
+    "id,distance"
+  ],
+  "rawArgs": null,
+  "expectExit": 0,
+  "exitCode": 0,
+  "stdout": {
+    "count": 4,
+    "nodes": [
+      {
+        "distance": 1,
+        "id": "dog"
+      },
+      {
+        "distance": 2,
+        "id": "animal"
+      },
+      {
+        "distance": 3,
+        "id": "thing"
+      },
+      {
+        "distance": 4,
+        "id": null
+      }
+    ],
+    "start": "puppy"
+  },
+  "stdoutIsJson": true,
+  "stderr": ""
+}
