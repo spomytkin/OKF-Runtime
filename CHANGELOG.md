@@ -8,6 +8,10 @@ Follow-ups to 0.5.0.
 
 - Export `verify_sources` from `okf_runtime` alongside the other public API functions (#19).
 
+### Documentation
+
+- Add runnable worked examples and real output excerpts for every runtime CLI command (#22).
+
 ## 0.5.0 — 2026-12-20
 
 Closure, projection, and ontology manifest/imports; MCP grows
