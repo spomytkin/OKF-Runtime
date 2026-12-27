@@ -69,10 +69,6 @@ Small, well-scoped, and genuinely useful:
 - **Test `install.ps1` on real Windows** and fix what breaks. The PowerShell
   installer is written but has not yet had a real Windows run; INSTALL.md
   says so honestly. Start: `install.ps1`, `INSTALL.md`.
-- **Re-export `verify_sources`** from `okf_runtime/__init__.py`. It exists in
-  `okf_runtime.api` (and backs the CLI command) but is the one command
-  function not exported at package level. Start: `okf_runtime/__init__.py`,
-  `tests/`.
 - **Case-insensitive title lookup** (or an `--ignore-case` query option).
   Bundle titles are often lowercase labels, and agents repeatedly miss
   `query title=<CamelCase>` lookups, then fall back to dumping the whole

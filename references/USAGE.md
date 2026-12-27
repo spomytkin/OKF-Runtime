@@ -323,9 +323,8 @@ from okf_runtime import (
     compose,
     trust,
     lint_links,
+    verify_sources,
 )
-# verify_sources is not re-exported at the package root:
-from okf_runtime.api import verify_sources
 
 records = query("tests/fixtures/samples", type="BigQuery Table", tags="posts")
 one = show("tests/fixtures/samples", "bundles/stackoverflow/tables/posts_questions")
