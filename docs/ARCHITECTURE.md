@@ -381,9 +381,8 @@ from okf_runtime import (
     bundle_info,
     conformance,
     computations,
+    verify_sources,
 )
-# verify_sources lives in okf_runtime.api (not re-exported at the root):
-from okf_runtime.api import verify_sources
 ```
 
 The CLI simply wraps these functions.
