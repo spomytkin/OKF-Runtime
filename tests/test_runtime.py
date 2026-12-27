@@ -56,6 +56,14 @@ Customer rows.
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
 
+    def test_verify_sources_is_public_api(self) -> None:
+        import okf_runtime
+        from okf_runtime import verify_sources
+
+        self.assertIs(verify_sources, api.verify_sources)
+        self.assertIn("verify_sources", okf_runtime.__all__)
+        self.assertEqual(verify_sources(self.root), api.verify_sources(self.root))
+
     def test_catalog_query_and_cache(self) -> None:
         catalog = api.catalog(self.root)
         self.assertEqual([record["id"] for record in catalog], ["tables/customers", "tables/orders"])

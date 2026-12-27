@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Export `verify_sources` from `okf_runtime` alongside the other public API functions (#19).
+
 ## 0.5.0 — 2026-12-20
 
 Closure, projection, and ontology manifest/imports; MCP grows

@@ -19,6 +19,7 @@ from .api import (
     references,
     show,
     trust,
+    verify_sources,
 )
 
 __all__ = [
@@ -40,4 +41,5 @@ __all__ = [
     "references",
     "show",
     "trust",
+    "verify_sources",
 ]
