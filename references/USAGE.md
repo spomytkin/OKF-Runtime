@@ -299,6 +299,480 @@ List Attested Computation concepts with their `runtime`, validated `parameters` 
 python -B -m okf_runtime.cli --root tests/fixtures/samples computations
 ```
 
+## Worked examples
+
+Run these from the root of a fresh clone with Python 3.10+; no installation, network or API key is needed. Most commands use the six-file `tests/fixtures/typed-bundle` fixture. Link and source diagnostics use `feature-bundle`, and computations use `samples` because those fixtures exercise those commands.
+
+Outputs below are abbreviated JSON excerpts from actual runs. Some fields or array entries are omitted for readability (including checkout-specific paths), rather than changing values.
+
+### Worked example: `discover`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle discover
+```
+
+```json
+[
+  {
+    "markdown_files": 6
+  }
+]
+```
+
+Six Markdown files were found; the response also includes the absolute bundle root, which varies by checkout.
+
+### Worked example: `catalog`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle catalog --short
+```
+
+```json
+[
+  {
+    "id": "animal",
+    "okf_version": "0.3",
+    "path": "animal.md",
+    "title": "Animal",
+    "type": "Class"
+  },
+  {
+    "id": "dog",
+    "okf_version": "0.3",
+    "path": "dog.md",
+    "title": "Dog",
+    "type": "Class"
+  }
+]
+```
+
+The short catalog identifies concepts by ID, path, type and title without loading their bodies. The first two of five records are shown.
+
+### Worked example: `query`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle query title=Dog --fields id,title
+```
+
+```json
+[
+  {
+    "id": "dog",
+    "title": "Dog"
+  }
+]
+```
+
+The projected result is just the matching concept's ID and title, so callers can pass the ID to the next command.
+
+### Worked example: `show`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle show dog --body
+```
+
+```json
+{
+  "body": "Dog links to [Animal](animal.md).",
+  "id": "dog",
+  "trust_tier": "unverified",
+  "warnings": [
+    "verified entry missing at"
+  ]
+}
+```
+
+Read the body and check its trust tier and warnings before relying on a concept.
+
+### Worked example: `links`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle links dog
+```
+
+```json
+[
+  {
+    "anchor": null,
+    "external": false,
+    "raw_target": "animal.md",
+    "resolved_id": "animal",
+    "resolved_path": "animal.md",
+    "target": "animal.md",
+    "text": "Animal",
+    "via": "body"
+  }
+]
+```
+
+The forward link resolves to the bundle-relative concept ID `animal`, not an external resource.
+
+### Worked example: `backlinks`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle backlinks animal
+```
+
+```json
+[
+  {
+    "anchor": null,
+    "raw_target": "animal.md",
+    "source_id": "dog",
+    "source_text": "Animal",
+    "via": "body"
+  }
+]
+```
+
+The reverse lookup identifies `dog` as a document that links to Animal.
+
+### Worked example: `graph`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle graph dog
+```
+
+```json
+{
+  "depth": 1,
+  "edges": [
+    {
+      "direction": "forward",
+      "source": "dog",
+      "target": "animal",
+      "via": "body"
+    }
+  ],
+  "nodes": [
+    "animal",
+    "dog"
+  ],
+  "start": "dog"
+}
+```
+
+The default depth-one graph gives a node list and the connecting edge; `via: body` identifies the Markdown link.
+
+### Worked example: `ancestors`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle ancestors puppy
+```
+
+```json
+{
+  "count": 4,
+  "nodes": [
+    {
+      "distance": 1,
+      "external": false,
+      "id": "dog",
+      "resource": "https://example.org/onto/animals/Dog"
+    },
+    {
+      "distance": 2,
+      "external": false,
+      "id": "animal",
+      "resource": "https://example.org/onto/core/Animal"
+    },
+    {
+      "distance": 3,
+      "external": false,
+      "id": "thing",
+      "resource": "https://example.org/onto/core/Thing"
+    },
+    {
+      "distance": 4,
+      "external": true,
+      "id": null,
+      "resource": "https://example.org/external/Root"
+    }
+  ],
+  "start": "puppy"
+}
+```
+
+The parent chain reaches an external resource after three in-bundle ancestors; `id: null` means there is no local concept for that final node.
+
+### Worked example: `descendants`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle descendants animal
+```
+
+```json
+{
+  "count": 2,
+  "nodes": [
+    {
+      "distance": 1,
+      "id": "dog"
+    },
+    {
+      "distance": 2,
+      "id": "puppy"
+    }
+  ],
+  "start": "animal"
+}
+```
+
+The inverse parent traversal discovers Dog and then Puppy without repeated single-hop commands.
+
+### Worked example: `references`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle references animal
+```
+
+```json
+{
+  "count": 1,
+  "nodes": [
+    {
+      "id": "dog",
+      "via": [
+        "body",
+        "x-acme-filler-iris",
+        "x-acme-subclass-of"
+      ]
+    }
+  ],
+  "start": "animal"
+}
+```
+
+Three kinds of references from Dog are combined into one returned concept instead of three duplicates.
+
+### Worked example: `compose`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle compose dog
+```
+
+```json
+{
+  "boundary_links": [],
+  "composed_topic": "dog",
+  "depth": 1,
+  "files": [
+    "animal.md",
+    "dog.md"
+  ],
+  "start_id": "dog"
+}
+```
+
+The command copies Dog and Animal into a temporary composed bundle and returns its location (omitted here because it varies). It also writes boundary.json there.
+
+### Worked example: `trust`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle trust dog
+```
+
+```json
+{
+  "id": "dog",
+  "is_stale": false,
+  "status": "stable",
+  "trust_tier": "unverified",
+  "verified_current": []
+}
+```
+
+Dog's missing verification timestamp leaves the current verification list empty: stable does not mean verified.
+
+### Worked example: `lint-links`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/feature-bundle lint-links
+```
+
+```json
+[
+  {
+    "id": "source",
+    "level": "warning",
+    "target": "Target.md",
+    "type": "broken_link"
+  }
+]
+```
+
+The feature bundle intentionally links to `Target.md` when the actual name is lowercase; the case mismatch is reported, in addition to orphan findings omitted here.
+
+### Worked example: `verify-sources`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/feature-bundle verify-sources
+```
+
+```json
+{
+  "checked": 5,
+  "mismatched": 0,
+  "missing": 1,
+  "problems": [
+    {
+      "id": "reports/citations",
+      "resource": "../../outside.txt",
+      "type": "out_of_root"
+    },
+    {
+      "id": "source",
+      "resource": "missing.txt",
+      "type": "missing"
+    }
+  ]
+}
+```
+
+The source checker finds a missing file and an out-of-root path, while reporting zero hash mismatches. It never reads the out-of-root target.
+
+### Worked example: `bundle-info`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle bundle-info
+```
+
+```json
+{
+  "okf_version": "0.3",
+  "title": "Typed-edge fixture bundle"
+}
+```
+
+Inspect the index metadata to confirm the declared OKF version and title before exploring a bundle.
+
+### Worked example: `manifest`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle manifest
+```
+
+```json
+{
+  "ontologies": [
+    {
+      "concept_count": 3,
+      "resource": "https://example.org/onto/animals"
+    },
+    {
+      "concept_count": 2,
+      "resource": "https://example.org/onto/core"
+    }
+  ],
+  "totals": {
+    "concept_count": 5,
+    "external_import_count": 1,
+    "import_count": 3,
+    "ontology_count": 2
+  }
+}
+```
+
+Five concepts belong to two ontologies; the manifest also reports each ontology's import lists.
+
+### Worked example: `imports`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle imports animals --closure
+```
+
+```json
+{
+  "closure": true,
+  "count": 2,
+  "external": false,
+  "ontologies": [
+    {
+      "distance": 1,
+      "external": true,
+      "resource": "https://example.org/external/vocab/"
+    },
+    {
+      "distance": 1,
+      "external": false,
+      "resource": "https://example.org/onto/core"
+    }
+  ],
+  "selector": "https://example.org/onto/animals"
+}
+```
+
+The Animals ontology imports Core and an external vocabulary; the external flag distinguishes the one that cannot be traversed within the bundle.
+
+### Worked example: `conformance`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle conformance
+```
+
+```json
+{
+  "conformant": true,
+  "errors": [],
+  "warnings": [
+    {
+      "id": "dog",
+      "message": "verified entry missing at"
+    }
+  ]
+}
+```
+
+A bundle can conform while still containing warnings; check both rather than using only the boolean.
+
+### Worked example: `computations`
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/samples computations
+```
+
+```json
+[
+  {
+    "attestable": false,
+    "attestation_display": "not attestable",
+    "computation_source": {
+      "kind": "missing"
+    },
+    "id": "computations/validate_bundle",
+    "parameters": [
+      {
+        "name": "bundle_path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "runtime": "python",
+    "verdict": {
+      "ok": false,
+      "reason": "computation source is missing"
+    },
+    "warnings": []
+  }
+]
+```
+
+This fixture names a Python computation but has no resolvable source, so it is not attestable. Listing computations does not run them.
+
+### Worked example: `mcp`
+
+For a smoke check without configuring a host, send a JSON-RPC initialize request on stdin (Bash):
+
+```bash
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docs","version":"1"}}}' | python -B -m okf_runtime.cli mcp --root tests/fixtures/typed-bundle
+```
+
+```json
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","serverInfo":{"name":"okf-runtime","title":"OKF Runtime"}}}
+```
+
+This confirms that the stdio server responded to an initialization request; the complete response advertises capabilities and instructions. For an interactive MCP host, see [the MCP guide](../docs/MCP.md).
+
 ## Python API
 
 The CLI maps directly to the public API:

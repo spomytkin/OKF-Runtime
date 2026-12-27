@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- Add runnable worked examples and real output excerpts for every runtime CLI command (#22).
+
 ## 0.5.0 — 2026-12-20
 
 Closure, projection, and ontology manifest/imports; MCP grows

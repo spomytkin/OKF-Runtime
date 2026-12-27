@@ -36,6 +36,15 @@ okf --root tests/fixtures/samples --format yaml query type="BigQuery Table" tags
 okf --root tests/fixtures/samples show bundles/stackoverflow/tables/posts_questions
 okf --root tests/fixtures/samples --format yaml trust
 ```
+For a compact worked example with just one matching concept, run these from a clone (no installation needed):
+
+```bash
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle query title=Dog --fields id,title
+python -B -m okf_runtime.cli --root tests/fixtures/typed-bundle ancestors puppy
+```
+
+The query returns `[{"id": "dog", "title": "Dog"}]`; the closure reports four ancestors, including the external root. See [worked examples for every command](references/USAGE.md#worked-examples) for the real output and what each result tells you.
+
 Or use it as a library — the CLI is a thin wrapper around the same API:
 ```python
 from okf_runtime import query, show
