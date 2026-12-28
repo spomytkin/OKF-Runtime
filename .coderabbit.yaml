@@ -1,0 +1,24 @@
+# CodeRabbit pilot config for spomytkin/OKF-Runtime — advisory only.
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  poem: false
+  disable_cache: true
+  path_filters:
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/dist/**"
+    - "!**/node_modules/**"
+  path_instructions:
+    - path: "**/*.py"
+      instructions: "Python and Node implementations must stay at parity: flag behavior/API changes made in Python without the Node equivalent (and vice versa), and missing parity tests."
+    - path: "**/*.mjs"
+      instructions: "Python and Node implementations must stay at parity: flag behavior/API changes made in Node without the Python equivalent (and vice versa), and missing parity tests."
+    - path: "**/*.js"
+      instructions: "Python and Node implementations must stay at parity: flag behavior/API changes made in Node without the Python equivalent (and vice versa), and missing parity tests."
+  auto_review:
+    enabled: true
+    drafts: false
+knowledge_base:
+  opt_out: true
